@@ -85,6 +85,8 @@ const SITE_PAGES = {
   '/landing': 'landing.html', '/landing.html': 'landing.html',
   '/terms': 'terms.html', '/terms.html': 'terms.html',
   '/privacy': 'privacy.html', '/privacy.html': 'privacy.html',
+  // 위 페이지들은 상대 경로로 CSS 를 불러오므로 루트에서 열릴 때 CSS 도 같이 연결한다
+  '/landing.css': 'landing.css', '/auth.css': 'auth.css',
 };
 for (const [route, file] of Object.entries(SITE_PAGES)) {
   app.get(route, (req, res) => res.sendFile(path.join(__dirname, 'site', 'pages', file)));
