@@ -1,5 +1,5 @@
-// v165 -> v166 removes the retired legacy app from the precache.
-const CACHE_NAME = 'todo-pwa-cache-v168';
+// v169: app data comes from /api (never cached); Firebase scripts removed from the precache.
+const CACHE_NAME = 'todo-pwa-cache-v169';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -13,7 +13,6 @@ const urlsToCache = [
   '/site/pages/auth.css',
   '/site/pages/privacy.html',
   '/site/pages/terms.html',
-  '/firebase-init.js',
   '/favicon.ico',
   '/icon.svg',
   '/icons/icon-192.png',
@@ -32,7 +31,6 @@ const APP_SHELL_ASSETS = new Set([
   '/site/pages/privacy.html',
   '/site/pages/terms.html',
   '/site/pages/auth.css',
-  '/firebase-init.js',
   '/manifest.json'
 ]);
 
@@ -80,8 +78,8 @@ self.addEventListener('fetch', event => {
   }
 
   const requestUrl = new URL(event.request.url);
-  if (requestUrl.origin === self.location.origin && requestUrl.pathname.startsWith('/__/')) {
-    event.respondWith(fetch(event.request));
+  // API responses are per-user data: always go to the network, never the cache.
+  if (requestUrl.origin === self.location.origin && requestUrl.pathname.startsWith('/api/')) {
     return;
   }
 

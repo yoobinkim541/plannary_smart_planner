@@ -1,5 +1,5 @@
 // redesign/src/app.jsx -- 앱 진입점 (엔트리), 전역 이벤트 리스너 등록, 커맨드 팔레트
-// 로드 순서: data -> icons -> i18n -> components -> pages -> app.jsx(이 파일) -> firebase-bridge
+// 로드 순서: data -> icons -> i18n -> components -> pages -> app.jsx(이 파일) -> sql-bridge
 // (redesign/index.dev.html, redesign/build.mjs 의 script 태그 순서가 실제 로드 순서)
 /* Planary — App root + Tweaks panel wiring */
 
@@ -75,27 +75,22 @@ function App() {
   const [dataReady, setDataReady] = useState(!window.Planary.LIVE_DATA_SHELL);
   const [appleCalendarEnabled, setAppleCalendarEnabled] = useState(false);
 
-  // Persist tweak edits to Firestore (no-op when bridge isn't loaded)
+  // Persist tweak edits to the server (no-op when bridge isn't loaded)
   const saveTweak = React.useCallback((keyOrEdits, val) => {
     const edits = typeof keyOrEdits === "object" && keyOrEdits !== null ? keyOrEdits : { [keyOrEdits]: val };
     setTweak(edits);
     window.Planary?.api?.savePreferences?.(edits).catch(err => console.error("[Planary] savePreferences failed:", err));
   }, [setTweak]);
 
-  // Auth gate — listen for bridge events. If Firebase isn't loaded the
-  // bridge stays silent and the prototype keeps running on mock data.
+  // Auth gate — the bridge reports the session from GET /api/bootstrap.
+  // No session: go to the landing page (login / signup live there).
   useEffect(() => {
     let alive = true;
     const onAuth = (e) => {
       if (!alive) return;
       setAuthedUser(e.detail);
       setAuthChecked(true);
-      if (!e.detail) {
-        if (window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
-          // /landing 으로 리다이렉트 (firebase.json / vercel.json / server.js 모두 호환)
-          window.location.replace("/landing");
-        }
-      }
+      if (!e.detail) window.location.replace("/landing");
     };
     window.addEventListener("planary:auth-changed", onAuth);
     const fallback = setTimeout(() => { if (alive && !authChecked) setAuthChecked(true); }, 1500);

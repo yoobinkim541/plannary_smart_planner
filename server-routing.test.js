@@ -1,8 +1,10 @@
 const assert = require("node:assert/strict");
-const app = require("./server");
+const { createApp } = require("./server");
+const { openDatabase } = require("./server/db");
 
 (async () => {
-  const server = app.listen(0, "127.0.0.1");
+  const db = openDatabase(":memory:");
+  const server = createApp(db).listen(0, "127.0.0.1");
   try {
     await new Promise((resolve, reject) => {
       server.once("listening", resolve);
@@ -54,9 +56,15 @@ const app = require("./server");
       const response = await fetch(`${base}${authPage}`);
       assert.equal(response.status, 200, authPage);
     }
+
+    for (const privatePath of ["/data/planary.db", "/db/schema.sql", "/server/api.js", "/planary.db-wal"]) {
+      const response = await fetch(`${base}${privatePath}`);
+      assert.equal(response.status, 404, privatePath);
+    }
     console.log("server routing test passed");
   } finally {
     await new Promise(resolve => server.close(resolve));
+    db.close();
   }
 })().catch(error => {
   console.error(error);

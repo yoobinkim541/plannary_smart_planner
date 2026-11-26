@@ -85,7 +85,6 @@ const WIKI_TREE = [
   { id: "w9", title: "주간 회고", icon: "📓", depth: 0 },
 ];
 
-const hasFirebaseRuntime = typeof firebase !== "undefined" && firebase.apps && firebase.apps.length > 0;
 const useLiveDataShell = true;
 
 window.Planary = {

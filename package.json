@@ -1,23 +1,22 @@
 {
   "name": "planary",
-  "version": "1.0.0",
-  "description": "A premium todo list with Firebase Auth and Firestore",
-  "main": "index.html",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Planary workspace (tasks, wiki, notes, projects) on Express + SQLite",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
-    "start": "serve .",
-    "serve": "node server.js",
+    "start": "node server.js",
+    "seed": "node db/seed.js",
+    "queries": "node db/queries.js",
+    "bench": "node db/bench.js",
     "build:redesign": "node redesign/build.mjs",
-    "test": "node api/eclass/parser.test.js && node api/eclass/crypto.test.js && node api/notifications/check-reminders.test.js && node redesign/profile-bridge.test.js && node redesign/firestore-contract.test.js && node server-routing.test.js && node tests/viewmodels.test.mjs",
-    "test:server-routing": "node server-routing.test.js"
+    "test": "node --test tests/api.test.mjs tests/viewmodels.test.mjs && node server-routing.test.js"
   },
   "dependencies": {
-    "@vercel/og": "^0.6.4",
-    "cheerio": "^1.2.0",
-    "express": "^4.21.2",
-    "firebase-admin": "^13.9.0",
-    "pdf-parse": "^1.1.1",
-    "react": "^18.3.1",
-    "serve": "^14.2.0"
+    "express": "^4.21.2"
   },
   "devDependencies": {
     "@babel/core": "^7.28.4",

@@ -82,13 +82,6 @@
       ? Promise.resolve()
       : window.__loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
   </script>
-
-  <!-- Firebase (compat SDK — same as legacy app + auth pages) -->
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js"></script>
-  <script src="/firebase-init.js?v=v1"></script>
 </head>
 <body>
   <div id="root"></div>
@@ -96,9 +89,8 @@
   <!-- Tweaks panel (provides TweaksPanel, useTweaks, TweakRadio, etc as globals) -->
   <script type="text/babel" src="/redesign/src/components/tweaks-panel.jsx"></script>
 
-  <!-- Planary modules — order matters: data → icons → i18n → components → pages → app → firebase-bridge.
-       Absolute paths so the bundle works whether the URL is /redesign/ or /redesign (Vercel's
-       trailingSlash:false rewrites the trailing slash away). -->
+  <!-- Planary modules — order matters: data → icons → i18n → components → pages → app → sql-bridge.
+       Absolute paths so the bundle works whether the URL is /redesign/ or /redesign. -->
   <script type="text/babel" src="/redesign/src/components/icons.jsx"></script>
   <script type="text/babel" src="/redesign/src/lib/data.jsx"></script>
   <script src="/redesign/src/lib/i18n-phrases-extra.js"></script>
@@ -118,7 +110,7 @@
   <script type="text/babel" src="/redesign/src/components/onboarding.jsx"></script>
   <script type="text/babel" src="/redesign/src/components/user-guide.jsx"></script>
   <script type="text/babel" src="/redesign/src/app.jsx"></script>
-  <script type="text/babel" src="/redesign/src/lib/firebase-bridge.jsx"></script>
+  <script type="text/babel" src="/redesign/src/lib/sql-bridge.jsx"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {

@@ -23,10 +23,6 @@ function OnboardingFlow({ onComplete }) {
     initials: "",
     school: "",
     studentId: "",
-    eclassConnect: false,
-    eclassUrl: "https://eclass.seoultech.ac.kr",
-    eclassId: "",
-    eclassPassword: "",
     accent: "violet",
     theme: "dark",
     interests: new Set(),
@@ -102,18 +98,7 @@ function OnboardingFlow({ onComplete }) {
       window.dispatchEvent(new CustomEvent("planary:create-task", { detail: newTask }));
     }
 
-    // Kick off e-Class connection if credentials were provided
-    if (draft.eclassConnect && draft.eclassId && draft.eclassPassword) {
-      window.dispatchEvent(new CustomEvent("planary:eclass-connect", {
-        detail: {
-          url: draft.eclassUrl || "https://eclass.seoultech.ac.kr",
-          id: draft.eclassId,
-          password: draft.eclassPassword,
-        },
-      }));
-    }
-
-    // Persist profile + preferences to Firestore via firebase-bridge
+    // Persist profile + preferences to the server via sql-bridge
     if (draft.name || draft.school || draft.studentId) {
       window.dispatchEvent(new CustomEvent("planary:update-profile", {
         detail: {
@@ -222,7 +207,6 @@ function OnbWelcome() {
       </p>
       <div className="onb-features-mini">
         <div className="onb-feature-mini"><Icon name="check" size={14} stroke={3} style={{ color: "var(--accent)" }} />작업 · 노트 · 위키</div>
-        <div className="onb-feature-mini"><Icon name="check" size={14} stroke={3} style={{ color: "var(--accent)" }} />e-Class 자동 동기화</div>
         <div className="onb-feature-mini"><Icon name="check" size={14} stroke={3} style={{ color: "var(--accent)" }} />어디서나 사용 가능</div>
       </div>
     </div>
@@ -272,18 +256,6 @@ function OnbSchool({ draft, update }) {
     "한양대학교", "성균관대학교", "이화여자대학교", "중앙대학교",
     "건국대학교", "동국대학교",
   ];
-  const SCHOOL_ECLASS = {
-    "서울과학기술대학교": "https://eclass.seoultech.ac.kr",
-    "서울대학교":         "https://etl.snu.ac.kr",
-    "연세대학교":         "https://yscec.yonsei.ac.kr",
-    "고려대학교":         "https://kulms.korea.ac.kr",
-    "한양대학교":         "https://eclass.hanyang.ac.kr",
-    "성균관대학교":       "https://canvas.skku.edu",
-    "이화여자대학교":     "https://eclass.ewha.ac.kr",
-    "중앙대학교":         "https://cls.cau.ac.kr",
-    "건국대학교":         "https://ecampus.konkuk.ac.kr",
-    "동국대학교":         "https://eclass.dongguk.edu",
-  };
   const [customMode, setCustomMode] = useStateOB(
     !SCHOOLS.includes(draft.school) && draft.school !== ""
   );
@@ -296,8 +268,6 @@ function OnbSchool({ draft, update }) {
     } else {
       setCustomMode(false);
       update("school", v);
-      const url = SCHOOL_ECLASS[v];
-      if (url) update("eclassUrl", url);
     }
   };
 
@@ -305,7 +275,7 @@ function OnbSchool({ draft, update }) {
     <div className="onb-step">
       <div className="onb-step-icon"><Icon name="globe" size={20} /></div>
       <h2 className="onb-step-title">학교 정보 (선택)</h2>
-      <p className="onb-step-sub">e-Class에서 강의·과제·시험 일정을 자동으로 가져올 수 있어요.</p>
+      <p className="onb-step-sub">학교와 학번은 프로필에 표시돼요.</p>
       <div className="onb-form">
         <label className="onb-label">학교</label>
         <select
@@ -338,57 +308,6 @@ function OnbSchool({ draft, update }) {
               placeholder="예: 21900293"
               className="onb-input"
             />
-            <label
-              className="onb-check"
-              onClick={() => update("eclassConnect", !draft.eclassConnect)}
-            >
-              <button
-                type="button"
-                className={`checkbox ${draft.eclassConnect ? "is-checked" : ""}`}
-                onClick={(e) => { e.stopPropagation(); update("eclassConnect", !draft.eclassConnect); }}
-              >
-                {draft.eclassConnect && <Icon name="check" size={11} stroke={3} />}
-              </button>
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-hi)" }}>e-Class 연동하기</div>
-                <div style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 2 }}>
-                  {draft.school && draft.school !== "서울과학기술대학교"
-                    ? "현재 서울과학기술대학교 e-Class를 우선 지원하며 타 대학은 순차 지원 예정입니다."
-                    : "5분마다 자동 동기화 · 비밀번호는 AES-256 암호화"}
-                </div>
-              </div>
-            </label>
-
-            {draft.eclassConnect && (
-              <>
-                <label className="onb-label" style={{ marginTop: 14 }}>e-Class 주소</label>
-                <input
-                  value={draft.eclassUrl}
-                  onChange={(e) => update("eclassUrl", e.target.value)}
-                  placeholder="https://eclass.yourschool.ac.kr"
-                  className="onb-input"
-                />
-                <label className="onb-label" style={{ marginTop: 10 }}>아이디</label>
-                <input
-                  value={draft.eclassId}
-                  onChange={(e) => update("eclassId", e.target.value)}
-                  placeholder="학번 또는 아이디"
-                  className="onb-input"
-                />
-                <label className="onb-label" style={{ marginTop: 10 }}>비밀번호</label>
-                <input
-                  type="password"
-                  value={draft.eclassPassword}
-                  onChange={(e) => update("eclassPassword", e.target.value)}
-                  placeholder="비밀번호"
-                  className="onb-input"
-                />
-                <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, display: "flex", alignItems: "center", gap: 4 }}>
-                  <Icon name="check" size={10} stroke={3} style={{ color: "var(--ok)" }} />
-                  비밀번호는 AES-256으로 암호화되어 저장됩니다
-                </div>
-              </>
-            )}
           </>
         )}
       </div>
@@ -463,7 +382,6 @@ function OnbFeatures({ draft, update }) {
     { id: "wiki",      icon: "book",     label: "노트 작성",        desc: "Notion 스타일 블록 에디터로 빠르게", page: "wiki" },
     { id: "notes",     icon: "note",     label: "포스트잇",         desc: "떠오른 아이디어를 색깔 메모로", page: "notes" },
     { id: "projects",  icon: "layers",   label: "프로젝트 묶기",     desc: "작업·노트·리마인더를 함께", page: "projects" },
-    { id: "eclass",    icon: "globe",    label: "e-Class 동기화",   desc: "강의·과제·시험을 자동으로", page: "projects" },
     { id: "calendar",  icon: "calendar", label: "캘린더 연동",       desc: "Google Calendar 양방향 동기화", page: "profile" },
   ];
   const count = draft.interests.size;
@@ -543,7 +461,7 @@ function OnbReady({ draft }) {
   };
   const FEATURE_LABELS = {
     tasks: "작업 관리", wiki: "노트 작성", notes: "포스트잇",
-    projects: "프로젝트", eclass: "e-Class", calendar: "캘린더",
+    projects: "프로젝트", calendar: "캘린더",
   };
   const interestList = Array.from(draft.interests);
   return (
@@ -569,13 +487,6 @@ function OnbReady({ draft }) {
             <Icon name="globe" size={13} />
             <span style={{ flex: 1, color: "var(--text-lo)" }}>학교</span>
             <span style={{ color: "var(--text-hi)", fontWeight: 600 }}>{draft.school}</span>
-          </div>
-        )}
-        {draft.eclassConnect && draft.eclassId && (
-          <div className="onb-summary-row">
-            <Icon name="check" size={13} style={{ color: "var(--ok)" }} stroke={3} />
-            <span style={{ flex: 1, color: "var(--text-lo)" }}>e-Class</span>
-            <span style={{ color: "var(--ok)", fontWeight: 600 }}>연동 예정</span>
           </div>
         )}
         <div className="onb-summary-row">

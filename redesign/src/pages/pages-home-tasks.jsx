@@ -167,7 +167,7 @@ function HomeBalanced({ greet, user, today, important, projects, tasks, toggleTa
           <h1 style={{ fontSize: 40, fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1.05, color: "var(--text-hi)" }}>
             {todayOpen.length === 0
               ? <>오늘 할 일이 없어요. <span style={{ color: "var(--text-lo)" }}>쉬어가도 좋아요.</span></>
-              : <>{user.name.split(" ")[1]}님, 오늘 <span style={{ color: "var(--accent)" }}>{todayOpen.length}개</span>의 할 일이 있어요.</>
+              : <>{user.name.split(" ")[1] || user.name}님, 오늘 <span style={{ color: "var(--accent)" }}>{todayOpen.length}개</span>의 할 일이 있어요.</>
             }
           </h1>
         </div>
@@ -770,7 +770,7 @@ function HomeConservative({ greet, user, today, important, projects, tasks, togg
       <div className="page-head" style={{ display: "flex", alignItems: "end", justifyContent: "space-between" }}>
         <div>
           <div className="hero-greet">{greet}</div>
-          <div className="page-title">{user.name.split(" ")[1]}님의 작업 공간</div>
+          <div className="page-title">{user.name.split(" ")[1] || user.name}님의 작업 공간</div>
           <div className="page-sub">오늘 마감 {today.length}개 · 이번 주 완료율 {completionPct}%</div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>

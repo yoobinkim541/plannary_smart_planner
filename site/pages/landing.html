@@ -307,10 +307,6 @@
         </footer>
     </div>
 
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-    <script src="/firebase-init.js?v=v1"></script>
-    <!-- firebase-init.js 는 루트에 그대로 둠 (redesign/, site/legacy/ 와 공용) -> 절대경로(/) 참조 -->
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -320,11 +316,10 @@
             });
         }
 
-        if (typeof firebase !== 'undefined') {
-            firebase.auth().onAuthStateChanged((user) => {
-                if (user) window.location.replace('/');
-            });
-        }
+        // Already signed in? Skip the landing page.
+        fetch('/api/me', { credentials: 'same-origin' })
+            .then((response) => { if (response.ok) window.location.replace('/'); })
+            .catch(() => {});
     </script>
 </body>
 

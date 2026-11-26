@@ -1,0 +1,17 @@
+# Single-container deployment. The app listens on 127.0.0.1 only; a TLS proxy
+# (Cloudflare Tunnel on Hermes) publishes it. The SQLite file lives in the named volume.
+services:
+  planary:
+    build: .
+    image: planary-sqlite:latest
+    container_name: planary-sqlite
+    restart: unless-stopped
+    environment:
+      TRUST_PROXY: "1"
+    ports:
+      - "127.0.0.1:3010:3000"
+    volumes:
+      - planary-data:/data
+
+volumes:
+  planary-data:

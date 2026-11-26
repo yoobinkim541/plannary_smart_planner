@@ -1,10 +1,9 @@
-.vercel
-.firebase/
-.design-tmp/
 node_modules/
 .env
 .env.*
 !.env.example
 logs/
-**/serviceAccount.json
-**/hosting..cache
+data/
+*.db
+*.db-wal
+*.db-shm
