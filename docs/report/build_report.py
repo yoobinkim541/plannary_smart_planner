@@ -66,6 +66,14 @@ Q4 = db.execute("""WITH RECURSIVE tree (page_id, depth, path) AS (
 TABLES = db.execute("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").fetchone()[0]
 TRIGGERS = db.execute("SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger'").fetchone()[0]
 INDEXES = db.execute("SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx_%'").fetchone()[0]
+SCHEMA = []  # (relation, primary key, columns, foreign keys) for Appendix A, read from the live database
+for (name,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY rowid"):
+    cols = db.execute(f"PRAGMA table_info({name})").fetchall()  # cid, name, type, notnull, default, pk
+    pk = [c[1] for c in sorted(cols, key=lambda c: c[5]) if c[5]]
+    col_text = ", ".join(f"{c[1]} {c[2]}" + (" NOT NULL" if c[3] and not c[5] else "") for c in cols)
+    fks = db.execute(f"PRAGMA foreign_key_list({name})").fetchall()  # id, seq, table, from, to, on_update, on_delete
+    fk_text = "; ".join(f"{f[3]} → {f[2]}" + (f" ({f[6]})" if f[6] != "NO ACTION" else "") for f in fks)
+    SCHEMA.append((name, f"PK ({', '.join(pk)})", col_text, fk_text or "—"))
 db.close()
 
 # ── document helpers ────────────────────────────────────────────────────────
@@ -234,7 +242,7 @@ bullets([
      "end-to-end latency and an automated test suite (Section 4)."),
 ])
 para("Section 2 gives the background, Section 3 the design and implementation, Section 4 the evaluation, and "
-     "Section 5 concludes.")
+     "Section 5 concludes. Appendix A lists every relation with its columns and foreign keys.")
 
 # ── 2 background ────────────────────────────────────────────────────────────
 
@@ -279,6 +287,20 @@ para("The goal is to make the database the single source of truth for integrity 
      "server is the only component that opens the database, and every statement it runs is restricted by the "
      "session's user_id.")
 figure(HERE / "arch_diagram.png", 16.5, "Fig. 2. Overall architecture.")
+para("Every user action follows the same procedure:", after=1)
+for step in [
+    "The React component updates its own state at once and dispatches an event such as planary:toggle-task.",
+    "sql-bridge.jsx turns the event into a REST call and appends it to a FIFO write queue, so requests reach the "
+    "server in the order the user made them.",
+    "The server checks the session cookie (sessions ⨝ users) and rejects cross-origin or non-JSON writes.",
+    "The route runs its statements, scoped by user_id, in one transaction; constraint or trigger violations roll "
+    "back and return HTTP 400/409.",
+    "When the queue is empty, the bridge re-reads each collection a write touched (tasks also refresh projects, "
+    "whose progress comes from the view) and dispatches planary:*-loaded, which replaces the optimistic state.",
+]:
+    p = doc.add_paragraph(style="List Number")
+    p.paragraph_format.space_after = Pt(1)
+    p.add_run(step)
 
 doc.add_heading("3.2 E-R model", level=2)
 para("Fig. 3 shows the E-R diagram in the textbook notation [3]. user owns every content entity; each of those "
@@ -292,7 +314,7 @@ figure(HERE / "er_diagram.png", 17.0, "Fig. 3. E-R diagram of Planary.")
 
 doc.add_heading("3.3 Relational schema and integrity rules", level=2)
 para(f"The E-R model maps to {TABLES} tables, one view, {TRIGGERS} triggers and {INDEXES} secondary indexes "
-     "(db/schema.sql). Table 2 lists the mapping decisions that are not one-to-one.", after=3)
+     "(db/schema.sql). Table 2 lists the mapping decisions that are not one-to-one; Appendix A lists every column.", after=3)
 table(["E-R construct", "Relation", "Key / rule"], [
     ["owns (1:N, total)", "user_id column in every content table", "NOT NULL, FK → users ON DELETE CASCADE"],
     ["belongs_to, links (N:1, partial)", "tasks.project_id, wiki_pages.project_id", "nullable FK ON DELETE SET NULL"],
@@ -353,6 +375,22 @@ para("One connection serialises all statements, so there are no lock conflicts i
      "violations surface as HTTP 400 instead of corrupt rows, and an unknown schema version stops the server at "
      "start-up. The price of the design is extra reads: after each burst of writes the bridge re-fetches the changed "
      "collections, and the cross-device live updates that Firestore listeners provided are not reproduced.")
+
+doc.add_heading("3.6 Reproducing the system", level=2)
+para("The source code, schema and all scripts used in this report are in one repository. With Node.js 22.13 or "
+     "newer (for the built-in node:sqlite module) the system is reproduced with:", after=2)
+code("""
+npm install
+npm run seed      # creates data/planary.db from db/schema.sql and a demo account
+npm start         # http://127.0.0.1:3000, login demo@planary.app / planary123
+npm run queries   # runs db/queries.sql and prints every result with EXPLAIN QUERY PLAN (Section 4.1)
+npm run bench     # synthetic data set and the measurements of Sections 4.3-4.5
+npm test          # API integration tests and static routing test
+docker compose up -d --build   # the deployment used for https://planary-db.ybkim.pe.kr
+""")
+para("The figures in this report are generated by docs/report/er_diagram.py and arch_diagram.py, and the report "
+     "itself by docs/report/build_report.py, which reads the query results from the database and the measurements "
+     "from the benchmark output instead of copying numbers by hand.")
 
 # ── 4 evaluation ────────────────────────────────────────────────────────────
 
@@ -448,6 +486,15 @@ for ref in [
     "[3] A. Silberschatz, H. F. Korth, S. Sudarshan, Database System Concepts, 7th ed., McGraw-Hill, 2019.",
 ]:
     para(ref, size=9, align=WD_ALIGN_PARAGRAPH.LEFT, after=1)
+
+# ── appendix ────────────────────────────────────────────────────────────────
+
+doc.add_page_break()
+doc.add_heading("Appendix A. Relational schema", level=1)
+para("Generated from the database (PRAGMA table_info / foreign_key_list). FK actions other than NO ACTION are shown in "
+     "parentheses. CHECK constraints, triggers and indexes are in db/schema.sql.", size=9, after=3)
+table(["Relation", "Primary key", "Columns", "Foreign keys"], [list(r) for r in SCHEMA],
+      widths=[2.4, 2.8, 8.2, 3.6], size=7.5)
 
 doc.save(OUT)
 print("wrote", OUT)
