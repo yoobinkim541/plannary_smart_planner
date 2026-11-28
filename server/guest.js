@@ -25,14 +25,19 @@ function pruneGuests(db, now = Date.now()) {
     { pattern: `%@${GUEST_DOMAIN}`, cutoff }).changes;
 }
 
-// Per-address cap on new guest accounts, so the button cannot be used to fill the disk.
-function guestRateLimiter({ max = 20, windowMs = 3600000 } = {}) {
+// Caps on new guest accounts, per visitor and overall, so the button cannot be used to fill the disk.
+function guestRateLimiter({ perKey = 20, total = 300, windowMs = 3600000 } = {}) {
   const hits = new Map();
+  let all = [];
   return (key) => {
     const now = Date.now();
-    const recent = (hits.get(key) || []).filter((t) => now - t < windowMs);
-    if (recent.length >= max) return false;
+    const fresh = (t) => now - t < windowMs;
+    all = all.filter(fresh);
+    if (hits.size > 1000) for (const [k, list] of hits) if (!list.some(fresh)) hits.delete(k);
+    const recent = (hits.get(key) || []).filter(fresh);
+    if (recent.length >= perKey || all.length >= total) return false;
     recent.push(now);
+    all.push(now);
     hits.set(key, recent);
     return true;
   };

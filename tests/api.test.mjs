@@ -283,6 +283,9 @@ test("guests get a private example workspace without signing in", async () => {
   assert.ok(boot.tasks.length > 0 && boot.wiki.length > 0, "example data is there");
   await first("POST", "/tasks", { title: "only in guest A" });
   assert.ok(!(await second("GET", "/tasks")).body.some((t) => t.title === "only in guest A"));
+  const again = await first("POST", "/auth/guest", {});
+  assert.equal(again.body.uid, a.body.uid, "an existing guest keeps the same space");
+  assert.equal((await first("POST", "/me/password", { next: "secret123" })).status, 400, "guests convert by signing up");
 });
 
 test("signing up from a guest session keeps the guest's data", async () => {

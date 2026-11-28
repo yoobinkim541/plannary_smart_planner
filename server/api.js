@@ -182,7 +182,11 @@ function createApi(db) {
   // "로그인 없이 둘러보기": a private guest account with the example workspace.
   const allowGuest = guestRateLimiter();
   router.post('/auth/guest', (req, res) => {
-    if (!allowGuest(req.ip)) throw new HttpError(429, '잠시 후 다시 시도해 주세요.');
+    // A visitor who is already a guest keeps their space instead of getting a second one.
+    const current = auth.sessionUser(db, req);
+    if (current && isGuestEmail(current.email)) return res.json(me(current.user_id));
+    // Behind Cloudflare every request comes from cloudflared, so key on the visitor address Cloudflare reports.
+    if (!allowGuest(req.get('cf-connecting-ip') || req.ip)) throw new HttpError(429, '잠시 후 다시 시도해 주세요.');
     const userId = createGuest(db);
     auth.createSession(db, res, req, userId);
     res.status(201).json(me(userId));
@@ -322,6 +326,8 @@ function createApi(db) {
 
   router.post('/me/password', wrap(async (req, res) => {
     const next = String(req.body.next || '');
+    // Guests become members through sign-up, not by giving the temporary account a password.
+    if (isGuestEmail(req.user.email)) throw new HttpError(400, '회원가입으로 계정을 만들어 주세요.');
     // Google-only accounts have no password yet ('!'); they may set one without the current password.
     if (req.user.password_hash !== '!' && !(await auth.verifyPassword(String(req.body.current || ''), req.user.password_hash))) {
       throw new HttpError(400, '현재 비밀번호가 올바르지 않습니다.');
