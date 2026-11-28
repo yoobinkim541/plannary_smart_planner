@@ -103,6 +103,9 @@ docker compose exec planary node db/seed.js      # 데모 계정
 TLS는 앞단 Cloudflare Tunnel(`ybkim-personal`, `planary.ybkim.pe.kr` → `127.0.0.1:3010`)이 끝내고,
 컨테이너는 `TRUST_PROXY=1`로 세션 쿠키에 `Secure`를 붙인다.
 
+예전 주소 `yourplanary.vercel.app`(Vercel 프로젝트 `planary`, Git 연결 해제)와 `planary-a2f6b.web.app` ·
+`planary-a2f6b.firebaseapp.com`(Firebase Hosting)에는 경로를 유지한 채 이 주소로 보내는 영구 리디렉트만 배포되어 있다.
+
 ## Firebase에서 데이터 옮기기
 
 ```sh
