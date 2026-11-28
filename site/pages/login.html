@@ -65,10 +65,16 @@
 
         <button class="confirm-btn" id="login-btn" type="button">로그인</button>
 
+        <div id="google-signin-block" hidden>
+            <div class="divider">또는</div>
+            <div id="google-signin" style="display:flex;justify-content:center"></div>
+        </div>
+
         <div class="auth-links">
             <p>계정이 없으신가요? <a href="signup.html">회원가입</a></p>
         </div>
     </div>
+    <script src="/site/pages/google-signin.js"></script>
 
     <script>
         const emailInput = document.getElementById('user-email');

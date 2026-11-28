@@ -5,8 +5,10 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
 
-const SCHEMA_VERSION = 1;
 const SCHEMA_PATH = path.join(__dirname, '..', 'db', 'schema.sql');
+// db/schema.sql creates version 1; each later version is one file in db/migrations, applied in order.
+const MIGRATIONS = { 2: '002_google_sign_in.sql' };
+const SCHEMA_VERSION = Math.max(1, ...Object.keys(MIGRATIONS).map(Number));
 
 function openDatabase(file) {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -14,14 +16,20 @@ function openDatabase(file) {
   db.exec('PRAGMA journal_mode = WAL');
   db.exec('PRAGMA foreign_keys = ON');
   db.exec('PRAGMA busy_timeout = 5000');
-  const { user_version: version } = db.prepare('PRAGMA user_version').get();
-  if (version === 0) {
+  let { user_version: version } = db.prepare('PRAGMA user_version').get();
+  if (version > SCHEMA_VERSION) {
+    throw new Error(`Database schema version ${version} is newer than this server (${SCHEMA_VERSION})`);
+  }
+  while (version < SCHEMA_VERSION) {
+    const next = version + 1;
+    const sql = next === 1
+      ? fs.readFileSync(SCHEMA_PATH, 'utf8')
+      : fs.readFileSync(path.join(__dirname, '..', 'db', 'migrations', MIGRATIONS[next]), 'utf8');
     db.exec('BEGIN');
-    db.exec(fs.readFileSync(SCHEMA_PATH, 'utf8'));
-    db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+    db.exec(sql);
+    db.exec(`PRAGMA user_version = ${next}`);
     db.exec('COMMIT');
-  } else if (version !== SCHEMA_VERSION) {
-    throw new Error(`Unsupported schema version ${version} (expected ${SCHEMA_VERSION})`);
+    version = next;
   }
 
   const statements = new Map();

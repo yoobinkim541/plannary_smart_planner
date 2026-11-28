@@ -6,6 +6,18 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { createApp } = require("../server.js");
 const { openDatabase } = require("../server/db.js");
+const { verifyGoogleIdToken } = require("../server/google.js");
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+
+// Sample parameters and account from https://github.com/firebase/scrypt (password "user1password").
+process.env.FIREBASE_HASH_CONFIG = JSON.stringify({
+  signerKey: "jxspr8Ki0RYycVU8zykbdLGjFQ3McFUH0uiiTvC8pVMXAn210wjLNmdZJzxUECKbm0QsEmYUSDzZvpjeJ9WmXA==",
+  saltSeparator: "Bw==", rounds: 8, memoryCost: 14,
+});
+const FIREBASE_USER_HASH = "firebase$42xEC+ixf3L2lw==$lSrfV15cpx95/sZS2W9c9Kp6i/LVgQNDNC/qzrCnh1SAyZvqmZqAjTdn3aoItz+VHjoZilo78198JAdRuid5lQ==";
 
 let db;
 let server;
@@ -197,4 +209,63 @@ test("cross-site and non-JSON writes are refused", async () => {
     method: "POST", headers: { "content-type": "text/plain" }, body: "email=a&password=b",
   });
   assert.equal(res.status, 415);
+});
+
+test("accounts moved from Firebase sign in with their old password and are rehashed to scrypt", async () => {
+  db.run("INSERT INTO users (email, password_hash, display_name) VALUES ('moved@example.com', $hash, 'Moved')", { hash: FIREBASE_USER_HASH });
+  const call = client();
+  assert.equal((await call("POST", "/auth/login", { email: "moved@example.com", password: "wrong-pass" })).status, 401);
+  assert.equal((await call("POST", "/auth/login", { email: "moved@example.com", password: "user1password" })).status, 200);
+  assert.match(db.get("SELECT password_hash FROM users WHERE email = 'moved@example.com'").password_hash, /^scrypt\$/);
+  assert.equal((await client()("POST", "/auth/login", { email: "moved@example.com", password: "user1password" })).status, 200);
+});
+
+test("Google-only accounts can set a first password without a current one", async () => {
+  const { lastInsertRowid } = db.run("INSERT INTO users (email, password_hash, display_name) VALUES ('google-only@example.com', '!', 'G')");
+  assert.equal((await client()("POST", "/auth/login", { email: "google-only@example.com", password: "!" })).status, 401);
+  // Stand-in for a Google sign-in: a session row for this account.
+  const token = "google-only-session-token";
+  db.run("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($hash, $userId, '2999-01-01T00:00:00.000Z')",
+    { hash: crypto.createHash("sha256").update(token).digest("hex"), userId: Number(lastInsertRowid) });
+  const set = await fetch(`${base}/api/me/password`, {
+    method: "POST", headers: { "content-type": "application/json", cookie: `planary_session=${token}` },
+    body: JSON.stringify({ next: "first-password" }),
+  });
+  assert.equal(set.status, 204);
+  assert.equal((await client()("POST", "/auth/login", { email: "google-only@example.com", password: "first-password" })).status, 200);
+});
+
+test("Google ID tokens are checked for signature, audience and expiry", async () => {
+  const { privateKey, publicKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const jwk = { ...publicKey.export({ format: "jwk" }), kid: "k1", alg: "RS256" };
+  const getKeys = async () => [jwk];
+  const sign = (payload) => {
+    const enc = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+    const head = `${enc({ alg: "RS256", kid: "k1", typ: "JWT" })}.${enc(payload)}`;
+    return `${head}.${crypto.sign("RSA-SHA256", Buffer.from(head), privateKey).toString("base64url")}`;
+  };
+  const good = { iss: "https://accounts.google.com", aud: "client-1", sub: "123", email: "a@b.c", email_verified: true,
+    exp: Math.floor(Date.now() / 1000) + 600 };
+  assert.equal((await verifyGoogleIdToken(sign(good), "client-1", getKeys)).sub, "123");
+  await assert.rejects(verifyGoogleIdToken(sign(good), "other-client", getKeys), /audience/);
+  await assert.rejects(verifyGoogleIdToken(sign({ ...good, exp: 1 }), "client-1", getKeys), /expired/);
+  await assert.rejects(verifyGoogleIdToken(sign({ ...good, email_verified: false }), "client-1", getKeys), /verified/);
+  const tampered = sign(good).split(".");
+  tampered[1] = Buffer.from(JSON.stringify({ ...good, sub: "999" })).toString("base64url");
+  await assert.rejects(verifyGoogleIdToken(tampered.join("."), "client-1", getKeys), /signature/);
+});
+
+test("a version-1 database file is migrated in place", () => {
+  const file = path.join(os.tmpdir(), `planary-migrate-${process.pid}.db`);
+  const { DatabaseSync } = require("node:sqlite");
+  const v1 = new DatabaseSync(file);
+  v1.exec(fs.readFileSync(path.join(import.meta.dirname, "..", "db", "schema.sql"), "utf8"));
+  v1.exec("PRAGMA user_version = 1");
+  v1.exec("INSERT INTO users (email, password_hash, display_name) VALUES ('old@example.com', 'scrypt$a$b', 'Old')");
+  v1.close();
+  const migrated = openDatabase(file);
+  assert.equal(migrated.get("PRAGMA user_version").user_version, 2);
+  assert.equal(migrated.get("SELECT google_sub FROM users WHERE email = 'old@example.com'").google_sub, null);
+  migrated.close();
+  for (const f of [file, `${file}-wal`, `${file}-shm`]) fs.rmSync(f, { force: true });
 });

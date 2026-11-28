@@ -2,6 +2,7 @@
 const express = require('express');
 const { newId, isClientId, nowIso, isConstraintError } = require('./db');
 const auth = require('./auth');
+const { verifyGoogleIdToken } = require('./google');
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -169,13 +170,50 @@ function createApi(db) {
 
   router.post('/auth/login', wrap(async (req, res) => {
     const email = String(req.body.email || '').trim().toLowerCase();
+    const password = String(req.body.password || '');
     const user = db.get('SELECT user_id, password_hash FROM users WHERE email = $email', { email });
-    if (!user || !(await auth.verifyPassword(String(req.body.password || ''), user.password_hash))) {
+    if (!user || !(await auth.verifyPassword(password, user.password_hash))) {
       throw new HttpError(401, '이메일 또는 비밀번호가 올바르지 않습니다.');
+    }
+    if (auth.needsRehash(user.password_hash)) {
+      db.run('UPDATE users SET password_hash = $hash WHERE user_id = $userId',
+        { hash: await auth.hashPassword(password), userId: user.user_id });
     }
     db.run('DELETE FROM sessions WHERE user_id = $userId AND expires_at <= $now', { userId: user.user_id, now: nowIso() });
     auth.createSession(db, res, req, user.user_id);
     res.json(me(user.user_id));
+  }));
+
+  // Public settings the sign-in pages need.
+  router.get('/auth/config', (req, res) => res.json({ googleClientId: process.env.GOOGLE_CLIENT_ID || null }));
+
+  // Google sign-in: find the account by Google subject, else link the account with the same verified email,
+  // else create one without a password.
+  router.post('/auth/google', wrap(async (req, res) => {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId) throw new HttpError(404, 'Google 로그인이 설정되지 않았습니다.');
+    let profile;
+    try {
+      profile = await verifyGoogleIdToken(req.body.credential, clientId);
+    } catch (err) {
+      throw new HttpError(401, `Google 로그인에 실패했습니다: ${err.message}`);
+    }
+    const email = String(profile.email).toLowerCase();
+    const userId = db.tx(() => {
+      const bySub = db.get('SELECT user_id FROM users WHERE google_sub = $sub', { sub: profile.sub });
+      if (bySub) return bySub.user_id;
+      const byEmail = db.get('SELECT user_id FROM users WHERE email = $email', { email });
+      if (byEmail) {
+        db.run('UPDATE users SET google_sub = $sub WHERE user_id = $userId', { sub: profile.sub, userId: byEmail.user_id });
+        return byEmail.user_id;
+      }
+      return Number(db.run(
+        `INSERT INTO users (email, password_hash, display_name, photo_url, google_sub)
+         VALUES ($email, '!', $name, $photo, $sub)`,
+        { email, name: profile.name || email.split('@')[0], photo: profile.picture || null, sub: profile.sub }).lastInsertRowid);
+    });
+    auth.createSession(db, res, req, userId);
+    res.json(me(userId));
   }));
 
   router.post('/auth/logout', (req, res) => {
@@ -254,7 +292,8 @@ function createApi(db) {
 
   router.post('/me/password', wrap(async (req, res) => {
     const next = String(req.body.next || '');
-    if (!(await auth.verifyPassword(String(req.body.current || ''), req.user.password_hash))) {
+    // Google-only accounts have no password yet ('!'); they may set one without the current password.
+    if (req.user.password_hash !== '!' && !(await auth.verifyPassword(String(req.body.current || ''), req.user.password_hash))) {
       throw new HttpError(400, '현재 비밀번호가 올바르지 않습니다.');
     }
     if (next.length < 6) throw new HttpError(400, '비밀번호는 6자 이상이어야 합니다.');

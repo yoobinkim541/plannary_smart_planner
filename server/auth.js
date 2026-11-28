@@ -1,5 +1,7 @@
 // Email/password accounts with server-side sessions.
 // Passwords: scrypt with a per-user salt. Sessions: random cookie token, only its SHA-256 is stored.
+// Accounts moved over from Firebase Auth keep Firebase's modified-scrypt hash ('firebase$<salt>$<hash>') until
+// their first successful login, when the API rehashes them; FIREBASE_HASH_CONFIG holds the project's hash parameters.
 const crypto = require('node:crypto');
 const { promisify } = require('node:util');
 
@@ -14,13 +16,32 @@ async function hashPassword(password) {
   return `scrypt$${salt.toString('base64')}$${hash.toString('base64')}`;
 }
 
+// Firebase's scheme: derive a key with scrypt(password, salt || separator), then AES-256-CTR-encrypt the
+// project's signer key with it (zero IV); the ciphertext is the stored hash. https://github.com/firebase/scrypt
+async function verifyFirebasePassword(password, saltB64, hashB64) {
+  const config = process.env.FIREBASE_HASH_CONFIG ? JSON.parse(process.env.FIREBASE_HASH_CONFIG) : null;
+  if (!config) return false;
+  const salt = Buffer.concat([Buffer.from(saltB64, 'base64'), Buffer.from(config.saltSeparator, 'base64')]);
+  const N = 2 ** config.memoryCost;
+  const derived = await scrypt(password, salt, 64, { N, r: config.rounds, p: 1, maxmem: 256 * N * config.rounds });
+  const cipher = crypto.createCipheriv('aes-256-ctr', derived.subarray(0, 32), Buffer.alloc(16));
+  const actual = Buffer.concat([cipher.update(Buffer.from(config.signerKey, 'base64')), cipher.final()]);
+  const expected = Buffer.from(hashB64, 'base64');
+  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+}
+
+// '!' (Google-only account) never matches.
 async function verifyPassword(password, stored) {
   const [scheme, saltB64, hashB64] = String(stored).split('$');
-  if (scheme !== 'scrypt' || !saltB64 || !hashB64) return false;
+  if (!saltB64 || !hashB64) return false;
+  if (scheme === 'firebase') return verifyFirebasePassword(password, saltB64, hashB64);
+  if (scheme !== 'scrypt') return false;
   const expected = Buffer.from(hashB64, 'base64');
   const actual = await scrypt(password, Buffer.from(saltB64, 'base64'), expected.length);
   return crypto.timingSafeEqual(actual, expected);
 }
+
+const needsRehash = (stored) => String(stored).startsWith('firebase$');
 
 const sha256 = (value) => crypto.createHash('sha256').update(value).digest('hex');
 
@@ -85,5 +106,5 @@ function sameOriginJson(req, res, next) {
 }
 
 module.exports = {
-  hashPassword, verifyPassword, createSession, destroySession, currentSessionHash, requireUser, sameOriginJson,
+  hashPassword, verifyPassword, needsRehash, createSession, destroySession, currentSessionHash, requireUser, sameOriginJson,
 };

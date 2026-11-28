@@ -1,11 +1,14 @@
-# Planary — SQLite 버전 (데이터베이스 텀프로젝트)
+# Planary — 생각을 정리하는 워크스페이스 (Express + SQLite)
 
-할 일·프로젝트·위키·포스트잇·북마크를 한 곳에서 관리하는 웹 워크스페이스 [Planary](https://github.com/yoobinkim541/plannary_smart_planner)의
-데이터 계층을 **Firebase Firestore(NoSQL)에서 SQLite(관계형)로 옮긴 버전**이다. 화면(React)은 그대로 두고,
-Express 서버가 SQLite 파일 하나를 정본으로 삼아 REST API를 제공한다.
+할 일·프로젝트·위키·포스트잇·북마크를 한 곳에서 관리하는 웹 워크스페이스. **https://planary.ybkim.pe.kr**
 
-- 기준 코드: `plannary_smart_planner` origin/main `877cdab` (2026-11-20)
-- 이 버전에서 뺀 것: 학교 e-Class 연동, FCM 푸시, OG 이미지, Google 로그인, Vercel/Firebase 배포 설정
+2026-11 데이터 계층을 **Firebase(Firestore + Auth)에서 SQLite(관계형)로 옮기고** 서비스를 Hermes 서버로 이전했다.
+화면(React)은 그대로 두고, Express 서버가 SQLite 파일 하나를 정본으로 삼아 REST API를 제공한다.
+데이터베이스 수업 텀프로젝트 보고서는 `docs/report/`에 있다.
+
+- Firebase 시절의 마지막 코드: `877cdab` (2026-11-20)
+- 옮기지 않은 것: 학교 e-Class 연동, FCM 푸시, OG 이미지, Vercel/Firebase 배포 설정
+- 기존 계정: 이메일 계정은 예전 비밀번호로 로그인하면 scrypt로 다시 해시되고, Google 계정은 "Google로 계속하기"로 들어온다.
 
 ## 구조
 
@@ -21,7 +24,10 @@ flowchart LR
 | `db/seed.js` | 데모 계정과 표본 데이터 (`demo@planary.app` / `planary123`) |
 | `db/queries.sql`, `db/queries.js` | 대표 SQL 8개와 실행 결과·실행 계획 출력 |
 | `server/db.js` | 연결, PRAGMA, 스키마 적용, 트랜잭션 헬퍼 |
-| `server/auth.js` | scrypt 비밀번호 해시, 세션 쿠키(토큰의 SHA-256만 저장), 동일 출처 검사 |
+| `server/auth.js` | scrypt 비밀번호 해시(옛 Firebase 해시 검증 포함), 세션 쿠키(토큰의 SHA-256만 저장), 동일 출처 검사 |
+| `server/google.js` | Google 로그인 ID 토큰 검증 (서명·발급자·대상·만료) |
+| `db/migrations/` | 스키마 v2부터의 마이그레이션 (서버 시작 시 `PRAGMA user_version` 기준으로 적용) |
+| `db/migrate/` | Firebase 내보내기(`firebase-export.js`)와 SQLite 가져오기(`import-firebase.js`) |
 | `server/api.js` | REST API. 모든 쿼리를 세션의 `user_id`로 한정 |
 | `redesign/src/lib/sql-bridge.jsx` | 화면의 `planary:*` 이벤트를 API 호출로 바꾸는 브리지 |
 | `tests/api.test.mjs` | API 통합 테스트 (`node --test`) |
@@ -77,7 +83,7 @@ npm test          # API 통합 테스트 + 정적 라우팅 테스트
 
 | 메서드 · 경로 | 내용 |
 |---|---|
-| `POST /api/auth/signup` · `login` · `logout` | 계정, 세션 쿠키 |
+| `POST /api/auth/signup` · `login` · `logout` · `google`, `GET /api/auth/config` | 계정, Google 로그인, 세션 쿠키 |
 | `GET /api/bootstrap` | 사용자·작업·프로젝트·포스트잇·북마크·위키를 한 번에 |
 | `GET/PUT/DELETE /api/me` 계열 | 프로필, 설정(`/me/settings/:scope`), 온보딩, 비밀번호, 탈퇴 |
 | `/api/tasks` | 목록·생성, `PUT` 편집, `PATCH` 보관·연기, `POST /:id/toggle`, `DELETE` |
@@ -88,9 +94,20 @@ npm test          # API 통합 테스트 + 정적 라우팅 테스트
 ## 배포 (Hermes)
 
 ```sh
-docker compose up -d --build                     # 127.0.0.1:3010, DB는 볼륨 planary-data
+docker compose up -d --build                     # 127.0.0.1:3010, DB는 볼륨 planary-data, 설정은 .env
 docker compose exec planary node db/seed.js      # 데모 계정
 ```
 
-TLS는 앞단 Cloudflare Tunnel(`ybkim-personal`, `planary-db.ybkim.pe.kr` → `127.0.0.1:3010`)이 끝내고,
-컨테이너는 `TRUST_PROXY=1`로 세션 쿠키에 `Secure`를 붙인다. 공개 주소: https://planary-db.ybkim.pe.kr
+`.env`에 `GOOGLE_CLIENT_ID`와 `FIREBASE_HASH_CONFIG`를 둔다(`.env.example` 참고). Google OAuth 클라이언트의
+승인된 JavaScript 원본에 `https://planary.ybkim.pe.kr`이 있어야 한다.
+TLS는 앞단 Cloudflare Tunnel(`ybkim-personal`, `planary.ybkim.pe.kr` → `127.0.0.1:3010`)이 끝내고,
+컨테이너는 `TRUST_PROXY=1`로 세션 쿠키에 `Secure`를 붙인다.
+
+## Firebase에서 데이터 옮기기
+
+```sh
+node db/migrate/firebase-export.js planary-a2f6b      # Firebase CLI 로그인으로 Auth 사용자·해시 설정·Firestore를 data/firebase-export/에
+PLANARY_DB_PATH=... node db/migrate/import-firebase.js  # SQLite로. INSERT OR IGNORE라 다시 돌려도 이미 있는 행은 그대로
+```
+
+내보낸 파일에는 개인정보와 비밀번호 해시가 들어 있으니 저장소에 넣지 않는다(`data/`는 `.gitignore`).

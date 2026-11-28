@@ -180,7 +180,7 @@ para("Yoobin Kim (김유빈) · 25101147 · Department of Computer Science and E
      align=WD_ALIGN_PARAGRAPH.CENTER, size=10, after=1)
 para("Database Systems Term Project · Seoul National University of Science and Technology",
      align=WD_ALIGN_PARAGRAPH.CENTER, size=10, after=1)
-para("Service: https://planary-db.ybkim.pe.kr · Source: https://github.com/yoobinkim541/planary-sqlite",
+para("Service: https://planary.ybkim.pe.kr · Source: https://github.com/yoobinkim541/plannary_smart_planner",
      align=WD_ALIGN_PARAGRAPH.CENTER, size=9.5, after=8)
 
 # ── abstract ────────────────────────────────────────────────────────────────
@@ -363,10 +363,13 @@ para("One connection serialises all statements, so there are no lock conflicts i
      "collections, and the cross-device live updates that Firestore listeners provided are not reproduced.")
 
 doc.add_heading("3.6 Trying and reproducing the system", level=2)
-para("The running service is at https://planary-db.ybkim.pe.kr; signing in with demo@planary.app / planary123 shows "
-     "the demo data used in Section 4.1, so the system can be checked without installing anything. The source code, "
-     "schema, scripts and this report's generators are at https://github.com/yoobinkim541/planary-sqlite. With "
-     "Node.js 22.13 or newer, a local copy runs with:", after=2)
+para("The SQLite version now serves Planary's own domain, https://planary.ybkim.pe.kr. The data of the Firebase "
+     "version was moved with two scripts (db/migrate): an export through the Firebase REST APIs and an import that "
+     "maps documents to rows with INSERT OR IGNORE. Old password hashes use Firebase's modified scrypt; the server "
+     "verifies them with the project's hash parameters and rehashes to standard scrypt on the first login, and "
+     "Google accounts sign in through a verified Google ID token. Signing in with demo@planary.app / planary123 shows "
+     "the demo data of Section 4.1. The source code is at https://github.com/yoobinkim541/plannary_smart_planner; "
+     "with Node.js 22.13 or newer a local copy runs with:", after=2)
 code("""
 npm install && npm run seed && npm start   # http://127.0.0.1:3000, same demo account
 npm run queries                            # Section 4.1: results and EXPLAIN QUERY PLAN

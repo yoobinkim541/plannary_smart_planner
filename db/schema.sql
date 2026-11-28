@@ -1,5 +1,5 @@
 -- Planary relational schema (SQLite 3.4x+, JSON1 built in).
--- Applied once by server/db.js when PRAGMA user_version = 0.
+-- Version 1, applied by server/db.js when PRAGMA user_version = 0; later versions are in db/migrations/.
 -- Timestamps are ISO-8601 UTC strings ("2026-11-26T12:34:56.789Z").
 
 PRAGMA foreign_keys = ON;
