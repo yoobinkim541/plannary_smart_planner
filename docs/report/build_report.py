@@ -367,8 +367,10 @@ para("The SQLite version now serves Planary's own domain, https://planary.ybkim.
      "version was moved with two scripts (db/migrate): an export through the Firebase REST APIs and an import that "
      "maps documents to rows with INSERT OR IGNORE. Old password hashes use Firebase's modified scrypt; the server "
      "verifies them with the project's hash parameters and rehashes to standard scrypt on the first login, and "
-     "Google accounts sign in through a verified Google ID token. Signing in with demo@planary.app / planary123 shows "
-     "the demo data of Section 4.1. The source code is at https://github.com/yoobinkim541/plannary_smart_planner; "
+     "Google accounts sign in through a verified Google ID token. Visitors can also press \"로그인 없이 둘러보기\" on "
+     "the landing page: the server creates a private guest account filled with the example data (deleted after three "
+     "days unless the guest signs up, which keeps the data), and demo@planary.app / planary123 shows the data of "
+     "Section 4.1. The source code is at https://github.com/yoobinkim541/plannary_smart_planner; "
      "with Node.js 22.13 or newer a local copy runs with:", after=2)
 code("""
 npm install && npm run seed && npm start   # http://127.0.0.1:3000, same demo account
@@ -446,8 +448,8 @@ para(f"GET /api/bootstrap, which returns all data of one user (200 tasks, 10 pro
      "integration suite (tests/api.test.mjs, node --test) covering sign-up and sessions, isolation between users, "
      "the atomic toggle, reminder sets, the progress view and SET NULL, wiki cycle rejection and cascading delete with "
      "the 50-revision limit, tag sharing and pruning, account deletion cascades, the cross-site request guard, sign-in "
-     "with migrated Firebase password hashes, Google ID token checks and the schema migration; all 14 tests pass. The "
-     "UI flows (sign-up, login, tasks, wiki editing, notes, projects, logout) were also checked "
+     "with migrated Firebase password hashes, Google ID token checks, the schema migration and guest accounts; all 17 "
+     "tests pass. The UI flows (guest browsing, sign-up, login, tasks, wiki editing, notes, projects, logout) were also checked "
      "in a real browser against the deployed service.")
 
 # ── 5 conclusion ────────────────────────────────────────────────────────────

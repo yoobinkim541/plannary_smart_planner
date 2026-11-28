@@ -29,6 +29,7 @@ const path = require('path');
 const fs = require('fs');
 const { openDatabase } = require('./server/db');
 const { createApi } = require('./server/api');
+const { pruneGuests } = require('./server/guest');
 
 const LOG_DIR = process.env.ERROR_LOG_DIR || path.join(__dirname, 'logs');
 
@@ -118,6 +119,12 @@ if (require.main === module) {
   const HOST = process.env.API_HOST || '127.0.0.1';
   const dbPath = process.env.PLANARY_DB_PATH || path.join(__dirname, 'data', 'planary.db');
   const db = openDatabase(dbPath);
+  const prune = () => {
+    const removed = pruneGuests(db);
+    if (removed) console.log(`[planary] removed ${removed} expired guest account(s)`);
+  };
+  prune();
+  setInterval(prune, 3600000).unref();
   const server = createApp(db).listen(PORT, HOST, () => {
     console.log(`[planary] listening on ${HOST}:${PORT}, db ${dbPath}`);
   });

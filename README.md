@@ -9,6 +9,8 @@
 - Firebase 시절의 마지막 코드: `877cdab` (2026-11-20)
 - 옮기지 않은 것: 학교 e-Class 연동, FCM 푸시, OG 이미지, Vercel/Firebase 배포 설정
 - 기존 계정: 이메일 계정은 예전 비밀번호로 로그인하면 scrypt로 다시 해시되고, Google 계정은 "Google로 계속하기"로 들어온다.
+- 로그인 없이 둘러보기: 랜딩의 버튼을 누르면 예시 데이터가 채워진 개인 게스트 공간이 생긴다(`server/guest.js`).
+  게스트 상태에서 회원가입하면 그 공간이 그대로 회원 계정이 되고, 가입하지 않은 게스트는 3일 뒤 지워진다.
 
 ## 구조
 
@@ -83,7 +85,7 @@ npm test          # API 통합 테스트 + 정적 라우팅 테스트
 
 | 메서드 · 경로 | 내용 |
 |---|---|
-| `POST /api/auth/signup` · `login` · `logout` · `google`, `GET /api/auth/config` | 계정, Google 로그인, 세션 쿠키 |
+| `POST /api/auth/signup` · `login` · `logout` · `google` · `guest`, `GET /api/auth/config` | 계정, Google 로그인, 게스트 체험, 세션 쿠키 |
 | `GET /api/bootstrap` | 사용자·작업·프로젝트·포스트잇·북마크·위키를 한 번에 |
 | `GET/PUT/DELETE /api/me` 계열 | 프로필, 설정(`/me/settings/:scope`), 온보딩, 비밀번호, 탈퇴 |
 | `/api/tasks` | 목록·생성, `PUT` 편집, `PATCH` 보관·연기, `POST /:id/toggle`, `DELETE` |

@@ -3,6 +3,7 @@ const express = require('express');
 const { newId, isClientId, nowIso, isConstraintError } = require('./db');
 const auth = require('./auth');
 const { verifyGoogleIdToken } = require('./google');
+const { isGuestEmail, createGuest, guestRateLimiter } = require('./guest');
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -128,6 +129,7 @@ function createApi(db) {
       preferences: byScope.preferences || {},
       notifPrefs: byScope.notifications || {},
       createdAt: u.created_at,
+      isGuest: isGuestEmail(u.email),
     };
   }
 
@@ -151,22 +153,40 @@ function createApi(db) {
 
   // ── Auth ─────────────────────────────────────────────────────────────────
 
+  // From a guest session the guest account itself becomes the member account, so what the visitor did is kept.
   router.post('/auth/signup', wrap(async (req, res) => {
     const email = String(req.body.email || '').trim().toLowerCase();
     const password = String(req.body.password || '');
-    if (!/^[^\s@]+@[^\s@]+$/.test(email)) throw new HttpError(400, '이메일 형식이 올바르지 않습니다.');
+    if (!/^[^\s@]+@[^\s@]+$/.test(email) || isGuestEmail(email)) throw new HttpError(400, '이메일 형식이 올바르지 않습니다.');
     if (password.length < 6) throw new HttpError(400, '비밀번호는 6자 이상이어야 합니다.');
     if (db.get('SELECT 1 AS hit FROM users WHERE email = $email', { email })) {
       throw new HttpError(409, '이미 가입된 이메일입니다.');
     }
     const passwordHash = await auth.hashPassword(password);
     const displayName = optText(req.body.displayName) || email.split('@')[0];
+    const current = auth.sessionUser(db, req);
+    if (current && isGuestEmail(current.email)) {
+      db.run(
+        `UPDATE users SET email = $email, password_hash = $passwordHash, display_name = $displayName, updated_at = $now
+          WHERE user_id = $userId`,
+        { email, passwordHash, displayName, now: nowIso(), userId: current.user_id });
+      return res.json(me(current.user_id));
+    }
     const userId = db.tx(() => Number(db.run(
       'INSERT INTO users (email, password_hash, display_name) VALUES ($email, $passwordHash, $displayName)',
       { email, passwordHash, displayName }).lastInsertRowid));
     auth.createSession(db, res, req, userId);
     res.status(201).json(me(userId));
   }));
+
+  // "로그인 없이 둘러보기": a private guest account with the example workspace.
+  const allowGuest = guestRateLimiter();
+  router.post('/auth/guest', (req, res) => {
+    if (!allowGuest(req.ip)) throw new HttpError(429, '잠시 후 다시 시도해 주세요.');
+    const userId = createGuest(db);
+    auth.createSession(db, res, req, userId);
+    res.status(201).json(me(userId));
+  });
 
   router.post('/auth/login', wrap(async (req, res) => {
     const email = String(req.body.email || '').trim().toLowerCase();
@@ -207,10 +227,20 @@ function createApi(db) {
         db.run('UPDATE users SET google_sub = $sub WHERE user_id = $userId', { sub: profile.sub, userId: byEmail.user_id });
         return byEmail.user_id;
       }
+      const name = profile.name || email.split('@')[0];
+      const photo = profile.picture || null;
+      const current = auth.sessionUser(db, req);
+      if (current && isGuestEmail(current.email)) {
+        db.run(
+          `UPDATE users SET email = $email, display_name = $name, photo_url = $photo, google_sub = $sub, updated_at = $now
+            WHERE user_id = $userId`,
+          { email, name, photo, sub: profile.sub, now: nowIso(), userId: current.user_id });
+        return current.user_id;
+      }
       return Number(db.run(
         `INSERT INTO users (email, password_hash, display_name, photo_url, google_sub)
          VALUES ($email, '!', $name, $photo, $sub)`,
-        { email, name: profile.name || email.split('@')[0], photo: profile.picture || null, sub: profile.sub }).lastInsertRowid);
+        { email, name, photo, sub: profile.sub }).lastInsertRowid);
     });
     auth.createSession(db, res, req, userId);
     res.json(me(userId));

@@ -7,6 +7,7 @@ const require = createRequire(import.meta.url);
 const { createApp } = require("../server.js");
 const { openDatabase } = require("../server/db.js");
 const { verifyGoogleIdToken } = require("../server/google.js");
+const { pruneGuests } = require("../server/guest.js");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const os = require("node:os");
@@ -268,4 +269,45 @@ test("a version-1 database file is migrated in place", () => {
   assert.equal(migrated.get("SELECT google_sub FROM users WHERE email = 'old@example.com'").google_sub, null);
   migrated.close();
   for (const f of [file, `${file}-wal`, `${file}-shm`]) fs.rmSync(f, { force: true });
+});
+
+test("guests get a private example workspace without signing in", async () => {
+  const first = client();
+  const second = client();
+  const a = await first("POST", "/auth/guest", {});
+  const b = await second("POST", "/auth/guest", {});
+  assert.equal(a.status, 201);
+  assert.equal(a.body.isGuest, true);
+  assert.notEqual(a.body.uid, b.body.uid);
+  const boot = (await first("GET", "/bootstrap")).body;
+  assert.ok(boot.tasks.length > 0 && boot.wiki.length > 0, "example data is there");
+  await first("POST", "/tasks", { title: "only in guest A" });
+  assert.ok(!(await second("GET", "/tasks")).body.some((t) => t.title === "only in guest A"));
+});
+
+test("signing up from a guest session keeps the guest's data", async () => {
+  const call = client();
+  const guest = (await call("POST", "/auth/guest", {})).body;
+  await call("POST", "/tasks", { title: "made while browsing" });
+  const res = await call("POST", "/auth/signup", { email: "converted@example.com", password: "secret123" });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.uid, guest.uid);
+  assert.equal(res.body.isGuest, false);
+  const fresh = client();
+  assert.equal((await fresh("POST", "/auth/login", { email: "converted@example.com", password: "secret123" })).status, 200);
+  assert.ok((await fresh("GET", "/tasks")).body.some((t) => t.title === "made while browsing"));
+  assert.equal((await client()("POST", "/auth/signup", { email: "x@guest.planary", password: "secret123" })).status, 400);
+});
+
+test("expired guests are deleted, members and fresh guests are kept", async () => {
+  const fresh = (await client()("POST", "/auth/guest", {})).body;
+  const old = (await client()("POST", "/auth/guest", {})).body;
+  db.run("UPDATE users SET created_at = '2000-01-01T00:00:00.000Z' WHERE user_id = $id", { id: old.uid });
+  const { uid: member } = await signedUpClient();
+  db.run("UPDATE users SET created_at = '2000-01-01T00:00:00.000Z' WHERE user_id = $id", { id: member });
+  assert.ok(pruneGuests(db) >= 1);
+  const ids = db.all("SELECT user_id FROM users").map((r) => r.user_id);
+  assert.ok(!ids.includes(old.uid));
+  assert.ok(ids.includes(fresh.uid) && ids.includes(member));
+  assert.equal(db.get("SELECT COUNT(*) AS n FROM tasks WHERE user_id = $id", { id: old.uid }).n, 0);
 });

@@ -82,9 +82,22 @@
 
         <div class="auth-links">
             <p>이미 계정이 있으신가요? <a href="login.html">로그인</a></p>
+            <p><a href="/" data-guest-start id="guest-start-link">로그인 없이 둘러보기</a></p>
         </div>
     </div>
     <script src="/site/pages/google-signin.js"></script>
+    <script src="/site/pages/guest.js"></script>
+    <script>
+        // Signing up from a guest session keeps everything the guest made.
+        fetch('/api/me', { credentials: 'same-origin' })
+            .then((response) => (response.ok ? response.json() : null))
+            .then((me) => {
+                if (!me || !me.isGuest) return;
+                document.querySelector('.auth-subtitle').textContent = '둘러보며 만든 작업과 노트를 그대로 가지고 가입합니다.';
+                document.getElementById('guest-start-link').parentElement.hidden = true;
+            })
+            .catch(() => {});
+    </script>
 
     <script>
         const emailInput = document.getElementById('reg-email');

@@ -660,6 +660,23 @@
   // Initial load
   // ────────────────────────────────────────────────────────────────────
 
+  // Guests (POST /api/auth/guest) get a small reminder that their space is temporary and how to keep it.
+  function showGuestBanner() {
+    if (document.getElementById("planary-guest-banner")) return;
+    const bar = document.createElement("div");
+    bar.id = "planary-guest-banner";
+    bar.setAttribute("role", "status");
+    bar.style.cssText = "position:fixed;right:16px;bottom:84px;z-index:9999;max-width:340px;padding:12px 14px;"
+      + "border-radius:12px;background:var(--surface,#1c1830);color:var(--text-hi,#fff);border:1px solid var(--border,#3a3550);"
+      + "box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13px;line-height:1.5";
+    bar.innerHTML = "<button type=\"button\" aria-label=\"닫기\" style=\"float:right;margin:-4px -4px 0 8px;background:none;border:0;"
+      + "color:inherit;font-size:16px;cursor:pointer\">×</button>"
+      + "<strong>로그인 없이 둘러보는 중이에요.</strong><br>이 체험 공간은 3일 뒤 지워져요. "
+      + "<a href=\"/signup\" style=\"color:var(--accent,#a78bfa);font-weight:600\">회원가입하면 그대로 이어서 쓸 수 있어요 →</a>";
+    bar.querySelector("button").addEventListener("click", () => bar.remove());
+    document.body.appendChild(bar);
+  }
+
   request("GET", "/bootstrap")
     .then((data) => {
       api.uid = data.me.uid;
@@ -670,6 +687,7 @@
       emit.notes(data.notes);
       emit.bookmarks(data.bookmarks);
       emit.wiki(data.wiki);
+      if (data.me.isGuest) showGuestBanner();
     })
     .catch((err) => {
       if (err.status !== 401) reportSyncError("bootstrap", err);

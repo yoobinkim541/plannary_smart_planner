@@ -72,9 +72,11 @@
 
         <div class="auth-links">
             <p>계정이 없으신가요? <a href="signup.html">회원가입</a></p>
+            <p><a href="/" data-guest-start>로그인 없이 둘러보기</a></p>
         </div>
     </div>
     <script src="/site/pages/google-signin.js"></script>
+    <script src="/site/pages/guest.js"></script>
 
     <script>
         const emailInput = document.getElementById('user-email');
@@ -112,9 +114,10 @@
         pwInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') doEmailLogin(); });
         emailInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') pwInput.focus(); });
 
-        // Already signed in? Go straight to the app.
+        // Already signed in with a real account? Go straight to the app (guests may still want to log in).
         fetch('/api/me', { credentials: 'same-origin' })
-            .then((response) => { if (response.ok) window.location.replace('/'); })
+            .then((response) => (response.ok ? response.json() : null))
+            .then((me) => { if (me && !me.isGuest) window.location.replace('/'); })
             .catch(() => {});
 
         document.querySelectorAll('.pw-toggle').forEach(btn => {

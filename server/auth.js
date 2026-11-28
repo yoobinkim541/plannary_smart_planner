@@ -76,14 +76,19 @@ function currentSessionHash(req) {
   return token ? sha256(token) : null;
 }
 
-// Attaches req.user ({ user_id, email, display_name, ... }) or answers 401.
+// The signed-in user for this request ({ user_id, email, display_name, ... }) or null.
+function sessionUser(db, req) {
+  const hash = currentSessionHash(req);
+  return (hash && db.get(
+    `SELECT u.* FROM sessions s JOIN users u ON u.user_id = s.user_id
+     WHERE s.token_hash = $hash AND s.expires_at > $now`,
+    { hash, now: new Date().toISOString() })) || null;
+}
+
+// Attaches req.user or answers 401.
 function requireUser(db) {
   return (req, res, next) => {
-    const hash = currentSessionHash(req);
-    const user = hash && db.get(
-      `SELECT u.* FROM sessions s JOIN users u ON u.user_id = s.user_id
-       WHERE s.token_hash = $hash AND s.expires_at > $now`,
-      { hash, now: new Date().toISOString() });
+    const user = sessionUser(db, req);
     if (!user) return res.status(401).json({ error: '로그인이 필요합니다.' });
     req.user = user;
     next();
@@ -106,5 +111,6 @@ function sameOriginJson(req, res, next) {
 }
 
 module.exports = {
-  hashPassword, verifyPassword, needsRehash, createSession, destroySession, currentSessionHash, requireUser, sameOriginJson,
+  hashPassword, verifyPassword, needsRehash, createSession, destroySession, currentSessionHash, sessionUser, requireUser,
+  sameOriginJson,
 };
