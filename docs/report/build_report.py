@@ -184,7 +184,9 @@ def table(header, rows, widths=None, size=8.5):
 p = para("From Documents to Relations: Rebuilding the Planary Workspace on SQLite",
          align=WD_ALIGN_PARAGRAPH.CENTER, size=16, after=2)
 p.runs[0].bold = True
-para("Yoobin Kim · Database Systems Term Project · Seoul National University of Science and Technology",
+para("Yoobin Kim (김유빈) · 25101147 · Department of Computer Science and Engineering",
+     align=WD_ALIGN_PARAGRAPH.CENTER, size=10, after=1)
+para("Database Systems Term Project · Seoul National University of Science and Technology",
      align=WD_ALIGN_PARAGRAPH.CENTER, size=10, after=1)
 para("Service: https://planary-db.ybkim.pe.kr", align=WD_ALIGN_PARAGRAPH.CENTER, size=9.5, after=8)
 
