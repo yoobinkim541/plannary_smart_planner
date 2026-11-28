@@ -445,8 +445,9 @@ para(f"GET /api/bootstrap, which returns all data of one user (200 tasks, 10 pro
      f"of {E3.group(1)} ms over {E3.group(2)} requests and returned {E3.group(3)} KiB. The API has an automated "
      "integration suite (tests/api.test.mjs, node --test) covering sign-up and sessions, isolation between users, "
      "the atomic toggle, reminder sets, the progress view and SET NULL, wiki cycle rejection and cascading delete with "
-     "the 50-revision limit, tag sharing and pruning, account deletion cascades and the cross-site request guard; all "
-     "10 tests pass. The UI flows (sign-up, login, tasks, wiki editing, notes, projects, logout) were also checked "
+     "the 50-revision limit, tag sharing and pruning, account deletion cascades, the cross-site request guard, sign-in "
+     "with migrated Firebase password hashes, Google ID token checks and the schema migration; all 14 tests pass. The "
+     "UI flows (sign-up, login, tasks, wiki editing, notes, projects, logout) were also checked "
      "in a real browser against the deployed service.")
 
 # ── 5 conclusion ────────────────────────────────────────────────────────────

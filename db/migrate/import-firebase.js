@@ -28,14 +28,15 @@ const db = openDatabase(dbFile);
 const counts = {};
 const bump = (key, result) => { counts[key] = (counts[key] || 0) + (result.changes || 0); };
 const skipped = {};
-const skip = (key) => { skipped[key] = (skipped[key] || 0) + 1; };
+const skippedIds = new Set();
+const skip = (key, id) => { skipped[key] = (skipped[key] || 0) + 1; if (id) skippedIds.add(id); };
 
 db.tx(() => {
   // ── users: Auth account + profile document → users / user_settings ─────
   const userIdByUid = new Map();
   const profiles = new Map(store.users.map((d) => [d.id, d.data]));
   for (const a of authUsers) {
-    if (!a.email) { skip('user without email'); continue; }
+    if (!a.email) { skip('user without email', a.localId); continue; }
     const p = profiles.get(a.localId) || {};
     const google = (a.providerUserInfo || []).find((x) => x.providerId === 'google.com');
     const email = a.email.toLowerCase();
@@ -58,7 +59,10 @@ db.tx(() => {
         created: iso(a.createdAt, iso(p.createdAt, new Date().toISOString())),
         updated: iso(p.updatedAt, new Date().toISOString()),
       }));
-    const userId = db.get('SELECT user_id FROM users WHERE email = $email', { email }).user_id;
+    const row = db.get('SELECT user_id FROM users WHERE email = $email', { email });
+    // INSERT OR IGNORE also swallows CHECK/NOT NULL violations; make that visible instead of crashing below.
+    if (!row) { skip('user rejected by a constraint', a.localId); continue; }
+    const userId = row.user_id;
     userIdByUid.set(a.localId, userId);
     for (const [scope, map] of [['preferences', p.preferences], ['notifications', p.notifPrefs]]) {
       for (const [key, value] of Object.entries(map && typeof map === 'object' ? map : {})) {
@@ -71,7 +75,7 @@ db.tx(() => {
   }
   const owner = (doc, kind) => {
     const userId = userIdByUid.get(doc.data.uid);
-    if (!userId) skip(`${kind} of unknown user`);
+    if (!userId) skip(`${kind} of unknown user`, doc.id);
     return userId;
   };
 
@@ -80,7 +84,7 @@ db.tx(() => {
   for (const d of store.projects) {
     const userId = owner(d, 'project');
     if (!userId) continue;
-    if (d.data.archived || d.data.source === 'eclass-course-archived') { skip('archived project'); continue; }
+    if (d.data.archived || d.data.source === 'eclass-course-archived') { skip('archived project', d.id); continue; }
     bump('projects', db.run(
       `INSERT OR IGNORE INTO projects (project_id, user_id, name, color, icon, created_at)
        VALUES ($id, $userId, $name, $color, $icon, $created)`,
@@ -99,7 +103,7 @@ db.tx(() => {
   for (const d of store.todos) {
     const userId = owner(d, 'task');
     if (!userId) continue;
-    if (d.data.deleted) { skip('deleted task'); continue; }
+    if (d.data.deleted) { skip('deleted task', d.id); continue; }
     const t = d.data;
     const completed = bool(t.completed);
     const completedAt = completed ? iso(t.completedAt, iso(d.updateTime)) : null;
@@ -153,7 +157,7 @@ db.tx(() => {
     const userId = owner(d, 'bookmark');
     if (!userId) continue;
     let url = text(d.data.url);
-    if (!url) { skip('bookmark without url'); continue; }
+    if (!url) { skip('bookmark without url', d.id); continue; }
     if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
     const result = db.run(
       `INSERT OR IGNORE INTO bookmarks (bookmark_id, user_id, url, title, created_at) VALUES ($id, $userId, $url, $title, $created)`,
@@ -199,6 +203,18 @@ db.tx(() => {
     }
   };
   for (const d of store.wiki_pages) insertPage(d);
+
+  // Every source document must now be a row or an explicit skip; anything else was dropped by a constraint.
+  const tables = { todos: ['tasks', 'task_id'], projects: ['projects', 'project_id'], notes: ['notes', 'note_id'],
+    bookmarks: ['bookmarks', 'bookmark_id'], wiki_pages: ['wiki_pages', 'page_id'] };
+  const dropped = [];
+  for (const [collection, [table, key]] of Object.entries(tables)) {
+    for (const d of store[collection] || []) {
+      if (skippedIds.has(d.id)) continue;
+      if (!db.get(`SELECT 1 AS hit FROM ${table} WHERE ${key} = $id`, { id: d.id })) dropped.push(`${collection}/${d.id}`);
+    }
+  }
+  if (dropped.length) throw new Error(`rows rejected by constraints (nothing committed): ${dropped.join(', ')}`);
 });
 
 console.log('imported:', counts);
