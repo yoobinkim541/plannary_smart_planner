@@ -170,7 +170,7 @@ function Sidebar({ page, setPage, taskFilter, setTaskFilter, tasks }) {
               style={{ top: "calc(100% + 4px)", left: 8, right: 8, minWidth: 0 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="popover-item"><Icon name="layers" size={14} /><span style={{ flex: 1 }}>개인 워크스페이스</span><Icon name="check" size={12} style={{ color: "var(--accent)" }} /></div>
+              <div className="popover-item"><Icon name="layers" size={14} /><span style={{ flex: 1 }}>개인 워크스페이스</span><Icon name="check" size={12} style={{ color: "var(--accent-ink)" }} /></div>
               <div className="popover-item"><Icon name="layers" size={14} /><span>Team Planary</span></div>
               <div className="popover-sep" />
               <div className="popover-item"><Icon name="plus" size={14} />새 워크스페이스</div>
@@ -294,16 +294,16 @@ function Sidebar({ page, setPage, taskFilter, setTaskFilter, tasks }) {
           >
             {p.isEclass ? (
               <span style={{ width: 8, height: 8, display: "grid", placeItems: "center", flexShrink: 0 }}>
-                <span className="status-dot is-live" style={{ width: 7, height: 7, background: "var(--info)", boxShadow: "0 0 0 3px color-mix(in oklab, var(--info) 20%, transparent)" }} />
+                <span className="status-dot is-live" style={{ width: 7, height: 7, background: "var(--info)" }} />
               </span>
             ) : (
               <span className="proj-color" style={{ background: p.color }} />
             )}
             <span className="proj-name">{p.name}</span>
             {p.isEclass ? (
-              <span style={{ fontSize: 10, color: "var(--info)", fontWeight: 600 }}>SYNC</span>
+              <span style={{ fontSize: 10, color: "var(--info)", fontWeight: 500 }}>SYNC</span>
             ) : (
-              <span style={{ fontSize: 10, color: "var(--text-faint)", fontWeight: 600 }}>{p.progress}%</span>
+              <span style={{ fontSize: 10, color: "var(--text-faint)", fontWeight: 500 }}>{p.progress}%</span>
             )}
           </div>
         ))}
@@ -390,7 +390,7 @@ function NewProjectDialog({ onClose, onCreate }) {
       <div className="dialog" onClick={(e) => e.stopPropagation()} style={{ width: "min(500px, 92vw)" }}>
         <div className="dialog-head">
           <div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em" }}>새 프로젝트</h3>
+            <h3 style={{ fontSize: 16, fontWeight: 500 }}>새 프로젝트</h3>
             <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>작업·노트·리마인더가 함께 사는 공간을 만들어요</p>
           </div>
           <button className="icon-btn" onClick={onClose}><Icon name="x" size={16} /></button>
@@ -417,7 +417,7 @@ function NewProjectDialog({ onClose, onCreate }) {
               onChange={(e) => setName(e.target.value)}
               placeholder="프로젝트 이름"
               className="form-input"
-              style={{ fontSize: 16, fontWeight: 700, height: 44, padding: "0 14px" }}
+              style={{ fontSize: 16, fontWeight: 500, height: 44, padding: "0 14px" }}
             />
           </div>
 
@@ -438,7 +438,7 @@ function NewProjectDialog({ onClose, onCreate }) {
                     background: icon === e ? "var(--accent-soft)" : "var(--bg-elev)",
                     border: icon === e ? "1px solid var(--accent-ring)" : "1px solid var(--border-soft)",
                     cursor: "pointer",
-                    transition: "all var(--dur-fast)",
+                    transition: "var(--tr-fast)",
                   }}
                 >
                   {e}
@@ -462,7 +462,7 @@ function NewProjectDialog({ onClose, onCreate }) {
                     background: c,
                     border: color === c ? "2px solid var(--text-hi)" : "2px solid transparent",
                     cursor: "pointer",
-                    transition: "all var(--dur-fast)",
+                    transition: "var(--tr-fast)",
                     boxShadow: color === c ? "0 0 0 2px var(--bg)" : "none",
                   }}
                   aria-label={`색상 ${c}`}
@@ -625,10 +625,10 @@ function Topbar({ page, setPage, crumbs, right, onCommandPalette, theme, setThem
               />
               <div className="popover" style={{ top: "calc(100% + 6px)", right: 0, width: 320, zIndex: 100 }} onClick={(e) => e.stopPropagation()}>
               <div style={{ padding: "8px 12px 6px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <div style={{ fontSize: 13, fontWeight: 700 }}>알림</div>
+                <div style={{ fontSize: 13, fontWeight: 500 }}>알림</div>
                 {notifs.length > 0 && (
                   <button
-                    style={{ fontSize: 11, color: "var(--accent)", fontWeight: 600 }}
+                    style={{ fontSize: 11, color: "var(--accent-ink)", fontWeight: 500 }}
                     onClick={() => setNotifs(prev => prev.map(n => ({ ...n, unread: false })))}
                   >
                     모두 읽음으로
@@ -656,7 +656,7 @@ function Topbar({ page, setPage, crumbs, right, onCommandPalette, theme, setThem
                     <Icon name={n.icon} size={13} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text-hi)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.title}</div>
+                    <div style={{ fontSize: 12.5, fontWeight: 500, color: "var(--text-hi)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.title}</div>
                     <div style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 1 }}>{n.sub}</div>
                   </div>
                   {n.unread && <span style={{ width: 6, height: 6, background: "var(--accent)", borderRadius: "50%", flexShrink: 0, marginTop: 9 }} />}
@@ -683,7 +683,7 @@ function Topbar({ page, setPage, crumbs, right, onCommandPalette, theme, setThem
                 onClick={(e) => { e.stopPropagation(); setLangOpen(false); }}
               />
               <div className="popover" style={{ top: "calc(100% + 6px)", right: 0, minWidth: 180, zIndex: 100 }} onClick={(e) => e.stopPropagation()}>
-              <div style={{ padding: "8px 12px 4px", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-faint)" }}>
+              <div style={{ padding: "8px 12px 4px", fontSize: 11, fontWeight: 500, color: "var(--text-faint)" }}>
                 Language
               </div>
               {LANGS.map(l => (
@@ -695,7 +695,7 @@ function Topbar({ page, setPage, crumbs, right, onCommandPalette, theme, setThem
                     setLangOpen(false);
                     window.Planary.toast?.({ type: "ok", title: window.PlanaryI18n?.t("toast.langChanged") || "Language changed" });
                   }}
-                  style={lang === l.id ? { background: "var(--accent-softer)", color: "var(--accent)" } : undefined}
+                  style={lang === l.id ? { background: "var(--accent-softer)", color: "var(--accent-ink)" } : undefined}
                 >
                   <span style={{ fontSize: 18 }}>{l.flag}</span>
                   <span style={{ flex: 1 }}>{l.label}</span>
@@ -733,7 +733,7 @@ function Topbar({ page, setPage, crumbs, right, onCommandPalette, theme, setThem
               <div style={{ padding: "10px 12px", display: "flex", alignItems: "center", gap: 10 }}>
                 <UserAvatar user={window.Planary.USER} size={34} />
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 700 }}>{window.Planary.USER.name}</div>
+                  <div style={{ fontSize: 13, fontWeight: 500 }}>{window.Planary.USER.name}</div>
                   <div style={{ fontSize: 11, color: "var(--text-lo)" }}>{window.Planary.USER.email}</div>
                 </div>
               </div>
@@ -803,7 +803,7 @@ function AccountSwitcherDialog({ onClose }) {
       <div className="dialog" onClick={(e) => e.stopPropagation()} style={{ width: "min(460px, 92vw)" }}>
         <div className="dialog-head">
           <div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em" }}>계정 변경</h3>
+            <h3 style={{ fontSize: 16, fontWeight: 500 }}>계정 변경</h3>
             <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>다른 계정으로 전환하거나 새 계정을 추가합니다</p>
           </div>
           <button className="icon-btn" onClick={onClose}><Icon name="x" size={16} /></button>
@@ -822,7 +822,7 @@ function AccountSwitcherDialog({ onClose }) {
                 border: a.active ? "1px solid var(--accent-ring)" : "1px solid transparent",
                 borderRadius: "var(--r-md)",
                 cursor: "pointer",
-                transition: "all var(--dur-fast)",
+                transition: "var(--tr-fast)",
                 marginBottom: 4,
               }}
               onMouseEnter={(e) => { if (!a.active) e.currentTarget.style.background = "var(--hover)"; }}
@@ -831,14 +831,14 @@ function AccountSwitcherDialog({ onClose }) {
               <UserAvatar user={a} size={36} />
               <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: "var(--text-hi)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{a.name}</span>
+                  <span style={{ fontSize: 13, fontWeight: 500, color: "var(--text-hi)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{a.name}</span>
                   {a.badge && <span className="chip" style={{ height: 18, fontSize: 9, padding: "0 6px" }}>{a.badge}</span>}
                 </div>
                 <div style={{ fontSize: 11, color: "var(--text-lo)" }}>{a.email}</div>
                 <div style={{ fontSize: 10, color: "var(--text-faint)", marginTop: 1 }}>{a.workspace}</div>
               </div>
               {a.active ? (
-                <Icon name="check" size={14} stroke={3} style={{ color: "var(--accent)" }} />
+                <Icon name="check" size={14} stroke={3} style={{ color: "var(--accent-ink)" }} />
               ) : (
                 <Icon name="arrowRight" size={14} style={{ color: "var(--text-faint)" }} />
               )}
@@ -860,7 +860,7 @@ function AccountSwitcherDialog({ onClose }) {
               background: "transparent",
               border: "1px dashed var(--border)",
               color: "var(--text-md)",
-              transition: "all var(--dur-fast)",
+              transition: "var(--tr-fast)",
             }}
             onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--accent-ring)"; e.currentTarget.style.color = "var(--accent)"; }}
             onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--border)"; e.currentTarget.style.color = "var(--text-md)"; }}
@@ -869,7 +869,7 @@ function AccountSwitcherDialog({ onClose }) {
               <Icon name="plus" size={14} />
             </div>
             <div style={{ flex: 1, textAlign: "left" }}>
-              <div style={{ fontSize: 13, fontWeight: 600 }}>다른 계정 추가</div>
+              <div style={{ fontSize: 13, fontWeight: 500 }}>다른 계정 추가</div>
               <div style={{ fontSize: 11, color: "var(--text-faint)" }}>이메일·Google·Apple로 로그인</div>
             </div>
           </button>
@@ -938,7 +938,7 @@ function ShortcutsDialog({ onClose }) {
       <div className="dialog" onClick={(e) => e.stopPropagation()} style={{ width: "min(560px, 92vw)" }}>
         <div className="dialog-head">
           <div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em" }}>키보드 단축키</h3>
+            <h3 style={{ fontSize: 16, fontWeight: 500 }}>키보드 단축키</h3>
             <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>빠르게 작업하기 위한 단축키 모음</p>
           </div>
           <button className="icon-btn" onClick={onClose}><Icon name="x" size={16} /></button>
@@ -1062,12 +1062,12 @@ function MobileDrawer({ open, onClose, page, setPage, taskFilter, setTaskFilter,
               onClick={() => { setPage("projects"); onClose(); }}
             >
               {p.isEclass ? (
-                <span className="status-dot is-live" style={{ width: 7, height: 7, background: "var(--info)", boxShadow: "0 0 0 3px color-mix(in oklab, var(--info) 20%, transparent)" }} />
+                <span className="status-dot is-live" style={{ width: 7, height: 7, background: "var(--info)" }} />
               ) : (
                 <span className="proj-color" style={{ background: p.color }} />
               )}
               <span className="proj-name">{p.name}</span>
-              <span style={{ fontSize: 10, color: "var(--text-faint)", fontWeight: 600 }}>{p.isEclass ? "SYNC" : `${p.progress}%`}</span>
+              <span style={{ fontSize: 10, color: "var(--text-faint)", fontWeight: 500 }}>{p.isEclass ? "SYNC" : `${p.progress}%`}</span>
             </div>
           ))}
         </nav>
@@ -1295,7 +1295,7 @@ function TaskCard({ task, onToggle, projects, appleCalendarEnabled = false }) {
                     window.dispatchEvent(new CustomEvent("planary:enter-focus-mode", { detail: task }));
                   }}
                 >
-                  <Icon name="zap" size={13} style={{ color: "var(--accent)" }} />
+                  <Icon name="zap" size={13} style={{ color: "var(--accent-ink)" }} />
                   <span>포커스 모드</span>
                 </button>
                 <button
@@ -1673,7 +1673,7 @@ function IconPicker({ value, onChange, size = 56, color = "#7f0df2", onClose, an
                 onClick={() => setTab("emoji")}
                 style={{
                   flex: 1, height: 26, borderRadius: 4,
-                  fontSize: 11, fontWeight: 600,
+                  fontSize: 11, fontWeight: 500,
                   background: tab === "emoji" ? "var(--surface)" : "transparent",
                   color: tab === "emoji" ? "var(--text-hi)" : "var(--text-lo)",
                   boxShadow: tab === "emoji" ? "var(--shadow-sm)" : "none",
@@ -1686,7 +1686,7 @@ function IconPicker({ value, onChange, size = 56, color = "#7f0df2", onClose, an
                 onClick={() => setTab("upload")}
                 style={{
                   flex: 1, height: 26, borderRadius: 4,
-                  fontSize: 11, fontWeight: 600,
+                  fontSize: 11, fontWeight: 500,
                   background: tab === "upload" ? "var(--surface)" : "transparent",
                   color: tab === "upload" ? "var(--text-hi)" : "var(--text-lo)",
                   boxShadow: tab === "upload" ? "var(--shadow-sm)" : "none",
@@ -1730,14 +1730,14 @@ function IconPicker({ value, onChange, size = 56, color = "#7f0df2", onClose, an
                     background: "var(--bg-elev)",
                     color: "var(--text-md)",
                     cursor: "pointer",
-                    transition: "all var(--dur-fast)",
+                    transition: "var(--tr-fast)",
                     textAlign: "center",
                   }}
                   onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--accent)"; e.currentTarget.style.background = "var(--accent-softer)"; }}
                   onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--border)"; e.currentTarget.style.background = "var(--bg-elev)"; }}
                 >
                   <Icon name="image" size={20} style={{ color: "var(--text-lo)", marginBottom: 8 }} />
-                  <div style={{ fontSize: 13, fontWeight: 600 }}>이미지 업로드</div>
+                  <div style={{ fontSize: 13, fontWeight: 500 }}>이미지 업로드</div>
                   <div style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 4 }}>PNG · JPG · WebP · 정사각형 권장</div>
                 </button>
                 {isImage && (
@@ -1755,7 +1755,7 @@ function IconPicker({ value, onChange, size = 56, color = "#7f0df2", onClose, an
 
             {tab === "url" && (
               <div style={{ padding: "4px 4px 8px" }}>
-                <label style={{ fontSize: 11, fontWeight: 600, color: "var(--text-lo)", letterSpacing: "0.04em", textTransform: "uppercase", display: "block", marginBottom: 5 }}>
+                <label style={{ fontSize: 11, fontWeight: 500, color: "var(--text-lo)", display: "block", marginBottom: 5 }}>
                   이미지 URL
                 </label>
                 <input
@@ -1796,7 +1796,7 @@ function IconPicker({ value, onChange, size = 56, color = "#7f0df2", onClose, an
                       />
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 11, fontWeight: 600, color: urlPreviewError ? "var(--err)" : "var(--text-md)" }}>
+                      <div style={{ fontSize: 11, fontWeight: 500, color: urlPreviewError ? "var(--err)" : "var(--text-md)" }}>
                         {urlPreviewError ? "이미지를 불러올 수 없어요" : "미리보기"}
                       </div>
                       <div className="mono" style={{ fontSize: 10, color: "var(--text-faint)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>

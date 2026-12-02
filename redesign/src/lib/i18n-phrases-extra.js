@@ -362,7 +362,7 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "가이드 닫기", en: "Close guide", ja: "ガイドを閉じる", zh: "关闭指南", es: "Cerrar guía" },
   { ko: "가이드 펼치기", en: "Expand guide", ja: "ガイドを展開", zh: "展开指南", es: "Expandir guía" },
   { ko: "가이드 진행 중", en: "Guide in progress", ja: "ガイド進行中", zh: "指南进行中", es: "Guía en curso" },
-  { ko: "가이드를 모두 완료했어요 🎉", en: "Guide complete 🎉", ja: "ガイド完了 🎉", zh: "指南已完成 🎉", es: "Guía completada 🎉" },
+  { ko: "가이드를 모두 완료했어요", en: "Guide complete", ja: "ガイド完了", zh: "指南已完成", es: "Guía completada" },
   { ko: "Planary의 핵심 흐름을 익혔어요", en: "You've learned Planary's core flow", ja: "Planaryの中核を習得", zh: "已掌握 Planary 核心流程", es: "Aprendiste el flujo central" },
   { ko: "실제로 해보면 자동으로 다음으로 넘어가요", en: "Doing it advances automatically", ja: "実際にやれば自動で次へ", zh: "实际操作会自动跳到下一步", es: "Hazlo y avanzará solo" },
 
@@ -828,5 +828,16 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "가져올 수 있는 문서가 없어요", en: "No importable documents found", ja: "インポートできる文書がありません", zh: "未找到可导入的文档", es: "No se encontraron documentos importables" },
   { ko: "가져오기에 실패했어요", en: "Import failed", ja: "インポートに失敗しました", zh: "导入失败", es: "La importación falló" },
   { ko: "지원하지 않는 파일이에요", en: "Unsupported file", ja: "対応していないファイルです", zh: "不支持的文件", es: "Archivo no compatible" },
-  { ko: "로그인이 필요해요", en: "Sign-in required", ja: "ログインが必要です", zh: "需要登录", es: "Se requiere iniciar sesión" }
+  { ko: "로그인이 필요해요", en: "Sign-in required", ja: "ログインが必要です", zh: "需要登录", es: "Se requiere iniciar sesión" },
+
+  // Home header (date-as-title)
+  { ko: "오늘 남은 할 일 없음", en: "Nothing left today", ja: "今日の残りタスクなし", zh: "今天没有剩余任务", es: "Nada pendiente hoy" },
+  { ko: "전체 작업", en: "All tasks", ja: "全タスク", zh: "全部任务", es: "Todas las tareas" },
+  { ko: "새 작업을 추가하거나 내일 일정을 미리 확인하세요", en: "Add a new task, or peek at tomorrow", ja: "新しいタスクを追加するか、明日の予定を確認しましょう", zh: "添加新任务，或提前查看明天的安排", es: "Añade una tarea o revisa mañana" },
+
+  // Rewritten toasts and empty states
+  { ko: "모두 완료했어요", en: "All done", ja: "すべて完了しました", zh: "全部完成", es: "Todo listo" },
+  { ko: "아직 노트가 없어요", en: "No notes yet", ja: "まだノートがありません", zh: "还没有笔记", es: "Aún no hay notas" },
+  { ko: "첫 번째 노트를 만들어 시작해 보세요", en: "Create your first note to get started", ja: "最初のノートを作成して始めましょう", zh: "创建第一篇笔记开始吧", es: "Crea tu primera nota para empezar" },
+  { ko: "입력창은 페이지 상단에 있어요", en: "The input box is at the top of the page", ja: "入力欄はページ上部にあります", zh: "输入框在页面顶部", es: "El campo de entrada está arriba de la página" }
 ];

@@ -58,7 +58,6 @@ function BookmarksPage() {
     <div className="page-wide">
       <div className="page-head" style={{ display: "flex", alignItems: "end", justifyContent: "space-between" }}>
         <div>
-          <div className="hero-greet">WORKSPACE · 북마크</div>
           <div className="page-title">북마크</div>
           <div className="page-sub">{bookmarks.length}개 · 태그로 정리된 링크 모음</div>
         </div>
@@ -67,7 +66,7 @@ function BookmarksPage() {
 
       <div className="composer bookmark-composer">
         <div className="composer-row">
-          <Icon name="link" size={16} style={{ color: "var(--accent)" }} />
+          <Icon name="link" size={16} style={{ color: "var(--accent-ink)" }} />
           <input
             className="composer-input"
             placeholder="URL 붙여넣기 — https://..."
@@ -304,7 +303,6 @@ function ArchivePage({ tasks }) {
   return (
     <div className="page-wide">
       <div className="page-head">
-        <div className="kicker">WORKSPACE · 보관함</div>
         <div className="page-title">기록</div>
         <div className="page-sub">완료한 일과 지나온 시간</div>
       </div>
@@ -323,7 +321,7 @@ function ArchivePage({ tasks }) {
         </div>
         <div className="archive-stat">
           <div className="archive-stat-big" style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
-            {activity.currentStreak}<span style={{ fontSize: 18, color: "var(--accent)", fontWeight: 700 }}>일 연속</span>
+            {activity.currentStreak}<span style={{ fontSize: 18, color: "var(--accent-ink)", fontWeight: 500 }}>일 연속</span>
           </div>
           <div className="archive-stat-label">최장 스트릭 {activity.longestStreak}일</div>
           <div style={{ marginTop: 22, display: "flex", alignItems: "center", gap: 12 }}>
@@ -343,7 +341,7 @@ function ArchivePage({ tasks }) {
         <div style={{ display: "flex", alignItems: "start", justifyContent: "space-between", marginBottom: 18, gap: 14 }}>
           <div>
             <div className="kicker">활동 히트맵</div>
-            <h3 style={{ fontSize: 17, fontWeight: 700, letterSpacing: "-0.015em", marginTop: 4 }}>지난 1년 · {activity.activeDays}일 활동</h3>
+            <h3 style={{ fontSize: 17, fontWeight: 500, marginTop: 4 }}>지난 1년 · {activity.activeDays}일 활동</h3>
             <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 4 }}>매일 작업 1개 이상 완료한 날의 강도</p>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 11, color: "var(--text-faint)" }}>
@@ -381,7 +379,7 @@ function ArchivePage({ tasks }) {
 
       <div className="card" style={{ marginBottom: 18, padding: 22, borderColor: "var(--accent-ring)", overflow: "hidden" }}>
         <div style={{ display: "flex", alignItems: "start", gap: 16 }}>
-          <Icon name="sparkles" size={22} style={{ color: "var(--accent)", flexShrink: 0, marginTop: 2 }} />
+          <Icon name="clock" size={20} style={{ color: "var(--text-lo)", flexShrink: 0, marginTop: 2 }} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="kicker">과거의 나로부터</div>
             <div key={quoteIdx} className="archive-quote-text">
@@ -405,7 +403,7 @@ function ArchivePage({ tasks }) {
                     background: i === quoteIdx ? "var(--accent)" : "var(--surface-2)",
                     border: 0,
                     cursor: "pointer",
-                    transition: "all var(--dur-base) var(--ease-out)",
+                    transition: "var(--tr-base)",
                     padding: 0,
                   }}
                 />
@@ -433,7 +431,7 @@ function ArchivePage({ tasks }) {
 
       {/* Toolbar */}
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
-        <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em" }}>완료된 작업</h3>
+        <h3 style={{ fontSize: 16, fontWeight: 500 }}>완료된 작업</h3>
         <span style={{ fontSize: 12, color: "var(--text-lo)" }}>{filtered.length}개</span>
         <div style={{ flex: 1 }} />
         <div style={{ display: "inline-flex", padding: 3, background: "var(--surface-2)", borderRadius: "var(--r-md)", gap: 1, border: "1px solid var(--border-soft)" }}>
@@ -451,11 +449,11 @@ function ArchivePage({ tasks }) {
             style={{
               height: 26, padding: "0 10px",
               borderRadius: 4,
-              fontSize: 11, fontWeight: 600,
+              fontSize: 11, fontWeight: 500,
               background: range === r.id ? "var(--surface)" : "transparent",
               color: range === r.id ? "var(--text-hi)" : "var(--text-lo)",
               boxShadow: range === r.id ? "var(--shadow-sm)" : "none",
-              transition: "all var(--dur-fast)"
+              transition: "var(--tr-fast)"
             }}>
             
               {r.label}

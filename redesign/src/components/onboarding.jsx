@@ -23,7 +23,7 @@ function OnboardingFlow({ onComplete }) {
     initials: "",
     school: "",
     studentId: "",
-    accent: "violet",
+    accent: "teal",
     theme: "dark",
     interests: new Set(),
     firstTask: "",
@@ -132,12 +132,13 @@ function OnboardingFlow({ onComplete }) {
   };
 
   const ACCENTS = [
-    { id: "violet",  label: "보라",   color: "#7f0df2" },
-    { id: "blue",    label: "블루",   color: "#2563eb" },
-    { id: "emerald", label: "에메랄드", color: "#10b981" },
-    { id: "amber",   label: "앰버",   color: "#f59e0b" },
-    { id: "rose",    label: "로즈",   color: "#e11d48" },
-    { id: "slate",   label: "슬레이트", color: "#475569" },
+    { id: "teal",    label: "청록",   color: "#0f7a6a" },
+    { id: "violet",  label: "보라",   color: "#6a4fc8" },
+    { id: "blue",    label: "블루",   color: "#2c5fcc" },
+    { id: "emerald", label: "에메랄드", color: "#1e7a54" },
+    { id: "amber",   label: "앰버",   color: "#9a5d0c" },
+    { id: "rose",    label: "로즈",   color: "#bb3350" },
+    { id: "slate",   label: "슬레이트", color: "#4f5b66" },
   ];
 
   return (
@@ -196,18 +197,14 @@ function OnbWelcome() {
     <div className="onb-step onb-step-center">
       <div className="onb-hero-logo">
         <img src="/redesign/assets/icons/planary-logo.png" alt="Planary" className="onb-logo" />
-        <div className="onb-spark onb-spark-1" />
-        <div className="onb-spark onb-spark-2" />
-        <div className="onb-spark onb-spark-3" />
       </div>
       <h1 className="onb-title">Planary에 오신 걸 환영해요</h1>
       <p className="onb-subtitle">
-        할 일과 노트, 강의 일정을 한 작업 공간에 두고<br />
-        흐름을 잃지 않게 도와드릴게요.
+        할 일과 노트, 강의 일정을 한 작업 공간에 모아 둘 수 있어요
       </p>
       <div className="onb-features-mini">
-        <div className="onb-feature-mini"><Icon name="check" size={14} stroke={3} style={{ color: "var(--accent)" }} />작업 · 노트 · 위키</div>
-        <div className="onb-feature-mini"><Icon name="check" size={14} stroke={3} style={{ color: "var(--accent)" }} />어디서나 사용 가능</div>
+        <div className="onb-feature-mini"><Icon name="check" size={14} stroke={3} style={{ color: "var(--accent-ink)" }} />작업 · 노트 · 위키</div>
+        <div className="onb-feature-mini"><Icon name="check" size={14} stroke={3} style={{ color: "var(--accent-ink)" }} />어디서나 사용 가능</div>
       </div>
     </div>
   );
@@ -218,7 +215,7 @@ function OnbName({ draft, update }) {
     <div className="onb-step">
       <div className="onb-step-icon"><Icon name="user" size={20} /></div>
       <h2 className="onb-step-title">이름을 알려주세요</h2>
-      <p className="onb-step-sub">앱에서 표시될 이름이에요. 언제든 변경할 수 있습니다.</p>
+      <p className="onb-step-sub">앱에 표시될 이름이에요. 언제든 바꿀 수 있어요</p>
       <div className="onb-form">
         <label className="onb-label">이름</label>
         <input
@@ -240,8 +237,8 @@ function OnbName({ draft, update }) {
           <div className="onb-preview">
             <div className="avatar avatar-lg" style={{ width: 54, height: 54, fontSize: 22 }}>{draft.initials}</div>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 700 }}>{draft.name}님</div>
-              <div style={{ fontSize: 12, color: "var(--text-lo)" }}>안녕하세요 👋</div>
+              <div style={{ fontSize: 15, fontWeight: 500 }}>{draft.name}님</div>
+              <div style={{ fontSize: 12, color: "var(--text-lo)" }}>사이드바와 프로필에 이렇게 표시돼요</div>
             </div>
           </div>
         )}
@@ -322,7 +319,7 @@ function OnbTheme({ draft, update, accents }) {
   }, [draft.accent, draft.theme]);
   return (
     <div className="onb-step">
-      <div className="onb-step-icon"><Icon name="sparkles" size={20} /></div>
+      <div className="onb-step-icon"><Icon name="star" size={20} /></div>
       <h2 className="onb-step-title">테마를 골라보세요</h2>
       <p className="onb-step-sub">언제든 마이페이지에서 바꿀 수 있어요.</p>
 
@@ -346,8 +343,8 @@ function OnbTheme({ draft, update, accents }) {
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 10 }}>
                 <Icon name={t.icon} size={13} />
-                <span style={{ fontSize: 13, fontWeight: 600 }}>{t.label}</span>
-                {draft.theme === t.id && <Icon name="check" size={11} stroke={3} style={{ marginLeft: "auto", color: "var(--accent)" }} />}
+                <span style={{ fontSize: 13, fontWeight: 500 }}>{t.label}</span>
+                {draft.theme === t.id && <Icon name="check" size={11} stroke={3} style={{ marginLeft: "auto", color: "var(--accent-ink)" }} />}
               </div>
               <div style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 2 }}>{t.desc}</div>
             </button>
@@ -386,13 +383,13 @@ function OnbFeatures({ draft, update }) {
   ];
   const count = draft.interests.size;
   const FEEDBACK = {
-    0: { title: "관심 기능을 선택해주세요", sub: "골라주신 기능을 홈 화면 위쪽에 더 잘 보이게 배치할게요" },
-    1: { title: "좋은 선택이에요", sub: "고른 기능에 빠르게 접근할 수 있도록 준비할게요" },
-    2: { title: "이미 두 개나!", sub: "두 기능을 연결해 더 풍부한 활용이 가능해요" },
-    3: { title: "활용도 만점", sub: "Planary의 핵심을 빠짐없이 익히게 됩니다" },
-    4: { title: "거의 모든 기능을 살펴보네요", sub: "전체 작업 흐름을 끊김 없이 사용할 수 있어요" },
-    5: { title: "파워 유저 등극", sub: "Planary의 모든 자동화 혜택을 누릴 수 있어요" },
-    6: { title: "완벽한 선택", sub: "모든 기능이 켜진 상태로 시작합니다 🎉" },
+    0: { title: "관심 기능을 선택해 주세요", sub: "고른 기능을 홈 화면 위쪽에 배치해요" },
+    1: { title: "1개 선택됨", sub: "고른 기능을 홈 화면 위쪽에 배치해요" },
+    2: { title: "2개 선택됨", sub: "고른 기능을 홈 화면 위쪽에 배치해요" },
+    3: { title: "3개 선택됨", sub: "고른 기능을 홈 화면 위쪽에 배치해요" },
+    4: { title: "4개 선택됨", sub: "고른 기능을 홈 화면 위쪽에 배치해요" },
+    5: { title: "5개 선택됨", sub: "고른 기능을 홈 화면 위쪽에 배치해요" },
+    6: { title: "모두 선택됨", sub: "모든 기능을 켠 상태로 시작해요" },
   };
   const fb = FEEDBACK[count] || FEEDBACK[6];
 
@@ -422,10 +419,10 @@ function OnbFeatures({ draft, update }) {
                 <Icon name={f.icon} size={16} />
               </div>
               <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text-hi)" }}>{f.label}</div>
+                <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text-hi)" }}>{f.label}</div>
                 <div style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 2 }}>{f.desc}</div>
               </div>
-              {active && <Icon name="check" size={13} stroke={3} style={{ color: "var(--accent)" }} />}
+              {active && <Icon name="check" size={13} stroke={3} style={{ color: "var(--accent-ink)" }} />}
             </button>
           );
         })}
@@ -444,7 +441,7 @@ function OnbFeatures({ draft, update }) {
           </div>
           <div className="onb-feedback-sub">{fb.sub}</div>
         </div>
-        {count > 0 && <Icon name="sparkles" size={16} style={{ color: "var(--accent)", flexShrink: 0 }} />}
+        {count > 0 && <Icon name="check" size={16} style={{ color: "var(--accent-ink)", flexShrink: 0 }} />}
       </div>
     </div>
   );
@@ -452,12 +449,12 @@ function OnbFeatures({ draft, update }) {
 
 function OnbReady({ draft }) {
   const ACCENT_LABELS = {
-    violet: "보라", blue: "블루", emerald: "에메랄드",
+    teal: "청록", violet: "보라", blue: "블루", emerald: "에메랄드",
     amber: "앰버", rose: "로즈", slate: "슬레이트",
   };
   const ACCENT_COLORS = {
-    violet: "#7f0df2", blue: "#2563eb", emerald: "#10b981",
-    amber: "#f59e0b", rose: "#e11d48", slate: "#475569",
+    teal: "#0f7a6a", violet: "#6a4fc8", blue: "#2c5fcc", emerald: "#1e7a54",
+    amber: "#9a5d0c", rose: "#bb3350", slate: "#4f5b66",
   };
   const FEATURE_LABELS = {
     tasks: "작업 관리", wiki: "노트 작성", notes: "포스트잇",
@@ -510,7 +507,7 @@ function OnbReady({ draft }) {
         )}
         {interestList.length > 0 && (
           <div className="onb-summary-row" style={{ alignItems: "flex-start" }}>
-            <Icon name="sparkles" size={13} style={{ marginTop: 3 }} />
+            <Icon name="info" size={13} style={{ marginTop: 3 }} />
             <span style={{ flex: 1, color: "var(--text-lo)" }}>관심 기능</span>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 4, justifyContent: "flex-end", maxWidth: 180 }}>
               {interestList.map(id => (
@@ -523,7 +520,7 @@ function OnbReady({ draft }) {
         )}
         {interestList.length === 0 && (
           <div className="onb-summary-row">
-            <Icon name="sparkles" size={13} />
+            <Icon name="info" size={13} />
             <span style={{ flex: 1, color: "var(--text-lo)" }}>관심 기능</span>
             <span style={{ color: "var(--text-faint)", fontWeight: 600 }}>나중에 설정</span>
           </div>
@@ -620,7 +617,7 @@ function OnbFirstTask({ draft, update }) {
           <div className="onb-preview" style={{ marginTop: 18 }}>
             <div style={{ width: 4, height: 36, borderRadius: 2, background: PRI_OPTS.find(p => p.id === draft.firstTaskPriority)?.color }} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text-hi)" }}>{draft.firstTask}</div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: "var(--text-hi)" }}>{draft.firstTask}</div>
               <div style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 3, display: "flex", gap: 8 }}>
                 <span><Icon name="clock" size={10} style={{ verticalAlign: -1, marginRight: 3 }} />{DUE_OPTS.find(o => o.id === draft.firstTaskDue)?.label || "없음"}</span>
               </div>

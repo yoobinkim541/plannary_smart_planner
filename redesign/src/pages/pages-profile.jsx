@@ -30,7 +30,7 @@ function WidgetVisibilityManager({ t, setTweak }) {
       ))}
       {otherDefs.length > 0 && (
         <>
-          <div style={{ fontSize: 11, color: 'var(--text-faint)', margin: '12px 0 4px', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+          <div style={{ fontSize: 12, color: 'var(--text-lo)', margin: '12px 0 4px', fontWeight: 500 }}>
             다른 레이아웃
           </div>
           {otherDefs.map(w => (
@@ -124,7 +124,6 @@ function ProfilePage({ tasks, t, setTweak }) {
   return (
     <div className="page-wide">
       <div className="page-head">
-        <div className="kicker">WORKSPACE · 마이페이지</div>
         <div className="page-title">설정 & 통계</div>
         <div className="page-sub">개인 설정과 활동 요약</div>
       </div>
@@ -136,7 +135,7 @@ function ProfilePage({ tasks, t, setTweak }) {
               className="profile-avatar"
               style={{
                 background: isImage ? `${user.avatar} center/cover no-repeat` : "var(--accent-soft)",
-                color: "var(--accent)",
+                color: "var(--accent-ink)",
                 boxShadow: "none"
               }}>
               
@@ -161,7 +160,7 @@ function ProfilePage({ tasks, t, setTweak }) {
               </div>
               <div>
                 <div style={{ fontSize: 12, color: "var(--text-lo)" }}>완료율</div>
-                <div style={{ fontSize: 14, fontWeight: 700, marginTop: 2 }}>{done}/{tasks.length} 작업</div>
+                <div style={{ fontSize: 14, fontWeight: 500, marginTop: 2 }}>{done}/{tasks.length} 작업</div>
               </div>
             </div>
             {[
@@ -174,7 +173,7 @@ function ProfilePage({ tasks, t, setTweak }) {
                 <span className="field-label" style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <Icon name={s.icon} size={14} style={{ color: "var(--text-lo)" }} />{s.label}
                 </span>
-                <span className="field-value" style={{ fontWeight: 700, color: "var(--text-hi)" }}>{s.val}</span>
+                <span className="field-value" style={{ fontWeight: 600, color: "var(--text-hi)" }}>{s.val}</span>
               </div>
             )}
           </div>
@@ -183,7 +182,7 @@ function ProfilePage({ tasks, t, setTweak }) {
         <div>
           <div className="card" style={{ padding: 0, marginTop: 12 }}>
             <div style={{ padding: "18px 22px", borderBottom: "1px solid var(--border-soft)" }}>
-              <h3 style={{ fontSize: 15, fontWeight: 700 }}>외관</h3>
+              <h3 style={{ fontSize: 15, fontWeight: 500 }}>외관</h3>
               <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>테마와 글꼴, 사이드바 형태를 바꿔보세요</p>
             </div>
             <div style={{ padding: "4px 22px 22px" }}>
@@ -227,7 +226,7 @@ function ProfilePage({ tasks, t, setTweak }) {
                     window.dispatchEvent(new CustomEvent("planary:open-onboarding"));
                   }}
                 >
-                  <Icon name="sparkles" size={12} />다시 보기
+                  <Icon name="info" size={12} />다시 보기
                 </button>
               </ProfileRow>
               <ProfileRow label="사용자 가이드" sub="기능 사용법을 정리한 문서">
@@ -246,7 +245,7 @@ function ProfilePage({ tasks, t, setTweak }) {
           {/* HOME WIDGETS */}
           <div className="card" style={{ marginTop: 12, padding: 0 }}>
             <div style={{ padding: "18px 22px", borderBottom: "1px solid var(--border-soft)" }}>
-              <h3 style={{ fontSize: 15, fontWeight: 700 }}>홈 위젯</h3>
+              <h3 style={{ fontSize: 15, fontWeight: 500 }}>홈 위젯</h3>
               <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>홈 화면에 표시할 위젯을 선택하세요</p>
             </div>
             <div style={{ padding: "4px 22px 22px" }}>
@@ -256,7 +255,7 @@ function ProfilePage({ tasks, t, setTweak }) {
 
           <div className="card" style={{ marginTop: 12, padding: 0 }}>
             <div style={{ padding: "18px 22px", borderBottom: "1px solid var(--border-soft)" }}>
-              <h3 style={{ fontSize: 15, fontWeight: 700 }}>알림 & 동기화</h3>
+              <h3 style={{ fontSize: 15, fontWeight: 500 }}>알림 & 동기화</h3>
             </div>
             <div style={{ padding: "4px 22px 22px" }}>
               {[
@@ -283,7 +282,7 @@ function ProfilePage({ tasks, t, setTweak }) {
 
           <div className="card" style={{ marginTop: 12, padding: 0 }}>
             <div style={{ padding: "18px 22px", borderBottom: "1px solid var(--border-soft)" }}>
-              <h3 style={{ fontSize: 15, fontWeight: 700 }}>2단계 인증 & 세션</h3>
+              <h3 style={{ fontSize: 15, fontWeight: 500 }}>2단계 인증 & 세션</h3>
               <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>로그인 보안과 활성 기기를 관리합니다</p>
             </div>
             <div style={{ padding: "4px 22px 22px" }}>
@@ -309,7 +308,7 @@ function ProfilePage({ tasks, t, setTweak }) {
 
           <div className="card" style={{ marginTop: 12, padding: 22, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
             <div>
-              <div style={{ fontSize: 14, fontWeight: 700 }}>로그아웃 / 계정 관리</div>
+              <div style={{ fontSize: 14, fontWeight: 500 }}>로그아웃 / 계정 관리</div>
               <div style={{ fontSize: 12, color: "var(--text-lo)" }}>이 기기에서 세션을 종료하거나 계정을 전환합니다</div>
             </div>
             <div style={{ display: "flex", gap: 8 }}>
@@ -396,7 +395,7 @@ function PasswordCard() {
   return (
     <div className="card" style={{ marginTop: 12, padding: 0 }}>
       <div style={{ padding: "18px 22px", borderBottom: "1px solid var(--border-soft)" }}>
-        <h3 style={{ fontSize: 15, fontWeight: 700 }}>비밀번호</h3>
+        <h3 style={{ fontSize: 15, fontWeight: 500 }}>비밀번호</h3>
         <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>
           정기적으로 변경하면 더 안전해요
         </p>
@@ -405,7 +404,7 @@ function PasswordCard() {
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {/* Current */}
           <div>
-            <label style={{ fontSize: 11, fontWeight: 600, color: "var(--text-lo)", letterSpacing: "0.04em", textTransform: "uppercase", display: "block", marginBottom: 5 }}>
+            <label style={{ fontSize: 11, fontWeight: 500, color: "var(--text-lo)", display: "block", marginBottom: 5 }}>
               현재 비밀번호
             </label>
             <div style={inputWrap}>
@@ -426,7 +425,7 @@ function PasswordCard() {
 
           {/* New */}
           <div>
-            <label style={{ fontSize: 11, fontWeight: 600, color: "var(--text-lo)", letterSpacing: "0.04em", textTransform: "uppercase", display: "block", marginBottom: 5 }}>
+            <label style={{ fontSize: 11, fontWeight: 500, color: "var(--text-lo)", display: "block", marginBottom: 5 }}>
               새 비밀번호
             </label>
             <div style={inputWrap}>
@@ -454,7 +453,7 @@ function PasswordCard() {
                         height: 3,
                         borderRadius: 999,
                         background: i <= score ? strengthColor : "var(--surface-2)",
-                        transition: "all var(--dur-fast)",
+                        transition: "var(--tr-fast)",
                       }}
                     />
                   ))}
@@ -474,7 +473,7 @@ function PasswordCard() {
                       key={i}
                       style={{
                         display: "inline-flex", alignItems: "center", gap: 4,
-                        fontSize: 10, fontWeight: 600,
+                        fontSize: 10, fontWeight: 500,
                         color: req.ok ? "var(--ok)" : req.optional ? "var(--text-faint)" : "var(--text-lo)",
                       }}
                     >
@@ -489,7 +488,7 @@ function PasswordCard() {
 
           {/* Confirm */}
           <div>
-            <label style={{ fontSize: 11, fontWeight: 600, color: "var(--text-lo)", letterSpacing: "0.04em", textTransform: "uppercase", display: "block", marginBottom: 5 }}>
+            <label style={{ fontSize: 11, fontWeight: 500, color: "var(--text-lo)", display: "block", marginBottom: 5 }}>
               새 비밀번호 확인
             </label>
             <input
@@ -582,7 +581,7 @@ function ProfileDropdownRow({ label, value, options, selected, onSelect, open, o
                 type="button"
               >
                 <span style={{ flex: 1 }}>{o.label}</span>
-                {selected === o.id && <Icon name="check" size={12} stroke={3} style={{ color: "var(--accent)" }} />}
+                {selected === o.id && <Icon name="check" size={12} stroke={3} style={{ color: "var(--accent-ink)" }} />}
               </button>
             ))}
           </div>

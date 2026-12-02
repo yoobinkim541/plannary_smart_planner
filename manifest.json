@@ -12,8 +12,8 @@
     "browser"
   ],
   "orientation": "any",
-  "background_color": "#0a070e",
-  "theme_color": "#7f0df2",
+  "background_color": "#121415",
+  "theme_color": "#121415",
   "icons": [
     {
       "src": "/icons/icon-192.png",

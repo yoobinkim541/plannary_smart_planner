@@ -66,11 +66,11 @@ function VersionHistoryDialog({ onClose, page, onRestore }) {
     if (!blocks || !blocks.length) return <div style={{ fontSize: 12, color: "var(--text-faint)" }}>내용 없음</div>;
     return blocks.slice(0, 8).map((b, i) => {
       const text = b.content || "";
-      if (b.type === "h1") return <h2 key={i} style={{ fontSize: 17, fontWeight: 700, color: "var(--text-hi)", margin: "10px 0 6px" }}>{text}</h2>;
-      if (b.type === "h2") return <h3 key={i} style={{ fontSize: 14, fontWeight: 700, color: "var(--text-hi)", margin: "8px 0 4px" }}>{text}</h3>;
-      if (b.type === "h3") return <h3 key={i} style={{ fontSize: 13, fontWeight: 600, color: "var(--text-hi)", margin: "6px 0 4px" }}>{text}</h3>;
+      if (b.type === "h1") return <h2 key={i} style={{ fontSize: 17, fontWeight: 500, color: "var(--text-hi)", margin: "10px 0 6px" }}>{text}</h2>;
+      if (b.type === "h2") return <h3 key={i} style={{ fontSize: 14, fontWeight: 500, color: "var(--text-hi)", margin: "8px 0 4px" }}>{text}</h3>;
+      if (b.type === "h3") return <h3 key={i} style={{ fontSize: 13, fontWeight: 500, color: "var(--text-hi)", margin: "6px 0 4px" }}>{text}</h3>;
       if (b.type === "code") return <pre key={i} className="mono" style={{ fontSize: 11.5, padding: 10, background: "var(--bg-elev)", border: "1px solid var(--border-soft)", borderRadius: "var(--r-sm)", margin: "6px 0", overflowX: "auto" }}>{text}</pre>;
-      if (b.type === "callout") return <div key={i} className="callout callout-ok" style={{ fontSize: 13 }}><Icon name="sparkles" size={16} style={{ color: "var(--ok)", flexShrink: 0, marginTop: 2 }} />{text}</div>;
+      if (b.type === "callout") return <div key={i} className="callout callout-ok" style={{ fontSize: 13 }}><Icon name="info" size={16} style={{ color: "var(--ok)", flexShrink: 0, marginTop: 2 }} />{text}</div>;
       if (b.type === "divider") return <hr key={i} style={{ border: "none", borderTop: "1px solid var(--border-soft)", margin: "8px 0" }} />;
       return <p key={i} style={{ fontSize: 13, color: "var(--text-md)", lineHeight: 1.6, margin: "4px 0" }}>{text}</p>;
     });
@@ -81,8 +81,8 @@ function VersionHistoryDialog({ onClose, page, onRestore }) {
       <div className="dialog" onClick={(e) => e.stopPropagation()} style={{ width: "min(820px, 96vw)", maxHeight: "82vh", padding: 0, display: "flex", flexDirection: "column" }}>
         <div className="dialog-head" style={{ flexShrink: 0 }}>
           <div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em", display: "flex", alignItems: "center", gap: 8 }}>
-              <Icon name="clock" size={16} style={{ color: "var(--accent)" }} />
+            <h3 style={{ fontSize: 16, fontWeight: 500, display: "flex", alignItems: "center", gap: 8 }}>
+              <Icon name="clock" size={16} style={{ color: "var(--accent-ink)" }} />
               수정 이력
             </h3>
             <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>
@@ -100,7 +100,7 @@ function VersionHistoryDialog({ onClose, page, onRestore }) {
         ) : versions.length === 0 ? (
           <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 48, gap: 8 }}>
             <Icon name="clock" size={28} style={{ color: "var(--text-faint)" }} />
-            <div style={{ fontSize: 14, fontWeight: 700 }}>아직 저장된 이력이 없어요</div>
+            <div style={{ fontSize: 14, fontWeight: 500 }}>아직 저장된 이력이 없어요</div>
             <div style={{ fontSize: 12, color: "var(--text-lo)" }}>문서를 편집하면 자동으로 이력이 쌓입니다</div>
           </div>
         ) : (
@@ -142,7 +142,7 @@ function VersionHistoryDialog({ onClose, page, onRestore }) {
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
                     <div className="avatar" style={{ width: 30, height: 30, fontSize: 11 }}>{selected.authorInitials}</div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13, fontWeight: 700 }}>{selected.authorName}</div>
+                      <div style={{ fontSize: 13, fontWeight: 500 }}>{selected.authorName}</div>
                       <div style={{ fontSize: 11, color: "var(--text-lo)" }}>
                         {formatAgo(selected.savedAt)} · {new Date(selected.savedAt).toLocaleString("ko-KR", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
                       </div>
@@ -228,7 +228,7 @@ function PageInfoDialog({ onClose, page, favorites }) {
               {page.icon}
             </div>
             <div>
-              <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em", display: "flex", alignItems: "center", gap: 8 }}>
+              <h3 style={{ fontSize: 16, fontWeight: 500, display: "flex", alignItems: "center", gap: 8 }}>
                 {page.title}
                 {isFav && <Icon name="star" size={13} style={{ color: "var(--warn)", fill: "var(--warn)" }} />}
               </h3>
@@ -257,8 +257,8 @@ function PageInfoDialog({ onClose, page, favorites }) {
                 textAlign: "center",
               }}>
                 <Icon name={s.icon} size={12} style={{ color: "var(--text-faint)", marginBottom: 4 }} />
-                <div style={{ fontSize: 18, fontWeight: 800, letterSpacing: "-0.02em", color: "var(--text-hi)" }}>{s.val}</div>
-                <div style={{ fontSize: 10, color: "var(--text-lo)", letterSpacing: "0.04em", marginTop: 2 }}>{s.label}</div>
+                <div style={{ fontSize: 18, fontWeight: 500, color: "var(--text-hi)" }}>{s.val}</div>
+                <div style={{ fontSize: 10, color: "var(--text-lo)", marginTop: 2 }}>{s.label}</div>
               </div>
             ))}
           </div>
@@ -279,7 +279,7 @@ function PageInfoDialog({ onClose, page, favorites }) {
             <InfoRow icon="link" label="링크" value={(
               <button
                 className="mono"
-                style={{ fontSize: 11, color: "var(--accent)", background: "transparent", border: 0, padding: 0, cursor: "pointer" }}
+                style={{ fontSize: 11, color: "var(--accent-ink)", background: "transparent", border: 0, padding: 0, cursor: "pointer" }}
                 onClick={() => { navigator.clipboard?.writeText(`https://planary.app/w/${page.id}`); window.Planary.toast?.({ type: "ok", title: "링크가 복사됐어요" }); }}
               >
                 planary.app/w/{page.id} <Icon name="copy" size={10} style={{ verticalAlign: -1, marginLeft: 4 }} />
@@ -324,9 +324,9 @@ function InfoRow({ icon, label, value, sub, last }) {
       <div style={{ width: 22, color: "var(--text-lo)", display: "grid", placeItems: "center", flexShrink: 0 }}>
         <Icon name={icon} size={13} />
       </div>
-      <div style={{ flex: 1, fontSize: 12, color: "var(--text-lo)", fontWeight: 600 }}>{label}</div>
+      <div style={{ flex: 1, fontSize: 12, color: "var(--text-lo)", fontWeight: 500 }}>{label}</div>
       <div style={{ textAlign: "right" }}>
-        <div style={{ fontSize: 12.5, color: "var(--text-hi)", fontWeight: 600 }}>{value}</div>
+        <div style={{ fontSize: 12.5, color: "var(--text-hi)", fontWeight: 500 }}>{value}</div>
         {sub && <div style={{ fontSize: 10, color: "var(--text-faint)", marginTop: 1 }}>{sub}</div>}
       </div>
     </div>
@@ -836,7 +836,7 @@ function ExportDialog({ onClose, page }) {
         {on && <Icon name="check" size={12} stroke={3} style={{ color: "#fff" }} />}
       </span>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: "block", fontSize: 12.5, fontWeight: 600, color: "var(--text-hi)" }}>{title}</span>
+        <span style={{ display: "block", fontSize: 12.5, fontWeight: 500, color: "var(--text-hi)" }}>{title}</span>
         <span style={{ display: "block", fontSize: 10.5, color: "var(--text-lo)", marginTop: 1 }}>{desc}</span>
       </span>
     </button>
@@ -847,7 +847,7 @@ function ExportDialog({ onClose, page }) {
       <div className="dialog" onClick={(e) => e.stopPropagation()} style={{ width: "min(460px, 92vw)" }}>
         <div className="dialog-head">
           <div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em" }}>내보내기</h3>
+            <h3 style={{ fontSize: 16, fontWeight: 500 }}>내보내기</h3>
             <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}><strong style={{ color: "var(--text-md)" }}>{page.title}</strong>을(를) 어떻게 저장할까요?</p>
           </div>
           <button className="icon-btn" onClick={() => !busy && onClose()}><Icon name="x" size={16} /></button>
@@ -861,12 +861,12 @@ function ExportDialog({ onClose, page }) {
                 type="button"
                 onClick={() => setScope(s.id)}
                 style={{
-                  flex: 1, padding: "7px 0", fontSize: 12, fontWeight: 600,
+                  flex: 1, padding: "7px 0", fontSize: 12, fontWeight: 500,
                   borderRadius: "var(--r-sm)", cursor: "pointer", border: "none",
                   background: scope === s.id ? "var(--surface-1)" : "transparent",
                   color: scope === s.id ? "var(--text-hi)" : "var(--text-lo)",
                   boxShadow: scope === s.id ? "var(--shadow-sm)" : "none",
-                  transition: "all var(--dur-fast)",
+                  transition: "var(--tr-fast)",
                 }}
               >{s.label}</button>
             ))}
@@ -875,11 +875,11 @@ function ExportDialog({ onClose, page }) {
           {isVault ? (
             <div style={{ padding: "4px 2px 2px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 12, padding: 12, background: "var(--accent-softer)", border: "1px solid var(--accent-ring)", borderRadius: "var(--r-md)", marginBottom: 10 }}>
-                <div style={{ width: 36, height: 36, borderRadius: 8, background: "var(--accent-soft)", color: "var(--accent)", display: "grid", placeItems: "center", flexShrink: 0 }}>
+                <div style={{ width: 36, height: 36, borderRadius: 8, background: "var(--accent-soft)", color: "var(--accent-ink)", display: "grid", placeItems: "center", flexShrink: 0 }}>
                   <Icon name="hash" size={16} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text-hi)" }}>Markdown 볼트 (ZIP)</div>
+                  <div style={{ fontSize: 14, fontWeight: 500, color: "var(--text-hi)" }}>Markdown 볼트 (ZIP)</div>
                   <div style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 1 }}>{scopeCount}개 문서 · 옵시디언·AI 에이전트용 구조</div>
                 </div>
               </div>
@@ -889,7 +889,7 @@ function ExportDialog({ onClose, page }) {
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
                     <span style={{ fontSize: 10.5, color: "var(--text-faint)" }}>상위 페이지는 경로 유지를 위해 자동 포함돼요</span>
                     <button type="button" onClick={() => setSelectedIds(selectedIds.size === treeRows.length ? new Set() : new Set(treeRows.map((r) => r.node.id)))}
-                      style={{ fontSize: 10.5, color: "var(--accent)", background: "none", border: "none", cursor: "pointer", fontWeight: 600 }}>
+                      style={{ fontSize: 10.5, color: "var(--accent-ink)", background: "none", border: "none", cursor: "pointer", fontWeight: 500 }}>
                       {selectedIds.size === treeRows.length ? "전체 해제" : "전체 선택"}
                     </button>
                   </div>
@@ -911,7 +911,7 @@ function ExportDialog({ onClose, page }) {
                 </div>
               )}
 
-              <div style={{ fontSize: 10.5, color: "var(--text-faint)", fontWeight: 700, letterSpacing: "0.04em", margin: "4px 2px 6px" }}>포함할 항목</div>
+              <div style={{ fontSize: 10.5, color: "var(--text-faint)", fontWeight: 500, margin: "4px 2px 6px" }}>포함할 항목</div>
               {optionRow(optImages, setOptImages, "이미지 포함 (assets/)", "이미지를 내려받아 함께 저장 — 오프라인에서도 안 깨짐")}
               {optionRow(optJson, setOptJson, "원본 JSON 동봉 (data/pages.json)", "무손실 백업 · 다시 가져오기에 사용")}
               {optionRow(optBundle, setOptBundle, "단일 번들 (bundle.md)", "전체를 한 파일로 이어붙임 — 일부 AI 입력에 편리")}
@@ -941,7 +941,7 @@ function ExportDialog({ onClose, page }) {
                   border: selected === f.id ? "1px solid var(--accent-ring)" : "1px solid transparent",
                   borderRadius: "var(--r-md)",
                   cursor: "pointer", textAlign: "left",
-                  transition: "all var(--dur-fast)",
+                  transition: "var(--tr-fast)",
                   marginBottom: 4,
                 }}
                 onMouseEnter={(e) => { if (selected !== f.id) e.currentTarget.style.background = "var(--hover)"; }}
@@ -956,11 +956,11 @@ function ExportDialog({ onClose, page }) {
                   <Icon name={f.icon} size={16} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text-hi)" }}>{f.label}</div>
+                  <div style={{ fontSize: 14, fontWeight: 500, color: "var(--text-hi)" }}>{f.label}</div>
                   <div style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 1 }}>{f.desc}</div>
                 </div>
                 <span style={{ fontSize: 10, color: "var(--text-faint)", fontFamily: "var(--font-mono)" }}>{f.size}</span>
-                {selected === f.id && <Icon name="check" size={14} stroke={3} style={{ color: "var(--accent)" }} />}
+                {selected === f.id && <Icon name="check" size={14} stroke={3} style={{ color: "var(--accent-ink)" }} />}
               </button>
             ))
           )}
@@ -1190,7 +1190,7 @@ function ImportDialog({ onClose }) {
       <div className="dialog" onClick={(e) => e.stopPropagation()} style={{ width: "min(420px, 92vw)" }}>
         <div className="dialog-head">
           <div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em" }}>위키로 가져오기</h3>
+            <h3 style={{ fontSize: 16, fontWeight: 500 }}>위키로 가져오기</h3>
             <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>볼트(.zip)나 pages.json, .md 파일을 선택하세요</p>
           </div>
           <button className="icon-btn" onClick={() => !busy && onClose()}><Icon name="x" size={16} /></button>
@@ -1200,10 +1200,10 @@ function ImportDialog({ onClose }) {
             onChange={(e) => setFile(e.target.files && e.target.files[0])} />
           <button type="button" disabled={busy} onClick={() => inputRef.current && inputRef.current.click()}
             style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, width: "100%", padding: "22px 12px", background: "var(--surface-2)", border: "1.5px dashed var(--border)", borderRadius: "var(--r-md)", cursor: busy ? "default" : "pointer" }}>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: "var(--accent-soft)", color: "var(--accent)", display: "grid", placeItems: "center" }}>
+            <div style={{ width: 40, height: 40, borderRadius: 10, background: "var(--accent-soft)", color: "var(--accent-ink)", display: "grid", placeItems: "center" }}>
               <Icon name="inbox" size={18} />
             </div>
-            <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-hi)", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{file ? file.name : "파일 선택"}</div>
+            <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text-hi)", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{file ? file.name : "파일 선택"}</div>
           </button>
           <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 10, textAlign: "center" }}>새 페이지로 추가돼요 · 기존 문서는 그대로예요</div>
         </div>
@@ -1252,7 +1252,7 @@ function DuplicatePageDialog({ node, tree, collectDescendants, onClose, onConfir
       <div className="dialog" onClick={(e) => e.stopPropagation()} style={{ width: "min(440px, 92vw)" }}>
         <div className="dialog-head">
           <div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em" }}>페이지 복제</h3>
+            <h3 style={{ fontSize: 16, fontWeight: 500 }}>페이지 복제</h3>
             <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>같은 위치에 사본을 만듭니다</p>
           </div>
           <button className="icon-btn" onClick={onClose}><Icon name="x" size={16} /></button>
@@ -1263,7 +1263,7 @@ function DuplicatePageDialog({ node, tree, collectDescendants, onClose, onConfir
           <div style={{ display: "flex", alignItems: "center", gap: 10, padding: 12, background: "var(--bg-elev)", borderRadius: "var(--r-md)", marginBottom: 16 }}>
             <span style={{ fontSize: 22 }}>{node.icon}</span>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-hi)" }}>{node.title}</div>
+              <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text-hi)" }}>{node.title}</div>
               <div style={{ fontSize: 11, color: "var(--text-lo)" }}>
                 {childCount > 0 ? `하위 페이지 ${childCount}개` : "하위 페이지 없음"}
               </div>
@@ -1272,7 +1272,7 @@ function DuplicatePageDialog({ node, tree, collectDescendants, onClose, onConfir
 
           {/* Title input */}
           <label style={{ display: "block", marginBottom: 14 }}>
-            <span style={{ fontSize: 11, fontWeight: 600, color: "var(--text-lo)", letterSpacing: "0.04em", textTransform: "uppercase" }}>새 페이지 이름</span>
+            <span style={{ fontSize: 11, fontWeight: 500, color: "var(--text-lo)" }}>새 페이지 이름</span>
             <input
               ref={inputRef}
               value={title}
@@ -1293,7 +1293,7 @@ function DuplicatePageDialog({ node, tree, collectDescendants, onClose, onConfir
                 border: includeChildren ? "1px solid var(--accent-ring)" : "1px solid var(--border-soft)",
                 borderRadius: "var(--r-md)",
                 cursor: "pointer",
-                transition: "all var(--dur-fast)",
+                transition: "var(--tr-fast)",
               }}
               onClick={() => setIncludeChildren(!includeChildren)}
             >
@@ -1305,7 +1305,7 @@ function DuplicatePageDialog({ node, tree, collectDescendants, onClose, onConfir
                 {includeChildren && <Icon name="check" size={11} stroke={3} />}
               </button>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-hi)" }}>하위 페이지도 복제</div>
+                <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text-hi)" }}>하위 페이지도 복제</div>
                 <div style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 2 }}>
                   {includeChildren ? `${childCount}개 페이지가 함께 복제됩니다` : "이 페이지만 복제합니다"}
                 </div>
@@ -1577,7 +1577,7 @@ function SlashCommandMenu({ slashMenu, onClose, onPick }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="slash-menu-head">
-          <Icon name="command" size={12} style={{ color: "var(--accent)" }} />
+          <Icon name="command" size={12} style={{ color: "var(--accent-ink)" }} />
           <span style={{ flex: 1 }}>
             {query ? <span className="mono">/{query}</span> : "블록 타입을 선택하세요"}
           </span>

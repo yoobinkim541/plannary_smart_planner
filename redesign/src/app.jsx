@@ -10,8 +10,8 @@ const { Rail, Sidebar, Topbar, MobileBar, MobileTabs,
 
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "theme": "dark",
-  "accent": "violet",
-  "font": "nanum-gothic",
+  "accent": "teal",
+  "font": "pretendard",
   "radius": 12,
   "sidebar": "full",
   "variant": "balanced",
@@ -20,12 +20,13 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
 }/*EDITMODE-END*/;
 
 const ACCENT_PALETTE = {
-  violet:  ["#7f0df2", "#9b3ff7", "#5a06b0"],
-  blue:    ["#2563eb", "#3b82f6", "#1d4ed8"],
-  emerald: ["#10b981", "#34d399", "#047857"],
-  amber:   ["#f59e0b", "#fbbf24", "#b45309"],
-  rose:    ["#e11d48", "#f43f5e", "#9f1239"],
-  slate:   ["#475569", "#64748b", "#1e293b"],
+  teal:    ["#0f7a6a", "#4cc3a8", "#0b5f53"],
+  violet:  ["#6a4fc8", "#a693ea", "#523a9f"],
+  blue:    ["#2c5fcc", "#86a6ee", "#234da8"],
+  emerald: ["#1e7a54", "#64c79a", "#17643f"],
+  amber:   ["#9a5d0c", "#e4ae58", "#7d4b09"],
+  rose:    ["#bb3350", "#ef8ea0", "#99293f"],
+  slate:   ["#4f5b66", "#a9b3bb", "#39434c"],
 };
 
 const PAGE_CRUMBS = {
@@ -348,7 +349,7 @@ function App() {
           onDone={(t) => {
             setTasks(prev => prev.map(x => x.id === t.id ? { ...x, done: true } : x));
             window.dispatchEvent(new CustomEvent("planary:toggle-task", { detail: t.id }));
-            window.Planary?.toast?.({ type: "ok", title: "완료! 수고하셨어요 🎉", ttl: 2500 });
+            window.Planary?.toast?.({ type: "ok", title: "모두 완료했어요", ttl: 2500 });
           }}
         />
       )}
@@ -416,7 +417,7 @@ function PlanaryTweaks({ t, setTweak }) {
         value={ACCENT_PALETTE[t.accent]}
         options={Object.values(ACCENT_PALETTE)}
         onChange={(v) => {
-          const key = Object.keys(ACCENT_PALETTE).find(k => ACCENT_PALETTE[k][0] === v[0]) || "violet";
+          const key = Object.keys(ACCENT_PALETTE).find(k => ACCENT_PALETTE[k][0] === v[0]) || "teal";
           setTweak("accent", key);
         }}
       />
@@ -603,7 +604,7 @@ function CommandPalette({ onClose, setPage }) {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 18px", borderBottom: "1px solid var(--border-soft)" }}>
-          <Icon name="command" size={16} style={{ color: "var(--accent)" }} />
+          <Icon name="command" size={16} style={{ color: "var(--accent-ink)" }} />
           <input
             autoFocus
             placeholder="명령어, 페이지, 작업 검색…"
@@ -678,7 +679,7 @@ class ErrorBoundary extends React.Component {
           fontSize: 12,
           lineHeight: 1.5,
         }}>
-          <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8, color: "#f87171", fontFamily: "system-ui, sans-serif" }}>
+          <div style={{ fontSize: 18, fontWeight: 500, marginBottom: 8, color: "#f87171", fontFamily: "system-ui, sans-serif" }}>
             ⚠ 렌더 오류가 발생했습니다
           </div>
           <div style={{ fontSize: 13, color: "rgba(241,245,249,0.7)", marginBottom: 18, fontFamily: "system-ui, sans-serif" }}>
@@ -694,12 +695,12 @@ class ErrorBoundary extends React.Component {
           )}
           {this.state.info?.componentStack && (
             <pre style={{ background: "rgba(0,0,0,0.3)", padding: 14, borderRadius: 8, overflow: "auto", whiteSpace: "pre-wrap", marginTop: 12 }}>
-              <strong style={{ color: "#a78bfa" }}>Component stack:</strong>
+              <strong style={{ color: "#4cc3a8" }}>Component stack:</strong>
               {this.state.info.componentStack}
             </pre>
           )}
           <button
-            style={{ marginTop: 14, padding: "8px 16px", borderRadius: 6, background: "#7f0df2", color: "white", border: 0, cursor: "pointer", fontFamily: "system-ui, sans-serif" }}
+            style={{ marginTop: 14, padding: "8px 16px", borderRadius: 6, background: "#0f7a6a", color: "white", border: 0, cursor: "pointer", fontFamily: "system-ui, sans-serif" }}
             onClick={() => window.location.reload()}
           >
             새로고침

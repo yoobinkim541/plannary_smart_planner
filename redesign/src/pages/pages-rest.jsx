@@ -44,7 +44,7 @@ function ShareDialog({ onClose, title }) {
       <div className="dialog" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-head">
           <div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em" }}>공유 · <span style={{ color: "var(--text-lo)", fontWeight: 600 }}>{title}</span></h3>
+            <h3 style={{ fontSize: 16, fontWeight: 500 }}>공유 · <span style={{ color: "var(--text-lo)", fontWeight: 600 }}>{title}</span></h3>
             <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>이 페이지에 접근할 수 있는 사람을 관리합니다</p>
           </div>
           <button className="icon-btn" onClick={onClose}><Icon name="x" size={16} /></button>
@@ -98,7 +98,7 @@ function ShareDialog({ onClose, title }) {
               <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 6px", borderRadius: "var(--r-sm)" }}>
                   <div className="avatar" style={{ width: 28, height: 28 }}>{c.initials}</div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-hi)" }}>{c.name}</div>
+                    <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text-hi)" }}>{c.name}</div>
                     <div style={{ fontSize: 11, color: "var(--text-lo)" }}>{c.email}</div>
                   </div>
                   {c.role === "owner" ?
@@ -155,7 +155,7 @@ function ShareDialog({ onClose, title }) {
                 background: visibility === opt.id ? "var(--accent-softer)" : "transparent",
                 borderRadius: "var(--r-md)",
                 cursor: "pointer", textAlign: "left",
-                transition: "all var(--dur-fast)"
+                transition: "var(--tr-fast)"
               }}>
               
                 <div style={{
@@ -167,10 +167,10 @@ function ShareDialog({ onClose, title }) {
                   <Icon name={opt.icon} size={14} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-hi)" }}>{opt.title}</div>
+                  <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text-hi)" }}>{opt.title}</div>
                   <div style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 2 }}>{opt.body}</div>
                 </div>
-                {visibility === opt.id && <Icon name="check" size={14} style={{ color: "var(--accent)", marginTop: 8 }} stroke={3} />}
+                {visibility === opt.id && <Icon name="check" size={14} style={{ color: "var(--accent-ink)", marginTop: 8 }} stroke={3} />}
               </button>
             )}
           </div>
@@ -256,10 +256,9 @@ function TaskEditDialog({ task, onClose, onSave, onDelete }) {
               placeholder="작업 제목"
               style={{
                 flex: 1, minWidth: 0,
-                fontSize: 18, fontWeight: 700,
+                fontSize: 18, fontWeight: 500,
                 background: "transparent", border: 0, outline: "none",
                 color: "var(--text-hi)",
-                letterSpacing: "-0.015em",
                 textDecoration: draft.done ? "line-through" : "none"
               }} />
             
@@ -288,7 +287,7 @@ function TaskEditDialog({ task, onClose, onSave, onDelete }) {
           {/* Subtasks checklist */}
           <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--border-soft)" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-lo)", textTransform: "uppercase", letterSpacing: "0.04em", display: "flex", alignItems: "center", gap: 6 }}>
+              <div style={{ fontSize: 12, fontWeight: 500, color: "var(--text-lo)", display: "flex", alignItems: "center", gap: 6 }}>
                 <Icon name="check" size={12} />
                 <span>체크리스트 ({subtasks.filter(s => s.done).length}/{subtasks.length})</span>
               </div>
@@ -469,7 +468,7 @@ function TaskEditDialog({ task, onClose, onSave, onDelete }) {
                 <div style={{ width: 24, color: "var(--text-lo)", display: "grid", placeItems: "center" }}>
                   <Icon name="hash" size={14} />
                 </div>
-                <div style={{ flex: 1, fontSize: 13, color: "var(--text-lo)", fontWeight: 600 }}>태그</div>
+                <div style={{ flex: 1, fontSize: 13, color: "var(--text-lo)", fontWeight: 500 }}>태그</div>
                 <input
                   type="text"
                   placeholder="+ 태그 추가 (Enter)"
@@ -547,10 +546,10 @@ function PropRow({ icon, label, value, valueColor, onClick, children, chip }) {
         <div style={{ width: 24, color: "var(--text-lo)", display: "grid", placeItems: "center" }}>
           <Icon name={icon} size={14} />
         </div>
-        <div style={{ flex: 1, fontSize: 13, color: "var(--text-lo)", fontWeight: 600 }}>{label}</div>
+        <div style={{ flex: 1, fontSize: 13, color: "var(--text-lo)", fontWeight: 500 }}>{label}</div>
         {chip}
         {value &&
-        <div style={{ fontSize: 13, color: valueColor || "var(--text-hi)", fontWeight: 600 }}>{value}</div>
+        <div style={{ fontSize: 13, color: valueColor || "var(--text-hi)", fontWeight: 500 }}>{value}</div>
         }
         {onClick && <Icon name="chevronRight" size={11} style={{ color: "var(--text-faint)" }} />}
       </button>
@@ -608,7 +607,7 @@ function FocusMode({ task, onClose, onDone }) {
     >
       <div className="focus-mode-card" onClick={(e) => e.stopPropagation()}>
         <div className="focus-mode-label">
-          <Icon name="zap" size={13} style={{ color: "var(--accent)" }} />
+          <Icon name="zap" size={13} style={{ color: "var(--accent-ink)" }} />
           <span>집중 모드</span>
         </div>
         <div className="focus-mode-timer">{fmt(elapsed)}</div>

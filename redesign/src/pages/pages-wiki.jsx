@@ -581,7 +581,7 @@ function WikiPage() {
               style={{ position: "fixed", top: addMenuPos.top, right: addMenuPos.right, zIndex: 300, minWidth: 220 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="popover-header" style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--text-faint)", padding: "6px 10px 4px" }}>
+              <div className="popover-header" style={{ fontSize: 10, fontWeight: 500, color: "var(--text-faint)", padding: "6px 10px 4px" }}>
                 {node.title} 안에 추가
               </div>
               <button type="button" className="popover-item" onClick={() => { addPage(node.id, "blank"); setAddMenuFor(null); }}>
@@ -599,7 +599,7 @@ function WikiPage() {
                 </div>
               </button>
               <button type="button" className="popover-item" onClick={() => { addPage(node.id, "research"); setAddMenuFor(null); }}>
-                <Icon name="sparkles" size={12} />
+                <Icon name="info" size={12} />
                 <div style={{ flex: 1 }}>
                   <div>리서치 노트</div>
                   <div style={{ fontSize: 10, color: "var(--text-faint)" }}>가설·방법·결과 템플릿</div>
@@ -664,9 +664,9 @@ function WikiPage() {
     return (
       <div className="page-wide">
         <div className="wiki-empty">
-          <div className="wiki-empty-icon" aria-hidden="true">📝</div>
-          <h2 className="wiki-empty-title">노트를 추가하세요!</h2>
-          <p className="wiki-empty-sub">아직 페이지가 없어요. 첫 번째 노트를 만들어 시작해 보세요.</p>
+          <div className="wiki-empty-icon" aria-hidden="true"><Icon name="book" size={22} /></div>
+          <h2 className="wiki-empty-title">아직 노트가 없어요</h2>
+          <p className="wiki-empty-sub">첫 번째 노트를 만들어 시작해 보세요</p>
           <button
             className="btn btn-primary"
             onClick={() => addPage(null, "blank")}
@@ -965,7 +965,7 @@ function WikiPage() {
                         {activeIcon}
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-hi)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{active.title}</div>
+                        <div style={{ fontSize: 12, fontWeight: 500, color: "var(--text-hi)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{active.title}</div>
                         <div style={{ fontSize: 10, color: "var(--text-faint)" }}>마지막 수정 · 12분 전</div>
                       </div>
                     </div>
@@ -1165,7 +1165,7 @@ function WikiPage() {
           <div className="dialog" onClick={(e) => e.stopPropagation()} style={{ width: "min(420px, 92vw)" }}>
             <div className="dialog-head">
               <div>
-                <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em" }}>페이지 삭제</h3>
+                <h3 style={{ fontSize: 16, fontWeight: 500 }}>페이지 삭제</h3>
                 <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>이 작업은 되돌릴 수 없습니다</p>
               </div>
               <button className="icon-btn" onClick={() => setPendingDelete(null)}><Icon name="x" size={16} /></button>
@@ -1174,7 +1174,7 @@ function WikiPage() {
               <div style={{ display: "flex", alignItems: "center", gap: 12, padding: 14, background: "var(--bg-elev)", borderRadius: "var(--r-md)" }}>
                 <span style={{ fontSize: 28 }}>{pendingDelete.icon}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 700 }}>{pendingDelete.title}</div>
+                  <div style={{ fontSize: 14, fontWeight: 500 }}>{pendingDelete.title}</div>
                   {(() => {
                     const childCount = collectDescendants(pendingDelete.id).length - 1;
                     return (

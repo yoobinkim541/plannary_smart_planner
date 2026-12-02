@@ -26,13 +26,13 @@
 .onb-feedback-bar.is-on { background: var(--accent); }
 .onb-feedback-title {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-hi);
   display: flex; align-items: center; gap: 6px;
 }
 .onb-feedback-count {
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 500;
   padding: 1px 6px;
   border-radius: 999px;
   background: var(--accent);
@@ -78,22 +78,19 @@
   width: 28px; height: 28px;
   border-radius: 8px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
   display: grid; place-items: center;
   flex-shrink: 0;
 }
 .coach-head-eyebrow {
   font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent);
+  font-weight: 500;
+  color: var(--accent-ink);
 }
 .coach-head-title {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-hi);
-  letter-spacing: -0.01em;
   margin-top: 1px;
   white-space: nowrap;
   overflow: hidden;
@@ -123,13 +120,13 @@
 }
 .coach-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--accent-light));
+  background: var(--accent);
   border-radius: 999px;
   transition: width 380ms var(--ease-out);
 }
 .coach-progress-text {
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-lo);
   font-variant-numeric: tabular-nums;
 }
@@ -174,7 +171,7 @@
   width: 22px; height: 22px;
   border-radius: 50%;
   display: grid; place-items: center;
-  font-size: 10px; font-weight: 700;
+  font-size: 10px; font-weight: 500;
   background: var(--surface-2);
   color: var(--text-lo);
   flex-shrink: 0;
@@ -189,12 +186,11 @@
 }
 .coach-sub-title {
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-hi);
-  letter-spacing: -0.005em;
   line-height: 1.35;
 }
-.coach-sub.is-pending .coach-sub-title { color: var(--text-md); font-weight: 600; }
+.coach-sub.is-pending .coach-sub-title { color: var(--text-md); font-weight: 500; }
 .coach-sub.is-done .coach-sub-title {
   color: var(--text-lo);
   text-decoration: line-through;
@@ -210,7 +206,7 @@
   display: inline-flex; align-items: center; gap: 5px;
   margin-top: 8px;
   font-size: 11px;
-  color: var(--accent);
+  color: var(--accent-ink);
   background: var(--accent-softer);
   padding: 4px 8px;
   border-radius: 999px;
@@ -225,10 +221,10 @@
   border: 0;
   border-radius: var(--r-sm);
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 500;
   cursor: pointer;
 }
-.coach-sub-done-btn:hover { background: var(--accent-light); }
+.coach-sub-done-btn:hover { background: color-mix(in oklab, var(--accent) 90%, white); }
 .coach-sub-detecting {
   display: flex; align-items: center; gap: 6px;
   margin-top: 10px;
@@ -280,7 +276,7 @@
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-md);
   cursor: pointer;
 }
@@ -294,7 +290,7 @@
   background: var(--surface-2);
   margin: 0 2px;
   cursor: pointer;
-  transition: all var(--dur-fast);
+  transition: var(--tr-fast);
 }
 .coach-step-dot.is-current {
   background: var(--accent);
@@ -320,7 +316,7 @@
   color: inherit;
   text-align: left;
   max-width: 280px;
-  transition: all var(--dur-fast);
+  transition: var(--tr-fast);
   animation: coachIn 200ms var(--ease-out);
 }
 .coach-mini:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
@@ -334,8 +330,8 @@
 }
 .coach-mini-progress {
   font-size: 10px;
-  font-weight: 700;
-  color: var(--accent);
+  font-weight: 500;
+  color: var(--accent-ink);
   background: var(--accent-softer);
   padding: 2px 7px;
   border-radius: 999px;
@@ -389,21 +385,18 @@
   width: 38px; height: 38px;
   border-radius: 10px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
   display: grid; place-items: center;
   flex-shrink: 0;
 }
 .guide-head-eyebrow {
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent);
+  font-weight: 500;
+  color: var(--accent-ink);
 }
 .guide-head-title {
   font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  font-weight: 500;
   color: var(--text-hi);
   margin-top: 2px;
 }
@@ -423,7 +416,7 @@
 }
 .guide-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--accent-light));
+  background: var(--accent);
   border-radius: 999px;
   transition: width var(--dur-base) var(--ease-out);
 }
@@ -449,9 +442,7 @@
 }
 .guide-nav-section {
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-weight: 500;
   color: var(--text-faint);
   padding: 8px 10px 4px;
 }
@@ -464,7 +455,7 @@
   border: 0;
   text-align: left;
   width: 100%;
-  transition: all var(--dur-fast);
+  transition: var(--tr-fast);
 }
 .guide-nav-item:hover { background: var(--hover); }
 .guide-nav-item.is-active {
@@ -475,7 +466,7 @@
   border-radius: 50%;
   display: grid; place-items: center;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 500;
   background: var(--surface-2);
   color: var(--text-lo);
   flex-shrink: 0;
@@ -490,13 +481,13 @@
 }
 .guide-nav-label {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-hi);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.guide-nav-item.is-active .guide-nav-label { color: var(--accent); }
+.guide-nav-item.is-active .guide-nav-label { color: var(--accent-ink); }
 .guide-nav-item.is-done .guide-nav-label { color: var(--text-md); }
 .guide-nav-status-label {
   font-size: 10px;
@@ -515,14 +506,13 @@
   width: 40px; height: 40px;
   border-radius: 10px;
   background: var(--accent-softer);
-  color: var(--accent);
+  color: var(--accent-ink);
   display: grid; place-items: center;
   flex-shrink: 0;
 }
 .guide-content-title {
   font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-weight: 500;
   color: var(--text-hi);
   margin: 4px 0 6px;
   line-height: 1.2;
@@ -544,10 +534,8 @@
 }
 .guide-content-why-label {
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
+  font-weight: 500;
+  color: var(--accent-ink);
 }
 .guide-content-why-text {
   font-size: 13px;
@@ -559,8 +547,7 @@
 /* Substeps */
 .guide-substeps-title {
   font-size: 13px;
-  font-weight: 700;
-  letter-spacing: -0.005em;
+  font-weight: 500;
   color: var(--text-hi);
   display: flex; align-items: center; gap: 8px;
   margin: 0 0 12px;
@@ -587,18 +574,17 @@
   width: 26px; height: 26px;
   border-radius: 50%;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
   display: grid; place-items: center;
-  font-size: 12px; font-weight: 700;
+  font-size: 12px; font-weight: 500;
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
 .guide-substep-content { flex: 1; min-width: 0; }
 .guide-substep-title {
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-hi);
-  letter-spacing: -0.005em;
 }
 .guide-substep-body {
   font-size: 13px;
@@ -609,13 +595,12 @@
 .guide-substep-body kbd {
   font-family: var(--font-display);
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 500;
   padding: 2px 6px;
   border-radius: 4px;
   background: var(--surface-2);
   color: var(--text-md);
   border: 1px solid var(--border-soft);
-  letter-spacing: 0.02em;
   margin: 0 2px;
 }
 
@@ -633,9 +618,7 @@
 }
 .guide-meta-label {
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 500;
   color: var(--text-lo);
   display: flex; align-items: center; gap: 5px;
   margin-bottom: 6px;
@@ -661,9 +644,7 @@
   background: var(--surface);
   padding: 0 8px;
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 500;
   color: var(--text-faint);
 }
 .ui-mock {
@@ -687,7 +668,7 @@
   padding: 0 14px;
   border-radius: var(--r-sm);
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 500;
   border: 0;
   cursor: default;
 }
@@ -730,7 +711,7 @@
 }
 .ui-mock-title {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-hi);
 }
 .ui-mock-meta {
@@ -752,7 +733,7 @@
   display: flex; gap: 6px; flex-wrap: wrap;
 }
 .ui-mock-chip-btn {
-  font-size: 11px; font-weight: 600;
+  font-size: 11px; font-weight: 500;
   padding: 5px 11px;
   border-radius: 999px;
   background: transparent;
@@ -761,7 +742,7 @@
 }
 .ui-mock-chip-btn.active {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
   border-color: transparent;
 }
 .ui-mock-chip-btn.highlight {
@@ -774,7 +755,7 @@
   border-radius: 2px;
   width: 160px;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.4;
   transform: rotate(-1.5deg);
   box-shadow: 0 1px 1px rgba(0,0,0,0.06), 0 8px 18px -8px rgba(0,0,0,0.4);
@@ -784,9 +765,7 @@
   display: flex; justify-content: space-between;
   margin-top: 10px;
   font-size: 9px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-weight: 500;
   color: rgba(0,0,0,0.45);
 }
 .ui-mock-wiki-tree {
@@ -800,8 +779,8 @@
 }
 .ui-mock-wiki-row.active {
   background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 600;
+  color: var(--accent-ink);
+  font-weight: 500;
 }
 .ui-mock-wiki-row.ui-mock-wiki-new {
   color: var(--text-faint);
@@ -870,12 +849,12 @@
   border: 1px solid var(--border-soft);
   display: grid; place-items: center;
   color: var(--text-faint);
-  transition: all var(--dur-base) var(--ease-out);
+  transition: var(--tr-base);
   cursor: pointer;
 }
 .onb-dot.is-done {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
   border-color: transparent;
 }
 .onb-dot.is-current {
@@ -916,7 +895,7 @@
   width: 44px; height: 44px;
   border-radius: 12px;
   background: var(--accent-softer);
-  color: var(--accent);
+  color: var(--accent-ink);
   display: grid; place-items: center;
   margin-bottom: 16px;
 }
@@ -924,7 +903,7 @@
 
 .onb-title {
   font-size: 28px;
-  font-weight: 800;
+  font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.15;
   color: var(--text-hi);
@@ -932,8 +911,7 @@
 }
 .onb-step-title {
   font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-weight: 500;
   line-height: 1.2;
   color: var(--text-hi);
   margin-bottom: 6px;
@@ -951,7 +929,7 @@
   line-height: 1.55;
 }
 
-/* Hero logo with sparkles */
+/* Hero logo */
 .onb-hero-logo {
   position: relative;
   width: 88px; height: 88px;
@@ -961,28 +939,7 @@
   width: 88px; height: 88px;
   border-radius: 22px;
   display: block;
-  box-shadow:
-    0 16px 40px -8px color-mix(in oklab, var(--accent) 50%, transparent),
-    0 0 0 1px color-mix(in oklab, var(--accent) 40%, transparent);
-  animation: onbPulse 2.4s var(--ease-out) infinite;
-}
-.onb-spark {
-  position: absolute;
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  opacity: 0.4;
-}
-.onb-spark-1 { top: -4px; right: 0; animation: onbSpark 3s ease-in-out infinite; }
-.onb-spark-2 { bottom: 8px; left: -6px; animation: onbSpark 3s ease-in-out 1s infinite; }
-.onb-spark-3 { top: 50%; right: -8px; animation: onbSpark 3s ease-in-out 2s infinite; }
-@keyframes onbPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.04); }
-}
-@keyframes onbSpark {
-  0%, 100% { opacity: 0; transform: scale(0.5); }
-  50% { opacity: 0.8; transform: scale(1.2); }
+  box-shadow: var(--shadow-md);
 }
 
 .onb-features-mini {
@@ -1009,10 +966,8 @@
 }
 .onb-label {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-lo);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   margin-bottom: 6px;
 }
 .onb-input {
@@ -1025,7 +980,7 @@
   color: var(--text-hi);
   outline: none;
   font-family: var(--font-display);
-  transition: all var(--dur-fast);
+  transition: var(--tr-fast);
 }
 .onb-input:focus {
   border-color: var(--accent-ring);
@@ -1072,7 +1027,7 @@ select.onb-input { cursor: pointer; }
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   cursor: pointer;
-  transition: all var(--dur-fast);
+  transition: var(--tr-fast);
   text-align: left;
 }
 .onb-theme-card:hover { border-color: var(--border-strong); }
@@ -1115,7 +1070,7 @@ select.onb-input { cursor: pointer; }
   border: 1px solid transparent;
   border-radius: var(--r-md);
   cursor: pointer;
-  transition: all var(--dur-fast);
+  transition: var(--tr-fast);
 }
 .onb-accent:hover { background: var(--hover); }
 .onb-accent.is-active {
@@ -1133,7 +1088,7 @@ select.onb-input { cursor: pointer; }
 .onb-accent-label {
   font-size: 10px;
   color: var(--text-lo);
-  font-weight: 600;
+  font-weight: 500;
 }
 .onb-accent.is-active .onb-accent-label { color: var(--text-hi); }
 
@@ -1151,7 +1106,7 @@ select.onb-input { cursor: pointer; }
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   cursor: pointer;
-  transition: all var(--dur-fast);
+  transition: var(--tr-fast);
 }
 .onb-feature-card:hover { border-color: var(--border-strong); }
 .onb-feature-card.is-active {
@@ -1165,11 +1120,11 @@ select.onb-input { cursor: pointer; }
   display: grid; place-items: center;
   color: var(--text-lo);
   flex-shrink: 0;
-  transition: all var(--dur-fast);
+  transition: var(--tr-fast);
 }
 .onb-feature-card.is-active .onb-feature-icon {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* Ready step */
@@ -1177,15 +1132,14 @@ select.onb-input { cursor: pointer; }
   width: 80px; height: 80px;
   margin: 0 auto 24px;
   border-radius: 50%;
-  background: color-mix(in oklab, var(--ok) 18%, transparent);
+  background: color-mix(in oklab, var(--ok) 14%, transparent);
   color: var(--ok);
   display: grid; place-items: center;
-  animation: onbReadyPop 480ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: onbReadyIn 300ms var(--ease-out);
 }
-@keyframes onbReadyPop {
-  0% { transform: scale(0); opacity: 0; }
-  50% { transform: scale(1.15); }
-  100% { transform: scale(1); opacity: 1; }
+@keyframes onbReadyIn {
+  from { transform: translateY(8px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
 }
 
 .onb-summary {

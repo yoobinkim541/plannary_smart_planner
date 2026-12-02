@@ -76,7 +76,7 @@ function ChecklistBlock({ block, onUpdate }) {
     const next = items.map((x, idx) => idx === i ? { ...x, ...patch } : x);
     onUpdate({ items: next });
     if (next.length > 0 && next.every(it => it.checked) && !(items[i].checked)) {
-      window.Planary?.toast?.({ type: "ok", title: "모두 완료! 🎉", ttl: 2000 });
+      window.Planary?.toast?.({ type: "ok", title: "모두 완료했어요", ttl: 2000 });
     }
   };
   const addItem = (afterIdx) => {
@@ -201,7 +201,7 @@ function MathBlock({ block, onUpdate }) {
           style={{ minHeight: 30, cursor: "pointer", padding: "6px 10px", background: "color-mix(in oklab, var(--warn) 8%, var(--surface))", border: "1px dashed color-mix(in oklab, var(--warn) 30%, var(--border))", borderRadius: 6, color: "var(--warn)", fontSize: 12, textAlign: "left" }}
           onClick={() => setEdit(true)}
         >
-          <Icon name="sparkles" size={12} style={{ marginRight: 6, verticalAlign: "middle" }} />
+          <Icon name="info" size={12} style={{ marginRight: 6, verticalAlign: "middle" }} />
           수식 라이브러리 불러오는 중… (클릭하면 소스 편집)
         </div>
       ) : (
@@ -396,7 +396,7 @@ function ImageBlock({ block, onUpdate }) {
       <div style={{ margin: "10px 0", padding: 24, border: "1px dashed var(--border)", borderRadius: "var(--r-md)", background: "var(--bg-elev)", textAlign: "center" }}>
         <input ref={fileRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleFile} />
         <Icon name="image" size={28} style={{ color: "var(--text-faint)", marginBottom: 8 }} />
-        <div style={{ fontSize: 13, color: "var(--text-md)", fontWeight: 600 }}>이미지를 추가하세요</div>
+        <div style={{ fontSize: 13, color: "var(--text-md)", fontWeight: 500 }}>이미지를 추가하세요</div>
         <div style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 4 }}>PNG · JPG · WebP · GIF · 최대 5MB</div>
         <div style={{ display: "flex", gap: 6, justifyContent: "center", marginTop: 12 }}>
           <button type="button" className="btn btn-sm" disabled={loading} onClick={() => fileRef.current?.click()}>
@@ -452,11 +452,11 @@ function AttachBlock({ block, onUpdate }) {
   const sizeKB = block.size ? Math.round(block.size / 1024) : 0;
   return (
     <div style={{ margin: "10px 0", padding: 12, border: "1px solid var(--border)", borderRadius: "var(--r-md)", background: "var(--surface)", display: "flex", alignItems: "center", gap: 12, cursor: "pointer" }}>
-      <div style={{ width: 36, height: 36, borderRadius: 8, background: "var(--accent-soft)", color: "var(--accent)", display: "grid", placeItems: "center", flexShrink: 0 }}>
+      <div style={{ width: 36, height: 36, borderRadius: 8, background: "var(--accent-soft)", color: "var(--accent-ink)", display: "grid", placeItems: "center", flexShrink: 0 }}>
         <Icon name="paperclip" size={16} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-hi)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{block.name}</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text-hi)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{block.name}</div>
         <div style={{ fontSize: 11, color: "var(--text-lo)" }}>{sizeKB > 0 ? `${sizeKB.toLocaleString()} KB` : "—"}</div>
       </div>
       <button type="button" className="btn btn-sm"><Icon name="download" size={11} />다운로드</button>
@@ -514,11 +514,11 @@ function BookmarkBlock({ block, onUpdate }) {
         color: "inherit", textDecoration: "none",
       }}
     >
-      <div style={{ width: 40, height: 40, borderRadius: 8, background: "var(--accent-soft)", color: "var(--accent)", display: "grid", placeItems: "center", flexShrink: 0 }}>
+      <div style={{ width: 40, height: 40, borderRadius: 8, background: "var(--accent-soft)", color: "var(--accent-ink)", display: "grid", placeItems: "center", flexShrink: 0 }}>
         <Icon name="globe" size={16} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text-hi)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{block.title || block.url}</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text-hi)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{block.title || block.url}</div>
         <div style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 2 }}>{block.url}</div>
       </div>
       <button
@@ -1104,7 +1104,7 @@ function WikiBlockItem({ block, isActive, autoFocus, onAutoFocused, isDragging, 
   const renderContent = () => {
     const t = block.type;
     const safeContent = _sanitizeRichHtml(block.content || '');
-    if (t === "h1") return <h1 ref={ref} data-block-id={block.id} contentEditable suppressContentEditableWarning onKeyDown={handleKeyDown} onInput={handleInput} onFocus={handleTextFocus} onBlur={handleTextBlur} style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.025em", margin: "16px 0 6px" }} dangerouslySetInnerHTML={{ __html: safeContent }} />;
+    if (t === "h1") return <h1 ref={ref} data-block-id={block.id} contentEditable suppressContentEditableWarning onKeyDown={handleKeyDown} onInput={handleInput} onFocus={handleTextFocus} onBlur={handleTextBlur} style={{ fontSize: 28, fontWeight: 500, letterSpacing: "-0.025em", margin: "16px 0 6px" }} dangerouslySetInnerHTML={{ __html: safeContent }} />;
     if (t === "h2") return <h2 ref={ref} data-block-id={block.id} contentEditable suppressContentEditableWarning onKeyDown={handleKeyDown} onInput={handleInput} onFocus={handleTextFocus} onBlur={handleTextBlur} dangerouslySetInnerHTML={{ __html: safeContent }} />;
     if (t === "h3") return <h3 ref={ref} data-block-id={block.id} contentEditable suppressContentEditableWarning onKeyDown={handleKeyDown} onInput={handleInput} onFocus={handleTextFocus} onBlur={handleTextBlur} dangerouslySetInnerHTML={{ __html: safeContent }} />;
     if (t === "p") return <p ref={ref} data-block-id={block.id} contentEditable suppressContentEditableWarning onKeyDown={handleKeyDown} onInput={handleInput} onFocus={handleTextFocus} onBlur={handleTextBlur} dangerouslySetInnerHTML={{ __html: safeContent }} />;
@@ -1231,7 +1231,7 @@ function WikiBlockItem({ block, isActive, autoFocus, onAutoFocused, isDragging, 
                 key={o.type}
                 className={`popover-item ${block.type === o.type ? "is-active" : ""}`}
                 onClick={() => { onUpdate(defaultsForType(o.type, block.content || "")); onMenuClose(); }}
-                style={block.type === o.type ? { color: "var(--accent)", background: "var(--accent-softer)" } : undefined}
+                style={block.type === o.type ? { color: "var(--accent-ink)", background: "var(--accent-softer)" } : undefined}
               >
                 <Icon name={o.icon} size={13} />{o.label}
               </button>

@@ -85,7 +85,6 @@ function ProjectsPage({ tasks, setPage, setTaskFilter }) {
     <div className="page-wide">
       <div className="page-head" style={{ display: "flex", alignItems: "end", justifyContent: "space-between" }}>
         <div>
-          <div className="kicker">WORKSPACE · 프로젝트</div>
           <div className="page-title">프로젝트</div>
           <div className="page-sub">작업·위키·리마인더가 함께 사는 작업 공간</div>
         </div>
@@ -116,7 +115,7 @@ function ProjectsPage({ tasks, setPage, setTaskFilter }) {
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
                 <div className="proj-tile-icon" style={{ background: p.color, width: 36, height: 36, fontSize: 18, borderRadius: 10 }}>{p.icon}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: "-0.01em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</div>
+                  <div style={{ fontSize: 14, fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</div>
                   <div style={{ fontSize: 11, color: "var(--text-lo)" }}>
                     {p.isEclass ?
                     <>{p.courses}개 강의 · {ct.length}개 작업</> :
@@ -129,7 +128,7 @@ function ProjectsPage({ tasks, setPage, setTaskFilter }) {
                 <div className="bar" style={{ flex: 1 }}>
                   <span style={{ width: `${p.progress}%`, background: p.isEclass ? "linear-gradient(90deg, var(--info), color-mix(in oklab, var(--info) 70%, var(--accent)))" : undefined }} />
                 </div>
-                <span style={{ fontSize: 12, fontWeight: 700, color: p.progress >= 80 ? "var(--ok)" : "var(--text-md)" }}>{p.progress}%</span>
+                <span style={{ fontSize: 12, fontWeight: 500, color: p.progress >= 80 ? "var(--ok)" : "var(--text-md)" }}>{p.progress}%</span>
               </div>
               <div style={{ display: "flex", gap: 6, marginTop: 10, alignItems: "center" }}>
                 {p.isEclass ?
@@ -161,7 +160,7 @@ function ProjectsPage({ tasks, setPage, setTaskFilter }) {
             <div className="proj-tile-icon" style={{ background: proj.color, width: 56, height: 56, fontSize: 28, borderRadius: 14 }}>{proj.icon}</div>
             <div style={{ flex: 1 }}>
               <div className="kicker">프로젝트 · {proj.members.length}명{proj.deadline ? ` · ${proj.deadline} 마감` : ""}</div>
-              <div style={{ fontSize: 24, fontWeight: 800, letterSpacing: "-0.02em", marginTop: 4 }}>{proj.name}</div>
+              <div style={{ fontSize: 24, fontWeight: 500, letterSpacing: "-0.02em", marginTop: 4 }}>{proj.name}</div>
               <div style={{ fontSize: 13, color: "var(--text-lo)", marginTop: 4 }}>{projStats.openCount}개 진행 중 · {projStats.doneCount}개 완료 · {projStats.progress}% 진척률</div>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -191,7 +190,7 @@ function ProjectsPage({ tasks, setPage, setTaskFilter }) {
           <div className="project-detail-grid" style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 0 }}>
             <section style={{ padding: 22, borderRight: "1px solid var(--border-soft)" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-                <h3 style={{ fontSize: 14, fontWeight: 700, letterSpacing: "-0.01em" }}>작업 ({projTasks.length})</h3>
+                <h3 style={{ fontSize: 14, fontWeight: 500 }}>작업 ({projTasks.length})</h3>
                 <div style={{ display: "flex", gap: 6 }}>
                   <button
                     className="btn btn-sm btn-primary"
@@ -226,7 +225,7 @@ function ProjectsPage({ tasks, setPage, setTaskFilter }) {
 
             <section style={{ padding: 22 }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-                <h3 style={{ fontSize: 14, fontWeight: 700 }}>위키 페이지</h3>
+                <h3 style={{ fontSize: 14, fontWeight: 500 }}>위키 페이지</h3>
                 <button className="btn btn-sm" onClick={() => setPage("wiki")}>새 페이지 <Icon name="plus" size={12} /></button>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -247,10 +246,10 @@ function ProjectsPage({ tasks, setPage, setTaskFilter }) {
               </div>
 
               <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--border-soft)" }}>
-                <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>다가오는 리마인더</h3>
+                <h3 style={{ fontSize: 14, fontWeight: 500, marginBottom: 12 }}>다가오는 리마인더</h3>
                 {projTasks.filter((t) => t.reminder).slice(0, 3).map((t) =>
               <div key={t.id} className="focus-row">
-                    <Icon name="bell" size={14} style={{ color: "var(--accent)" }} />
+                    <Icon name="bell" size={14} style={{ color: "var(--accent-ink)" }} />
                     <span className="focus-text" style={{ fontSize: 12 }}>{t.title}</span>
                     <span style={{ fontSize: 11, color: "var(--text-lo)" }}>{t.time}</span>
                   </div>
@@ -300,7 +299,7 @@ function CreateProjectDialog({ onClose, onCreate }) {
       <div className="dialog" onClick={(e) => e.stopPropagation()} style={{ width: "min(540px, 92vw)" }}>
         <div className="dialog-head">
           <div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em" }}>새 프로젝트</h3>
+            <h3 style={{ fontSize: 16, fontWeight: 500 }}>새 프로젝트</h3>
             <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>작업·노트·리마인더를 묶을 새 공간을 만들어요</p>
           </div>
           <button className="icon-btn" onClick={onClose}><Icon name="x" size={16} /></button>
@@ -311,7 +310,7 @@ function CreateProjectDialog({ onClose, onCreate }) {
           <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", background: "var(--bg-elev)", border: "1px solid var(--border-soft)", borderRadius: "var(--r-md)", marginBottom: 18 }}>
             <div style={{ width: 44, height: 44, borderRadius: 10, background: color, display: "grid", placeItems: "center", fontSize: 22, flexShrink: 0 }}>{icon}</div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: name ? "var(--text-hi)" : "var(--text-faint)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{name || "프로젝트 이름"}</div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: name ? "var(--text-hi)" : "var(--text-faint)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{name || "프로젝트 이름"}</div>
               <div style={{ fontSize: 11, color: "var(--text-lo)" }}>1명 · 0개 작업{deadline ? ` · ${deadline} 마감` : ""}</div>
             </div>
             <span className="chip">미리보기</span>
@@ -458,7 +457,7 @@ function EclassDetail({ proj, projTasks, open, done, syncing, triggerSync, setPa
               <span style={{ color: "var(--text-faint)" }}>·</span>
               <span style={{ color: "var(--text-lo)" }}>학번 {USER.studentId}</span>
             </div>
-            <div style={{ fontSize: 24, fontWeight: 800, letterSpacing: "-0.02em", marginTop: 4, display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ fontSize: 24, fontWeight: 500, letterSpacing: "-0.02em", marginTop: 4, display: "flex", alignItems: "center", gap: 10 }}>
               {proj.name}
               <span className="chip" style={{ background: "color-mix(in oklab, var(--ok) 12%, transparent)", color: "var(--ok)", borderColor: "transparent" }}>
                 <Icon name="check" size={11} stroke={3} />연결됨
@@ -488,7 +487,7 @@ function EclassDetail({ proj, projTasks, open, done, syncing, triggerSync, setPa
           map((s, i) =>
           <div key={i} style={{ background: "var(--bg-elev)", borderRadius: "var(--r-md)", padding: 14, border: "1px solid var(--border-soft)" }}>
               <div className="kicker">{s.label}</div>
-              <div style={{ fontSize: 24, fontWeight: 800, letterSpacing: "-0.02em", marginTop: 4 }}>{s.val}</div>
+              <div style={{ fontSize: 24, fontWeight: 500, letterSpacing: "-0.02em", marginTop: 4 }}>{s.val}</div>
               <div style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 2 }}>{s.sub}</div>
             </div>
           )}
@@ -498,7 +497,7 @@ function EclassDetail({ proj, projTasks, open, done, syncing, triggerSync, setPa
       {/* Courses */}
       <section style={{ padding: 22, borderBottom: "1px solid var(--border-soft)" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-          <h3 style={{ fontSize: 15, fontWeight: 700, letterSpacing: "-0.01em" }}>이번 학기 강의</h3>
+          <h3 style={{ fontSize: 15, fontWeight: 500 }}>이번 학기 강의</h3>
           <span style={{ fontSize: 11, color: "var(--text-faint)" }}>{courses.length}개 강의</span>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 10 }}>
@@ -515,7 +514,7 @@ function EclassDetail({ proj, projTasks, open, done, syncing, triggerSync, setPa
                   borderRadius: "var(--r-md)",
                   background: "var(--bg-elev)",
                   cursor: "pointer",
-                  transition: "all var(--dur-fast)",
+                  transition: "var(--tr-fast)",
                   borderLeft: `3px solid ${c.color}`
                 }}
                 onMouseEnter={(e) => e.currentTarget.style.transform = "translateY(-1px)"}
@@ -523,11 +522,11 @@ function EclassDetail({ proj, projTasks, open, done, syncing, triggerSync, setPa
 
                 {(c.code || c.credits > 0) && (
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                    {c.code && <span className="mono" style={{ fontSize: 10, color: "var(--text-lo)", fontWeight: 700, letterSpacing: "0.04em" }}>{c.code}</span>}
+                    {c.code && <span className="mono" style={{ fontSize: 10, color: "var(--text-lo)", fontWeight: 500 }}>{c.code}</span>}
                     {c.credits > 0 && <span style={{ fontSize: 10, color: "var(--text-faint)" }}>{c.code ? "· " : ""}{c.credits}학점</span>}
                   </div>
                 )}
-                <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text-hi)", letterSpacing: "-0.01em", marginBottom: 2 }}>{c.name}</div>
+                <div style={{ fontSize: 14, fontWeight: 500, color: "var(--text-hi)", marginBottom: 2 }}>{c.name}</div>
                 {c.prof && <div style={{ fontSize: 11, color: "var(--text-lo)" }}>{c.prof}</div>}
                 <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px dashed var(--border-soft)" }}>
                   {next ?
@@ -535,7 +534,7 @@ function EclassDetail({ proj, projTasks, open, done, syncing, triggerSync, setPa
                       <Icon name="clock" size={12} style={{ color: next.time && next.time.startsWith("오늘") ? "var(--err)" : "var(--text-lo)" }} />
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 12, color: "var(--text-md)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{next.title}</div>
-                        <div style={{ fontSize: 10, color: next.time && next.time.startsWith("오늘") ? "var(--err)" : "var(--text-lo)", fontWeight: 600 }}>{next.time}</div>
+                        <div style={{ fontSize: 10, color: next.time && next.time.startsWith("오늘") ? "var(--err)" : "var(--text-lo)", fontWeight: 500 }}>{next.time}</div>
                       </div>
                       <span style={{ fontSize: 10, color: "var(--text-faint)" }}>{ctOpen.length}개</span>
                     </div> :
@@ -552,7 +551,7 @@ function EclassDetail({ proj, projTasks, open, done, syncing, triggerSync, setPa
       {/* Tasks grouped by course */}
       <section style={{ padding: 22 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14, flexWrap: "wrap", gap: 10 }}>
-          <h3 style={{ fontSize: 15, fontWeight: 700, letterSpacing: "-0.01em" }}>동기화된 작업</h3>
+          <h3 style={{ fontSize: 15, fontWeight: 500 }}>동기화된 작업</h3>
           <div className="seg-control">
             {[
               { id: "open", label: "전체", icon: "list", count: projTasks.filter(t => !t.done).length },

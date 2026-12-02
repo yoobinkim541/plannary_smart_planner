@@ -224,7 +224,6 @@ function NotesPage() {
     <div className="page-wide">
       <div className="page-head" style={{ display: "flex", alignItems: "end", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
         <div>
-          <div className="kicker">WORKSPACE · 포스트잇 보드</div>
           <div className="page-title">포스트잇
 </div>
           <div className="page-sub">{filteredNotes.length !== notes.length ? `${filteredNotes.length} / ${notes.length}개` : `${notes.length}개`} · 드래그해 자유롭게 배치하거나 그리드로 정렬하세요</div>
@@ -277,7 +276,7 @@ function NotesPage() {
 
       <div className="composer" style={{ marginBottom: 14 }}>
         <div className="composer-row">
-          <Icon name="edit" size={16} style={{ color: "var(--accent)" }} />
+          <Icon name="edit" size={16} style={{ color: "var(--text-lo)" }} />
           <textarea
             className="composer-input"
             rows={2}
@@ -299,7 +298,7 @@ function NotesPage() {
         </div>
         <div className="composer-tools">
           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-            <span style={{ fontSize: 11, color: "var(--text-lo)", marginRight: 4, fontWeight: 600 }}>색상</span>
+            <span style={{ fontSize: 11, color: "var(--text-lo)", marginRight: 4, fontWeight: 500 }}>색상</span>
             {colors.map((c) =>
             <button
               key={c}
@@ -352,13 +351,13 @@ function NotesPage() {
           {notes.length === 0 ? (
             <>
               <Icon name="note" size={28} style={{ color: "var(--text-faint)", marginBottom: 12 }} />
-              <div style={{ fontSize: 15, fontWeight: 700, color: "var(--text-lo)" }}>첫 메모를 작성해보세요</div>
+              <div style={{ fontSize: 15, fontWeight: 500, color: "var(--text-lo)" }}>첫 메모를 작성해보세요</div>
               <div style={{ fontSize: 12, color: "var(--text-faint)", marginTop: 6 }}>위 입력창에 생각을 적고 메모 추가를 눌러요</div>
             </>
           ) : (
             <>
               <Icon name="search" size={24} style={{ color: "var(--text-faint)", marginBottom: 10 }} />
-              <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text-lo)" }}>검색 결과가 없어요</div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: "var(--text-lo)" }}>검색 결과가 없어요</div>
               <button className="btn btn-sm" style={{ marginTop: 12 }} onClick={() => { setSearch(""); setColorFilter(null); }}>필터 초기화</button>
             </>
           )}
@@ -550,7 +549,7 @@ function NoteToolbar({ note, isEditing, editing, setEditing, onEdit, onCommit, o
         <Icon name="edit" size={11} />
       </button>
       <button type="button" className="note-icon-btn" onClick={onCycleColor} title="색상 바꾸기">
-        <Icon name="sparkles" size={11} />
+        <Icon name="info" size={11} />
       </button>
       <button
         type="button"

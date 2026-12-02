@@ -1,5 +1,5 @@
-// v169: app data comes from /api (never cached); Firebase scripts removed from the precache.
-const CACHE_NAME = 'todo-pwa-cache-v169';
+// v170: graphite/teal restyle (tokens.css, app.css, landing/auth CSS changed).
+const CACHE_NAME = 'todo-pwa-cache-v170';
 const urlsToCache = [
   '/',
   '/index.html',

@@ -27,7 +27,7 @@ const COACH_STEPS = [
     intro: "오늘 해야 할 일 한 가지를 적어볼게요.",
     substeps: [
       { title: "작업 페이지로 이동", body: "왼쪽 사이드바에서 ✓ 모양 \"작업\" 아이콘을 누르세요.", check: { page: "tasks" } },
-      { title: "입력창에 작업을 적어보세요", body: "페이지 위쪽의 입력창에 \"오늘 회의 자료 정리\" 같은 한 줄을 적어보세요.", hint: "📥 입력창은 페이지 상단에 있어요", check: { manual: true } },
+      { title: "입력창에 작업을 적어보세요", body: "페이지 위쪽의 입력창에 \"오늘 회의 자료 정리\" 같은 한 줄을 적어보세요.", hint: "입력창은 페이지 상단에 있어요", check: { manual: true } },
       { title: "\"작업 추가\" 버튼 누르기", body: "보라색 \"작업 추가\" 버튼을 누르거나 Enter 키를 누르면 작업이 만들어져요.", hint: "또는 Enter 키도 동작해요", check: { event: "planary:create-task" } },
     ],
   },
@@ -88,7 +88,7 @@ const COACH_STEPS = [
     title: "6단계 · 노트(위키) 만들기",
     intro: "긴 글이나 자료는 위키 페이지로 정리해 오래 보관할 수 있어요.",
     substeps: [
-      { title: "노트 페이지로 이동", body: "사이드바에서 📖 \"노트\" 아이콘을 클릭하세요.", check: { page: "wiki" } },
+      { title: "노트 페이지로 이동", body: "사이드바에서 \"노트\" 아이콘을 클릭하세요.", check: { page: "wiki" } },
       { title: "왼쪽 트리에서 페이지 선택", body: "기존 페이지 중 하나를 클릭해 본문을 살펴보세요.", check: { manual: true } },
       { title: "\"/\" 키로 블록 메뉴 열기", body: "본문 안에서 슬래시 키를 누르면 15가지 블록 타입 메뉴가 나타나요.", hint: "헤딩·코드·표·이미지 등 다양한 블록", check: { manual: true } },
       { title: "원하는 블록 선택", body: "메뉴에서 원하는 블록 타입을 골라 클릭하세요. 본문이 그 타입으로 바뀝니다.", check: { manual: true } },
@@ -152,7 +152,7 @@ function CoachGuide({ onClose, currentPage, setPage }) {
         setSubIdx(0);
       } else {
         // All done
-        window.Planary.toast?.({ type: "ok", title: "가이드를 모두 완료했어요 🎉", sub: "Planary의 핵심 흐름을 익혔어요" });
+        window.Planary.toast?.({ type: "ok", title: "가이드를 모두 완료했어요", sub: "Planary의 핵심 흐름을 익혔어요" });
         try { localStorage.setItem("planary.coach.completed", "1"); } catch (_) {}
         setTimeout(onClose, 1200);
       }
@@ -169,9 +169,9 @@ function CoachGuide({ onClose, currentPage, setPage }) {
   if (minimized) {
     return (
       <button className="coach-mini" onClick={() => setMinimized(false)} aria-label="가이드 펼치기">
-        <div className="coach-mini-icon"><Icon name="sparkles" size={14} /></div>
+        <div className="coach-mini-icon"><Icon name="info" size={14} /></div>
         <div style={{ flex: 1, textAlign: "left", minWidth: 0 }}>
-          <div style={{ fontSize: 11, fontWeight: 700 }}>가이드 진행 중</div>
+          <div style={{ fontSize: 11, fontWeight: 500 }}>가이드 진행 중</div>
           <div style={{ fontSize: 10, color: "var(--text-lo)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {step.title.split("·")[1]?.trim() || step.title}
           </div>
@@ -233,7 +233,7 @@ function CoachGuide({ onClose, currentPage, setPage }) {
                 {isCurrent && (
                   <>
                     <div className="coach-sub-body">{s.body}</div>
-                    {s.hint && <div className="coach-sub-hint"><Icon name="sparkles" size={9} />{s.hint}</div>}
+                    {s.hint && <div className="coach-sub-hint"><Icon name="info" size={9} />{s.hint}</div>}
                     {s.check.manual && (
                       <button className="coach-sub-done-btn" onClick={markSubDone}>
                         <Icon name="check" size={11} stroke={3} />

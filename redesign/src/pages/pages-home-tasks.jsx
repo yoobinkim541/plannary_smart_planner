@@ -86,13 +86,12 @@ function HomePage({ tasks, variant, setPage, setTaskFilter, interests, widgetVis
   const toggleTask = (id) =>
     window.dispatchEvent(new CustomEvent("planary:toggle-task", { detail: id }));
 
-  const hour = new Date().getHours();
-  const greet = hour < 12 ? "좋은 아침이에요" : hour < 18 ? "좋은 오후예요" : "수고하셨어요";
+  const dateLabel = new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" });
 
   const visibleWidgets = computeVisibleWidgets(interests, widgetVisibility);
 
   const sharedProps = {
-    greet, user: USER, today, important,
+    dateLabel, user: USER, today, important,
     projects: PROJECTS, tasks, toggleTask,
     completionPct, eclassToday, eclassSoon,
     setPage, setTaskFilter, visibleWidgets,
@@ -104,13 +103,11 @@ function HomePage({ tasks, variant, setPage, setTaskFilter, interests, widgetVis
 }
 
 /* ---------- BALANCED (default) — refined ---------- */
-function HomeBalanced({ greet, user, today, important, projects, tasks, toggleTask, completionPct, eclassToday, eclassSoon, setPage, setTaskFilter, visibleWidgets }) {
+function HomeBalanced({ dateLabel, user, today, important, projects, tasks, toggleTask, completionPct, eclassToday, eclassSoon, setPage, setTaskFilter, visibleWidgets }) {
   const [focusMoreOpen, setFocusMoreOpen] = useStateHT(false);
   const todayOpen = today.filter(t => !t.done);
   const todayDone = today.filter(t => t.done);
   const focusTask = todayOpen.find(t => t.priority === "high") || todayOpen[0];
-  const date = new Date();
-  const dateLabel = date.toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" });
 
   // Mini week calendar — use real task counts per day
   const weekData = [];
@@ -157,28 +154,25 @@ function HomeBalanced({ greet, user, today, important, projects, tasks, toggleTa
         </div>
       )}
 
-      {/* Header — date + greeting, generous typography */}
-      <header style={{ marginBottom: 28, display: "flex", alignItems: "end", justifyContent: "space-between", gap: 20, flexWrap: "wrap" }}>
+      {/* Header — the date is the title; the count of open tasks is the one accented figure */}
+      <header style={{ marginBottom: 24, display: "flex", alignItems: "end", justifyContent: "space-between", gap: 20, flexWrap: "wrap" }}>
         <div>
-          <div style={{ fontSize: 13, color: "var(--text-lo)", fontWeight: 500, marginBottom: 6, display: "flex", alignItems: "center", gap: 8 }}>
-            <span className="status-dot is-live" style={{ width: 6, height: 6, background: "var(--ok)", boxShadow: "none", animation: "none" }} />
-            {dateLabel} · {greet}
-          </div>
-          <h1 style={{ fontSize: 40, fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1.05, color: "var(--text-hi)" }}>
-            {todayOpen.length === 0
-              ? <>오늘 할 일이 없어요. <span style={{ color: "var(--text-lo)" }}>쉬어가도 좋아요.</span></>
-              : <>{user.name.split(" ")[1] || user.name}님, 오늘 <span style={{ color: "var(--accent)" }}>{todayOpen.length}개</span>의 할 일이 있어요.</>
-            }
+          <h1 style={{ fontSize: 36, fontWeight: 500, letterSpacing: "-0.02em", lineHeight: 1.15, color: "var(--text-hi)" }}>
+            {dateLabel}
           </h1>
+          <div style={{ fontSize: 15, color: "var(--text-md)", marginTop: 8, fontVariantNumeric: "tabular-nums", display: "flex", gap: 12, flexWrap: "wrap" }}>
+            <span>{todayOpen.length === 0 ? "오늘 남은 할 일 없음" : `오늘 할 일 ${todayOpen.length}개 남음`}</span>
+            {todayDone.length > 0 && <span style={{ color: "var(--text-lo)" }}>{`완료 ${todayDone.length}개`}</span>}
+          </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div className="ring" style={{ "--p": completionPct, "--size": "72px", "--stroke": "6px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div className="ring" style={{ "--p": completionPct, "--size": "64px", "--stroke": "5px" }}>
             <span className="ring-text" style={{ fontSize: 14 }}>{completionPct}%</span>
           </div>
           <div>
             <div className="kicker">완료율</div>
-            <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text-hi)", marginTop: 2 }}>{tasks.filter(t => t.done).length} / {tasks.length}</div>
-            <div style={{ fontSize: 11, color: "var(--text-lo)" }}>이번 주 기준</div>
+            <div style={{ fontSize: 15, fontWeight: 500, color: "var(--text-hi)", marginTop: 2, fontVariantNumeric: "tabular-nums" }}>{tasks.filter(t => t.done).length} / {tasks.length}</div>
+            <div style={{ fontSize: 12, color: "var(--text-lo)" }}>전체 작업</div>
           </div>
         </div>
       </header>
@@ -196,20 +190,16 @@ function HomeBalanced({ greet, user, today, important, projects, tasks, toggleTa
             style={{ padding: 0, overflow: "hidden", position: "relative", cursor: "pointer" }}
             onClick={() => setPage("tasks")}
           >
-            <div style={{
-              position: "absolute", top: 0, left: 0, bottom: 0, width: 4,
-              background: focusTask.priority === "high" ? "var(--err)" : focusTask.priority === "med" ? "var(--warn)" : "var(--info)"
-            }} />
-            <div style={{ padding: "22px 24px 18px 28px" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-                <Icon name="target" size={14} style={{ color: "var(--accent)" }} />
+            <div style={{ padding: "20px 24px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                <span className={`dot dot-${focusTask.priority === "high" ? "high" : focusTask.priority === "med" ? "med" : "low"}`} />
                 <span className="kicker">지금 집중할 일</span>
                 <div style={{ flex: 1 }} />
                 <span className="chip" style={{ height: 22, fontSize: 11 }}>
                   <Icon name="clock" size={11} />{focusTask.time || "예정"}
                 </span>
               </div>
-              <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.25, color: "var(--text-hi)" }}>
+              <div style={{ fontSize: 22, fontWeight: 500, lineHeight: 1.25, color: "var(--text-hi)" }}>
                 {focusTask.title}
               </div>
               {focusTask.memo && (
@@ -282,8 +272,8 @@ function HomeBalanced({ greet, user, today, important, projects, tasks, toggleTa
         ) : (
           <div className="card" style={{ padding: 28, textAlign: "center" }}>
             <div className="empty-icon" style={{ margin: "0 auto 12px" }}><Icon name="check" size={24} /></div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: "var(--text-hi)" }}>오늘 일정이 비어있어요</div>
-            <div style={{ fontSize: 13, color: "var(--text-lo)", marginTop: 4 }}>새 작업을 추가하거나 내일 일정을 미리 확인하세요.</div>
+            <div style={{ fontSize: 16, fontWeight: 500, color: "var(--text-hi)" }}>오늘 일정이 비어있어요</div>
+            <div style={{ fontSize: 13, color: "var(--text-lo)", marginTop: 4 }}>새 작업을 추가하거나 내일 일정을 미리 확인하세요</div>
           </div>
         ))}
 
@@ -306,11 +296,11 @@ function HomeBalanced({ greet, user, today, important, projects, tasks, toggleTa
                   border: d.isToday ? "1px solid var(--accent-ring)" : "1px solid transparent",
                   background: d.isToday ? "var(--accent-softer)" : "transparent",
                   cursor: "pointer",
-                  transition: "all var(--dur-fast)",
+                  transition: "var(--tr-fast)",
                 }}
               >
-                <div style={{ fontSize: 10, color: "var(--text-lo)", fontWeight: 600, letterSpacing: "0.02em" }}>{d.label}</div>
-                <div style={{ fontSize: 16, fontWeight: 800, marginTop: 4, color: d.isToday ? "var(--accent)" : "var(--text-hi)", letterSpacing: "-0.02em" }}>{d.num}</div>
+                <div style={{ fontSize: 12, color: "var(--text-lo)", fontWeight: 400 }}>{d.label}</div>
+                <div style={{ fontSize: 16, fontWeight: 500, marginTop: 4, color: d.isToday ? "var(--accent-ink)" : "var(--text-hi)", fontVariantNumeric: "tabular-nums" }}>{d.num}</div>
                 <div style={{ display: "flex", gap: 2, justifyContent: "center", marginTop: 6, minHeight: 4 }}>
                   {d.count > 0 && Array.from({ length: Math.min(d.count, 4) }).map((_, k) => (
                     <span key={k} style={{
@@ -384,8 +374,8 @@ function HomeBalanced({ greet, user, today, important, projects, tasks, toggleTa
                     <div style={{ width: 28, height: 28, borderRadius: 8, background: p.color, display: "grid", placeItems: "center", fontSize: 13, flexShrink: 0 }}>{p.icon}</div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 5 }}>
-                        <span style={{ fontSize: 13, fontWeight: 600, color: "var(--text-hi)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</span>
-                        <span style={{ fontSize: 11, color: "var(--text-lo)", fontWeight: 600, marginLeft: 8 }}>{p.progress}%</span>
+                        <span style={{ fontSize: 13, fontWeight: 500, color: "var(--text-hi)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</span>
+                        <span style={{ fontSize: 11, color: "var(--text-lo)", fontWeight: 500, marginLeft: 8 }}>{p.progress}%</span>
                       </div>
                       <div className="bar"><span style={{ width: `${p.progress}%` }} /></div>
                     </div>
@@ -434,11 +424,11 @@ function HomeBalanced({ greet, user, today, important, projects, tasks, toggleTa
               <div className="widget-body" style={{ padding: "4px 8px 12px" }}>
                 {tasks.filter(t => t.reminder && !t.done).slice(0, 4).map(t => (
                   <div key={t.id} className="focus-row" style={{ padding: "8px 10px" }}>
-                    <div style={{ width: 28, height: 28, borderRadius: 8, background: "var(--accent-softer)", color: "var(--accent)", display: "grid", placeItems: "center", flexShrink: 0 }}>
+                    <div style={{ width: 28, height: 28, borderRadius: 8, background: "var(--accent-softer)", color: "var(--accent-ink)", display: "grid", placeItems: "center", flexShrink: 0 }}>
                       <Icon name="bell" size={13} />
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{t.title}</div>
+                      <div style={{ fontSize: 13, fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{t.title}</div>
                       <div style={{ fontSize: 11, color: "var(--text-lo)" }}>{t.time}</div>
                     </div>
                   </div>
@@ -456,7 +446,7 @@ function HomeBalanced({ greet, user, today, important, projects, tasks, toggleTa
       {!WIDGET_DEFS.filter(w => w.variants.includes('balanced')).some(w => visibleWidgets[w.id]) && (
         <div className="card" style={{ padding: 48, textAlign: 'center', marginTop: 24 }}>
           <Icon name="layers" size={28} style={{ color: 'var(--text-faint)', marginBottom: 12 }} />
-          <div style={{ fontSize: 15, fontWeight: 700 }}>표시할 위젯이 없어요</div>
+          <div style={{ fontSize: 15, fontWeight: 500 }}>표시할 위젯이 없어요</div>
           <div style={{ fontSize: 12, color: 'var(--text-lo)', marginTop: 6 }}>마이페이지에서 위젯을 켜보세요</div>
           <button className="btn btn-sm" style={{ marginTop: 16 }} onClick={() => setPage('profile')}>
             위젯 관리 <Icon name="arrowRight" size={11} />
@@ -579,7 +569,7 @@ function QuickCapture() {
   return (
     <div className="composer" style={{ margin: 0 }}>
       <div className="composer-row">
-        <Icon name={type === "task" ? "plus" : "edit"} size={16} style={{ color: "var(--accent)" }} />
+        <Icon name={type === "task" ? "plus" : "edit"} size={16} style={{ color: "var(--accent-ink)" }} />
         <input
           ref={inputRef}
           className="composer-input"
@@ -633,7 +623,7 @@ function QuickCapture() {
                           <div style={{ fontSize: 13 }}>{opt.label}</div>
                           <div style={{ fontSize: 10, color: "var(--text-faint)" }}>{opt.desc}</div>
                         </div>
-                        {dueDate?.id === opt.id && <Icon name="check" size={11} stroke={3} style={{ color: "var(--accent)" }} />}
+                        {dueDate?.id === opt.id && <Icon name="check" size={11} stroke={3} style={{ color: "var(--accent-ink)" }} />}
                       </button>
                     ))}
                     <div className="tool-popover-field">
@@ -678,7 +668,7 @@ function QuickCapture() {
                       >
                         <Icon name="bell" size={12} />
                         <span style={{ flex: 1 }}>{opt.label}</span>
-                        {reminders.includes(opt.value) && <Icon name="check" size={11} stroke={3} style={{ color: "var(--accent)" }} />}
+                        {reminders.includes(opt.value) && <Icon name="check" size={11} stroke={3} style={{ color: "var(--accent-ink)" }} />}
                       </button>
                     ))}
                     <div className="tool-popover-actions">
@@ -764,14 +754,14 @@ function QuickCapture() {
 }
 
 /* ---------- CONSERVATIVE — clean stat row + classic 2-col widgets ---------- */
-function HomeConservative({ greet, user, today, important, projects, tasks, toggleTask, completionPct, setPage, setTaskFilter, visibleWidgets }) {
+function HomeConservative({ dateLabel, user, today, important, projects, tasks, toggleTask, completionPct, setPage, setTaskFilter, visibleWidgets }) {
   return (
     <div className="page-wide">
       <div className="page-head" style={{ display: "flex", alignItems: "end", justifyContent: "space-between" }}>
         <div>
-          <div className="hero-greet">{greet}</div>
+          <div className="hero-greet">{dateLabel}</div>
           <div className="page-title">{user.name.split(" ")[1] || user.name}님의 작업 공간</div>
-          <div className="page-sub">오늘 마감 {today.length}개 · 이번 주 완료율 {completionPct}%</div>
+          <div className="page-sub">오늘 마감 {today.length}개 · 완료율 {completionPct}%</div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <button className="btn btn-ghost" onClick={() => setPage("tasks")}>새 작업</button>
@@ -789,8 +779,8 @@ function HomeConservative({ greet, user, today, important, projects, tasks, togg
           { label: "활성 프로젝트", val: projects.length, sub: `${projects.filter(p => p.progress < 100).length}개 진행` },
         ].map((s, i) => (
           <div key={i} className="card">
-            <div style={{ fontSize: 11, color: "var(--text-lo)", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, marginBottom: 12 }}>{s.label}</div>
-            <div style={{ fontSize: 32, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1 }}>{s.val}</div>
+            <div style={{ fontSize: 11, color: "var(--text-lo)", fontWeight: 500, marginBottom: 12 }}>{s.label}</div>
+            <div style={{ fontSize: 32, fontWeight: 500, letterSpacing: "-0.03em", lineHeight: 1 }}>{s.val}</div>
             <div style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 6 }}>{s.sub}</div>
           </div>
         ))}
@@ -828,8 +818,8 @@ function HomeConservative({ greet, user, today, important, projects, tasks, togg
                   <div key={p.id} style={{ padding: "10px 0", borderBottom: "1px solid var(--border-soft)" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
                       <span className="proj-color" style={{ background: p.color, width: 10, height: 10, borderRadius: 3 }} />
-                      <span style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>{p.name}</span>
-                      <span style={{ fontSize: 12, color: "var(--text-lo)", fontWeight: 600 }}>{p.progress}%</span>
+                      <span style={{ flex: 1, fontSize: 13, fontWeight: 500 }}>{p.name}</span>
+                      <span style={{ fontSize: 12, color: "var(--text-lo)", fontWeight: 500 }}>{p.progress}%</span>
                     </div>
                     <div className="bar"><span style={{ width: `${p.progress}%` }} /></div>
                   </div>
@@ -844,7 +834,7 @@ function HomeConservative({ greet, user, today, important, projects, tasks, togg
 }
 
 /* ---------- BOLD — Hourly timeline + giant focus card + heatmap ---------- */
-function HomeBold({ greet, user, today, important, projects, tasks, toggleTask, completionPct, setPage, setTaskFilter, visibleWidgets }) {
+function HomeBold({ dateLabel, user, today, important, projects, tasks, toggleTask, completionPct, setPage, setTaskFilter, visibleWidgets }) {
   const focusTask = today.find(t => !t.done && t.priority === "high") || today.find(t => !t.done) || important[0];
   const hour = new Date().getHours();
   const min = new Date().getMinutes();
@@ -865,12 +855,7 @@ function HomeBold({ greet, user, today, important, projects, tasks, toggleTask, 
   return (
     <div className="page-wide">
       <div className="hero" style={{ padding: "32px 36px", marginBottom: 22 }}>
-        <div className="hero-greet" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span className="dot" style={{ background: "var(--ok)", width: 6, height: 6, borderRadius: "50%" }} />
-          <span style={{ textTransform: "uppercase", letterSpacing: "0.12em", fontWeight: 700 }}>
-            {greet} · {new Date().toLocaleDateString("ko-KR", { weekday: "long", month: "long", day: "numeric" })}
-          </span>
-        </div>
+        <div className="hero-greet">{dateLabel}</div>
         <div className="hero-title" style={{ fontSize: 44, marginTop: 12 }}>
           오늘은 <span className="accent">{focusTask?.title || "잘 쉬는 날"}</span>에<br />
           집중하는 게 좋겠어요.
@@ -894,11 +879,11 @@ function HomeBold({ greet, user, today, important, projects, tasks, toggleTask, 
         {visibleWidgets.timeline && <div className="widget-card">
           <div className="widget-head">
             <div className="widget-title">
-              <Icon name="clock" size={16} style={{ color: "var(--accent)" }} />
+              <Icon name="clock" size={16} style={{ color: "var(--accent-ink)" }} />
               오늘의 타임라인
             </div>
             <div style={{ display: "flex", gap: 6 }}>
-              <span className="chip" style={{ background: "var(--accent-soft)", color: "var(--accent)", borderColor: "transparent" }}>{hour}:{String(min).padStart(2, "0")}</span>
+              <span className="chip" style={{ background: "var(--accent-soft)", color: "var(--accent-ink)", borderColor: "transparent" }}>{hour}:{String(min).padStart(2, "0")}</span>
             </div>
           </div>
           <div className="widget-body" style={{ padding: "12px 16px 18px", position: "relative" }}>
@@ -938,12 +923,12 @@ function HomeBold({ greet, user, today, important, projects, tasks, toggleTask, 
               <div className="widget-card">
                 <div className="widget-head">
                   <div className="widget-title">
-                    <Icon name="fire" size={16} style={{ color: "var(--accent)" }} />이번 주 스트릭
+                    <Icon name="fire" size={16} style={{ color: "var(--accent-ink)" }} />이번 주 스트릭
                   </div>
                 </div>
                 <div className="widget-body" style={{ padding: "10px 16px 18px" }}>
                   <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 12 }}>
-                    <span style={{ fontSize: 48, fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1, color: "var(--text-hi)" }}>{activity.currentStreak}</span>
+                    <span style={{ fontSize: 48, fontWeight: 500, letterSpacing: "-0.04em", lineHeight: 1, color: "var(--text-hi)" }}>{activity.currentStreak}</span>
                     <span style={{ fontSize: 14, color: "var(--text-md)" }}>일 연속 완료</span>
                   </div>
                   <div className="heat">
@@ -966,7 +951,7 @@ function HomeBold({ greet, user, today, important, projects, tasks, toggleTask, 
             {visibleWidgets['quick-note'] && (
               <div className="widget-card">
                 <div className="widget-head">
-                  <div className="widget-title"><Icon name="sparkles" size={16} style={{ color: "var(--accent)" }} />빠른 메모</div>
+                  <div className="widget-title"><Icon name="edit" size={16} style={{ color: "var(--text-lo)" }} />빠른 메모</div>
                 </div>
                 <div className="widget-body" style={{ padding: "10px 16px 16px" }}>
                   <textarea
@@ -1014,7 +999,7 @@ function BulkActionDialog({ action, onClose, onConfirm }) {
     <div style={{ position: "fixed", inset: 0, zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.45)" }} onClick={onClose} />
       <div className="card" style={{ position: "relative", zIndex: 1, width: 340, padding: 28 }}>
-        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>
+        <div style={{ fontSize: 16, fontWeight: 500, marginBottom: 6 }}>
           {kind === "postpone" ? "모두 미루기" : "재예약"}
         </div>
         <div style={{ fontSize: 13, color: "var(--text-lo)", marginBottom: 20 }}>
@@ -1236,7 +1221,6 @@ function TasksPage({ tasks, setTasks, taskFilter, setTaskFilter, variant, appleC
     <div className="page-wide">
       <div className="page-head" style={{ display: "flex", alignItems: "end", justifyContent: "space-between" }}>
         <div>
-          <div className="hero-greet">WORKSPACE · 작업</div>
           <div className="page-title">
             {taskFilter === "all" && "모든 작업"}
             {taskFilter === "today" && "오늘"}
@@ -1344,7 +1328,7 @@ function TasksPage({ tasks, setTasks, taskFilter, setTaskFilter, variant, appleC
           );
           window.Planary.toast?.({ type: "ok", title: "AI가 작업을 중요도 순으로 정리했어요" });
         }}>
-          <Icon name="sparkles" size={12} />AI 정리
+          <Icon name="layers" size={12} />AI 정리
         </button>
       </div>
 
@@ -1352,7 +1336,7 @@ function TasksPage({ tasks, setTasks, taskFilter, setTaskFilter, variant, appleC
       {composerOpen && (
         <div className="composer">
           <div className="composer-row">
-            <Icon name="plus" size={16} style={{ color: "var(--accent)" }} />
+            <Icon name="plus" size={16} style={{ color: "var(--accent-ink)" }} />
             <input
               className="composer-input"
               autoFocus
@@ -1386,7 +1370,7 @@ function TasksPage({ tasks, setTasks, taskFilter, setTaskFilter, variant, appleC
                       >
                         <Icon name={opt.icon} size={12} />
                         <span style={{ flex: 1 }}>{opt.label}</span>
-                        {dueDate?.id === opt.id && <Icon name="check" size={11} stroke={3} style={{ color: "var(--accent)" }} />}
+                        {dueDate?.id === opt.id && <Icon name="check" size={11} stroke={3} style={{ color: "var(--accent-ink)" }} />}
                       </button>
                     ))}
                     <div style={{ padding: "6px 8px", borderTop: "1px solid var(--border-soft)", marginTop: 4 }}>
@@ -1543,7 +1527,7 @@ function TasksPage({ tasks, setTasks, taskFilter, setTaskFilter, variant, appleC
 
       {!composerOpen && (
         <div className="search-bar" onClick={() => setComposerOpen(true)} style={{ cursor: "text" }}>
-          <Icon name="plus" size={14} style={{ color: "var(--accent)" }} />
+          <Icon name="plus" size={14} style={{ color: "var(--accent-ink)" }} />
           <input
             placeholder="새 작업 추가… 또는 검색하기"
             value={search}

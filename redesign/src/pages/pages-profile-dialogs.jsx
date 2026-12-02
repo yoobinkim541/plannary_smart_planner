@@ -19,7 +19,7 @@ function SessionsDialog({ onClose }) {
       <div className="dialog" onClick={(e) => e.stopPropagation()} style={{ width: "min(480px, 92vw)" }}>
         <div className="dialog-head">
           <div>
-            <h3 style={{ fontSize: 16, fontWeight: 700 }}>활성 세션</h3>
+            <h3 style={{ fontSize: 16, fontWeight: 500 }}>활성 세션</h3>
             <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>로그인된 기기 목록입니다</p>
           </div>
           <button className="icon-btn" onClick={onClose}><Icon name="x" size={16} /></button>
@@ -27,9 +27,9 @@ function SessionsDialog({ onClose }) {
         <div style={{ padding: "16px 22px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 14px", background: "var(--surface-2)", borderRadius: "var(--r-md)", marginBottom: 8 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              <Icon name="globe" size={18} style={{ color: "var(--accent)" }} />
+              <Icon name="globe" size={18} style={{ color: "var(--accent-ink)" }} />
               <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-hi)" }}>{browser} · {os}</div>
+                <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text-hi)" }}>{browser} · {os}</div>
                 <div style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 2 }}>{today} 로그인</div>
               </div>
             </div>
@@ -84,7 +84,7 @@ function TwoFactorSetupDialog({ onClose, userEmail }) {
       <div className="dialog" onClick={(e) => e.stopPropagation()} style={{ width: "min(460px, 92vw)" }}>
         <div className="dialog-head">
           <div>
-            <h3 style={{ fontSize: 16, fontWeight: 700 }}>2단계 인증 설정</h3>
+            <h3 style={{ fontSize: 16, fontWeight: 500 }}>2단계 인증 설정</h3>
             <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>로그인 시 추가 인증 방법을 선택하세요</p>
           </div>
           <button className="icon-btn" onClick={onClose}><Icon name="x" size={16} /></button>
@@ -108,10 +108,10 @@ function TwoFactorSetupDialog({ onClose, userEmail }) {
             >
               <Icon name={m.icon} size={18} style={{ color: method === m.id ? "var(--accent)" : "var(--text-lo)", flexShrink: 0 }} />
               <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-hi)" }}>{m.label}</div>
+                <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text-hi)" }}>{m.label}</div>
                 <div style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 2 }}>{m.desc}</div>
               </div>
-              {method === m.id && <Icon name="check" size={14} stroke={3} style={{ marginLeft: "auto", color: "var(--accent)" }} />}
+              {method === m.id && <Icon name="check" size={14} stroke={3} style={{ marginLeft: "auto", color: "var(--accent-ink)" }} />}
             </button>
           ))}
           {sent && (
@@ -171,7 +171,7 @@ function SignOutDialog({ onClose, user }) {
       <div className="dialog" onClick={(e) => e.stopPropagation()} style={{ width: "min(520px, 92vw)" }}>
         <div className="dialog-head">
           <div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em" }}>
+            <h3 style={{ fontSize: 16, fontWeight: 500 }}>
               {mode === "signout" ? "로그아웃" : "계정 탈퇴"}
             </h3>
             <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>
@@ -195,7 +195,7 @@ function SignOutDialog({ onClose, user }) {
               style={{
                 flex: 1, height: 30, borderRadius: 6,
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-                fontSize: 12, fontWeight: 600,
+                fontSize: 12, fontWeight: 500,
                 background: mode === t.id ? "var(--surface)" : "transparent",
                 color: mode === t.id ? t.id === "delete" ? "var(--err)" : "var(--text-hi)" : "var(--text-lo)",
                 boxShadow: mode === t.id ? "var(--shadow-sm)" : "none"
@@ -239,7 +239,7 @@ function SignOutDialog({ onClose, user }) {
                 </div>
               </div>
               <div style={{ marginTop: 14 }}>
-                <label style={{ fontSize: 11, fontWeight: 600, color: "var(--text-lo)", letterSpacing: "0.04em", textTransform: "uppercase" }}>
+                <label style={{ fontSize: 11, fontWeight: 500, color: "var(--text-lo)" }}>
                   확인을 위해 이메일을 입력하세요
                 </label>
                 <div style={{ fontSize: 12, color: "var(--text-faint)", marginTop: 4, marginBottom: 6, fontFamily: "var(--font-mono)" }}>{expected}</div>
@@ -321,7 +321,7 @@ function ProfileEditDialog({ user, onClose, onSave }) {
       <div className="dialog" onClick={(e) => e.stopPropagation()} style={{ width: "min(620px, 92vw)" }}>
         <div className="dialog-head">
           <div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em" }}>프로필 편집</h3>
+            <h3 style={{ fontSize: 16, fontWeight: 500 }}>프로필 편집</h3>
             <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>이름·아바타·학교 정보를 변경합니다</p>
           </div>
           <button className="icon-btn" onClick={onClose}><Icon name="x" size={16} /></button>
@@ -336,9 +336,9 @@ function ProfileEditDialog({ user, onClose, onSave }) {
                 width: 76, height: 76,
                 borderRadius: "50%",
                 background: isImage ? `${draft.avatar} center/cover no-repeat` : "var(--accent-soft)",
-                color: "var(--accent)",
+                color: "var(--accent-ink)",
                 display: "grid", placeItems: "center",
-                fontSize: 30, fontWeight: 800,
+                fontSize: 30, fontWeight: 600,
                 border: "1px solid var(--border)",
                 flexShrink: 0, overflow: "hidden"
               }}>
@@ -439,7 +439,7 @@ function FormField({ label, hint, children }) {
   return (
     <label style={{ display: "block" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 5 }}>
-        <span style={{ fontSize: 11, fontWeight: 600, color: "var(--text-lo)", letterSpacing: "0.04em", textTransform: "uppercase" }}>{label}</span>
+        <span style={{ fontSize: 11, fontWeight: 500, color: "var(--text-lo)" }}>{label}</span>
         {hint && <span style={{ fontSize: 10, color: "var(--text-faint)" }}>{hint}</span>}
       </div>
       {children}
