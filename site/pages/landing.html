@@ -44,11 +44,11 @@
     <link rel="apple-touch-icon" sizes="167x167" href="/icons/apple-touch-icon.png">
     <link rel="apple-touch-icon" sizes="152x152" href="/icons/apple-touch-icon.png">
     <meta name="theme-color" content="#121415">
-    <link rel="stylesheet" href="landing.css?v=v4">
+    <link rel="stylesheet" href="landing.css?v=v5">
 </head>
 
 <body class="landing-page">
-    <div class="landing-shell">
+    <header class="landing-shell">
         <nav class="landing-nav" aria-label="Landing navigation">
             <a class="landing-brand" href="landing.html" aria-label="Planary home">
                 <span class="landing-brand-mark">
@@ -57,8 +57,8 @@
                 Planary
             </a>
             <div class="landing-nav-links">
-                <a href="#how">사용 방법</a>
-                <a href="#features">기능</a>
+                <a href="#showcase">둘러보기</a>
+                <a href="#security">계정</a>
                 <a href="privacy.html">개인정보</a>
             </div>
             <div class="landing-actions">
@@ -66,137 +66,260 @@
                 <a class="landing-btn primary small" href="signup.html">회원가입</a>
             </div>
         </nav>
+    </header>
 
-        <main>
-            <section class="landing-hero">
+    <main>
+        <section class="landing-hero" data-hero>
+            <div class="landing-hero-bg" aria-hidden="true">
+                <div class="landing-dots"></div>
+                <div class="landing-dots is-lit"></div>
+            </div>
+            <div class="landing-shell landing-hero-grid">
                 <div class="landing-hero-text">
-                    <h1>할 일과 프로젝트 문서를 한 작업 공간에</h1>
-                    <p class="landing-hero-copy">
+                    <h1>
+                        <span class="rise" style="--i:0">할 일과</span>
+                        <span class="rise" style="--i:1">프로젝트 문서를</span>
+                        <span class="rise" style="--i:2">한 <em class="landing-mark">작업 공간에<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16 C 60 10, 120 8, 180 12 S 270 18, 296 6"/></svg></em></span>
+                    </h1>
+                    <p class="landing-hero-copy rise" style="--i:3">
                         작업은 마감일과 우선순위로 정리하고, 관련 문서는 위키에 남기고, 프로젝트별 진척은 한 화면에서 확인하세요
                     </p>
-                    <div class="landing-hero-actions">
+                    <div class="landing-hero-actions rise" style="--i:4">
                         <a class="landing-btn primary" href="/" data-guest-start>로그인 없이 둘러보기</a>
                         <a class="landing-btn" href="signup.html">회원가입</a>
                     </div>
-                    <p class="landing-hero-note">둘러보기는 예시 데이터가 채워진 개인 공간에서 시작해요. 가입하면 그 공간이 그대로 내 계정이 돼요</p>
+                    <p class="landing-hero-note rise" style="--i:5">둘러보기는 예시 데이터가 채워진 개인 공간에서 시작해요. 가입하면 그 공간이 그대로 내 계정이 돼요</p>
                 </div>
 
-                <div class="landing-product" aria-label="Planary 작업 화면 미리보기">
-                    <div class="landing-product-bar" aria-hidden="true">
-                        <span></span><span></span><span></span>
-                        <em>Planary · 작업</em>
-                    </div>
-                    <div class="landing-product-body">
-                        <aside class="landing-product-sidebar" aria-hidden="true">
-                            <div class="landing-product-nav">
-                                <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>홈</span>
-                                <span class="active"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="20 6 9 17 4 12"/></svg>작업<small>7</small></span>
-                                <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>프로젝트</span>
-                                <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>포스트잇</span>
-                                <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>노트</span>
-                            </div>
-                            <div class="landing-product-group">프로젝트</div>
-                            <div class="landing-product-project"><i style="background:#2c5fcc"></i><span>데이터베이스 텀프로젝트</span><small>50%</small></div>
-                            <div class="landing-product-project"><i style="background:#9a5d0c"></i><span>생활</span><small>0%</small></div>
-                        </aside>
-                        <div class="landing-product-main">
-                            <div class="landing-product-top">
-                                <h2>오늘</h2>
-                                <span>3개 중 1개 완료</span>
-                            </div>
-                            <div class="landing-task-stack">
-                                <article class="landing-real-task is-done">
-                                    <span class="landing-check" aria-hidden="true">
-                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                    </span>
-                                    <div>
-                                        <strong>REST API 구현</strong>
-                                        <small>오늘 18:00 · 데이터베이스 텀프로젝트</small>
-                                    </div>
-                                </article>
-                                <article class="landing-real-task">
-                                    <span class="landing-check" aria-hidden="true"></span>
-                                    <div>
-                                        <strong>대표 SQL 쿼리 실행 결과 캡처</strong>
-                                        <small>내일 · 데이터베이스 텀프로젝트 · 리마인더</small>
-                                    </div>
-                                    <span class="landing-prio high" aria-label="중요"></span>
-                                </article>
-                                <article class="landing-real-task">
-                                    <span class="landing-check" aria-hidden="true"></span>
-                                    <div>
-                                        <strong>장보기</strong>
-                                        <small>오늘 · 생활</small>
-                                    </div>
-                                    <span class="landing-prio med" aria-label="보통"></span>
-                                </article>
-                            </div>
-                            <div class="landing-product-wiki">
-                                <div class="landing-product-wiki-head">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                                    연결된 노트
+                <div class="landing-hero-visual">
+                    <div class="landing-product" aria-label="Planary 작업 화면 미리보기" data-demo>
+                        <div class="landing-product-bar" aria-hidden="true">
+                            <span></span><span></span><span></span>
+                            <em>Planary · 작업</em>
+                        </div>
+                        <div class="landing-product-body">
+                            <aside class="landing-product-sidebar" aria-hidden="true">
+                                <div class="landing-product-nav">
+                                    <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>홈</span>
+                                    <span class="active"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="20 6 9 17 4 12"/></svg>작업<small data-demo-total>7</small></span>
+                                    <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>프로젝트</span>
+                                    <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>포스트잇</span>
+                                    <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>노트</span>
                                 </div>
-                                <strong>데이터베이스 수업 노트</strong>
-                                <p>정규화, 트랜잭션, 인덱스 정리</p>
+                                <div class="landing-product-group">프로젝트</div>
+                                <div class="landing-product-project"><i style="background:#2c5fcc"></i><span>데이터베이스 텀프로젝트</span><small>50%</small></div>
+                                <div class="landing-product-project"><i style="background:#9a5d0c"></i><span>생활</span><small data-demo-pct>0%</small></div>
+                            </aside>
+                            <div class="landing-product-main">
+                                <div class="landing-product-top">
+                                    <h2>오늘</h2>
+                                    <span data-demo-count>3개 중 1개 완료</span>
+                                </div>
+                                <div class="landing-composer" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+                                    <span class="landing-composer-text" data-demo-type data-placeholder="빠른 작업 추가"></span><i class="landing-caret"></i>
+                                    <kbd data-demo-enter>Enter</kbd>
+                                </div>
+                                <div class="landing-task-stack">
+                                    <div class="landing-task-slot" data-demo-new>
+                                        <article class="landing-real-task">
+                                            <span class="landing-check" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                                            <div>
+                                                <strong>보고서 6쪽 작성</strong>
+                                                <small>월요일 · 데이터베이스 텀프로젝트</small>
+                                            </div>
+                                            <span class="landing-prio high" aria-label="중요"></span>
+                                        </article>
+                                    </div>
+                                    <article class="landing-real-task is-done">
+                                        <span class="landing-check" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                                        <div>
+                                            <strong>REST API 구현</strong>
+                                            <small>오늘 18:00 · 데이터베이스 텀프로젝트</small>
+                                        </div>
+                                    </article>
+                                    <article class="landing-real-task" data-demo-check>
+                                        <span class="landing-check" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                                        <div>
+                                            <strong>장보기</strong>
+                                            <small>오늘 · 생활</small>
+                                        </div>
+                                        <span class="landing-prio med" aria-label="보통"></span>
+                                    </article>
+                                    <article class="landing-real-task">
+                                        <span class="landing-check" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                                        <div>
+                                            <strong>운동 30분</strong>
+                                            <small>오늘 07:30 · 리마인더</small>
+                                        </div>
+                                    </article>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </section>
+            </div>
+            <a class="landing-scroll-cue" href="#showcase">
+                <span>스크롤해서 둘러보기</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+            </a>
+        </section>
 
-            <section class="landing-section" id="how">
+        <section class="landing-showcase" id="showcase" data-showcase>
+            <div class="landing-shell">
                 <div class="landing-section-title">
-                    <h2>사용 방법</h2>
-                    <p>처음부터 설정할 것은 없어요. 오늘 할 일을 적는 데서 시작하면 돼요</p>
+                    <h2>작업부터 노트까지, 같은 작업 공간에서</h2>
+                    <p>스크롤하면 Planary의 다섯 화면을 차례로 볼 수 있어요</p>
                 </div>
-                <ol class="landing-steps">
-                    <li class="landing-step">
-                        <span class="landing-step-num">01</span>
-                        <h3>작업을 적어요</h3>
-                        <p>해야 할 일을 한 줄로 적고 마감일과 우선순위, 알림을 붙여요</p>
-                    </li>
-                    <li class="landing-step">
-                        <span class="landing-step-num">02</span>
-                        <h3>노트로 남겨요</h3>
-                        <p>회의 내용과 수업 정리를 위키 페이지와 하위 페이지로 쌓아요</p>
-                    </li>
-                    <li class="landing-step">
-                        <span class="landing-step-num">03</span>
-                        <h3>프로젝트로 묶어요</h3>
-                        <p>작업과 노트를 프로젝트에 연결하면 진척률이 자동으로 계산돼요</p>
-                    </li>
-                </ol>
-            </section>
 
-            <section class="landing-section landing-split" id="features">
-                <div class="landing-section-title">
-                    <h2>앱을 오가지 않고 한 곳에서</h2>
-                    <p>할 일, 메모, 문서, 링크를 따로 관리하지 않고 같은 작업 공간에 둬요</p>
+                <div class="showcase-grid">
+                    <div class="showcase-stage-wrap">
+                        <div class="showcase-stage" data-stage aria-hidden="true">
+                            <div class="landing-product-bar">
+                                <span></span><span></span><span></span>
+                                <em>Planary · <b data-crumb>작업</b></em>
+                            </div>
+                            <div class="stage-body">
+                                <aside class="stage-nav">
+                                    <span data-nav="4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>홈</span>
+                                    <span data-nav="0" class="is-on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="20 6 9 17 4 12"/></svg>작업</span>
+                                    <span data-nav="1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>프로젝트</span>
+                                    <span data-nav="3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>포스트잇</span>
+                                    <span data-nav="2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>노트</span>
+                                </aside>
+
+                                <div class="stage-screens">
+                                    <!-- 01 작업 -->
+                                    <div class="scr is-active" data-screen="0">
+                                        <div class="scr-head a" style="--i:0"><h3>모든 작업</h3><span>7개</span></div>
+                                        <div class="scr-chips a" style="--i:1"><b>전체 7</b><span>오늘 2</span><span>중요 1</span><span>리마인더 3</span></div>
+                                        <div class="scr-task a" style="--i:2"><span class="chk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><div><strong>대표 SQL 쿼리 실행 결과 캡처</strong><small>내일 · 리마인더</small></div><i class="prio high"></i></div>
+                                        <div class="scr-task a will-check" style="--i:3"><span class="chk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><div><strong>장보기</strong><small>오늘 · 생활</small></div><i class="prio med"></i></div>
+                                        <div class="scr-task a" style="--i:4"><span class="chk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><div><strong>보고서 6쪽 작성</strong><small>월요일 · 데이터베이스 텀프로젝트</small></div><i class="prio high"></i></div>
+                                        <div class="scr-task a" style="--i:5"><span class="chk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><div><strong>알고리즘 과제 3번 풀이</strong><small>수요일 23:59 · 알고리즘 과제</small></div><i class="prio low"></i></div>
+                                    </div>
+
+                                    <!-- 02 프로젝트 -->
+                                    <div class="scr" data-screen="1">
+                                        <div class="scr-head a" style="--i:0"><h3>프로젝트</h3><span>3개 진행 중</span></div>
+                                        <div class="proj-hero a" style="--i:1">
+                                            <div class="proj-ring" style="--to:50"><span>50%</span></div>
+                                            <div>
+                                                <strong>데이터베이스 텀프로젝트</strong>
+                                                <small>작업 6개 · 3개 완료 · 노트 3개</small>
+                                            </div>
+                                        </div>
+                                        <div class="proj-row a" style="--i:2"><i style="background:#2c5fcc"></i><span>데이터베이스 텀프로젝트</span><div class="bar"><b style="--w:.5"></b></div><small>50%</small></div>
+                                        <div class="proj-row a" style="--i:3"><i style="background:#1e7a54"></i><span>알고리즘 과제</span><div class="bar"><b style="--w:.5"></b></div><small>50%</small></div>
+                                        <div class="proj-row a" style="--i:4"><i style="background:#9a5d0c"></i><span>생활</span><div class="bar"><b style="--w:1"></b></div><small>100%</small></div>
+                                    </div>
+
+                                    <!-- 03 노트 -->
+                                    <div class="scr" data-screen="2">
+                                        <div class="wiki">
+                                            <div class="wiki-doc">
+                                                <small class="a" style="--i:0">노트 › 데이터베이스</small>
+                                                <h3 class="a" style="--i:1">데이터베이스 수업 노트</h3>
+                                                <h4 class="a" style="--i:2">정규화</h4>
+                                                <p class="a" style="--i:3">함수 종속을 기준으로 테이블을 나눠 중복과 갱신 이상을 줄인다</p>
+                                                <ul class="wiki-checks">
+                                                    <li class="a done" style="--i:4"><span class="chk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>1NF · 2NF · 3NF 예제 정리</li>
+                                                    <li class="a done" style="--i:5"><span class="chk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>BCNF 반례 찾기</li>
+                                                    <li class="a" style="--i:6"><span class="chk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>트랜잭션 격리 수준 비교</li>
+                                                </ul>
+                                                <div class="wiki-table a" style="--i:7">
+                                                    <span>격리 수준</span><span>더티 리드</span>
+                                                    <span>READ COMMITTED</span><span>막음</span>
+                                                    <span>SERIALIZABLE</span><span>막음</span>
+                                                </div>
+                                            </div>
+                                            <div class="wiki-side">
+                                                <small class="a" style="--i:2">하위 페이지</small>
+                                                <span class="a" style="--i:3">정규화</span>
+                                                <span class="a" style="--i:4">트랜잭션</span>
+                                                <span class="a" style="--i:5">인덱스</span>
+                                                <span class="a" style="--i:6">WAL 모드</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 04 포스트잇 · 북마크 -->
+                                    <div class="scr" data-screen="3">
+                                        <div class="scr-head a" style="--i:0"><h3>포스트잇</h3><span>4개</span></div>
+                                        <div class="board">
+                                            <div class="note a" style="--i:1;--r:-3deg;background:#fbf0c4">인덱스는 WHERE와 ORDER BY에 같이 쓰이는 컬럼 순서대로</div>
+                                            <div class="note a" style="--i:2;--r:2deg;background:#c9dbf7">ON DELETE SET NULL vs CASCADE 차이 보고서에 넣기</div>
+                                            <div class="note a" style="--i:3;--r:-1deg;background:#f3cfe2">EXPLAIN QUERY PLAN 캡처 잊지 말기</div>
+                                            <div class="note a" style="--i:4;--r:3deg;background:#cdeccf">발표 리허설 금요일 저녁</div>
+                                        </div>
+                                        <div class="bookmarks">
+                                            <span class="a" style="--i:5"><i style="background:#9a5d0c">E</i>Express<em>#backend</em></span>
+                                            <span class="a" style="--i:6"><i style="background:#2c5fcc">S</i>SQLite SQL<em>#db</em></span>
+                                            <span class="a" style="--i:7"><i style="background:#4f5b66">E</i>EXPLAIN QUERY PLAN<em>#docs</em></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- 05 홈 -->
+                                    <div class="scr" data-screen="4">
+                                        <div class="home-head a" style="--i:0">
+                                            <div>
+                                                <h3 data-today>12월 2일 수요일</h3>
+                                                <small>오늘 할 일 2개 남음 · 완료 1개</small>
+                                            </div>
+                                            <div class="proj-ring small" style="--to:36"><span>36%</span></div>
+                                        </div>
+                                        <div class="week a" style="--i:1" data-week></div>
+                                        <div class="home-cols">
+                                            <div class="home-card a" style="--i:2">
+                                                <small>오늘</small>
+                                                <div class="scr-task mini done"><span class="chk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><div><strong>REST API 구현</strong></div></div>
+                                                <div class="scr-task mini"><span class="chk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><div><strong>장보기</strong></div></div>
+                                                <div class="scr-task mini"><span class="chk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><div><strong>운동 30분</strong></div></div>
+                                            </div>
+                                            <div class="home-card a" style="--i:3">
+                                                <small>다가오는 리마인더</small>
+                                                <div class="rem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div><strong>대표 SQL 쿼리 실행 결과 캡처</strong><small>내일</small></div></div>
+                                                <div class="rem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div><strong>보고서 6쪽 작성</strong><small>월요일</small></div></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <ol class="showcase-steps" data-steps>
+                        <li class="showcase-step is-active" data-step="0">
+                            <span class="showcase-num">01 · 작업</span>
+                            <h3>할 일은 한 줄로 적어요</h3>
+                            <p>마감일, 우선순위, 알림을 붙이고 오늘 · 중요 · 리마인더 필터로 골라 봐요. 완료한 작업은 보관함에 기록으로 남아요</p>
+                        </li>
+                        <li class="showcase-step" data-step="1">
+                            <span class="showcase-num">02 · 프로젝트</span>
+                            <h3>작업을 프로젝트로 묶어요</h3>
+                            <p>연결한 작업이 끝날 때마다 진척률이 자동으로 올라가요. 관련 노트와 리마인더도 같은 화면에 모여요</p>
+                        </li>
+                        <li class="showcase-step" data-step="2">
+                            <span class="showcase-num">03 · 노트</span>
+                            <h3>수업과 회의는 노트로 남겨요</h3>
+                            <p>제목, 체크리스트, 표, 하위 페이지를 쓰는 위키예요. 저장할 때마다 버전이 기록돼서 예전 내용으로 돌아갈 수 있어요</p>
+                        </li>
+                        <li class="showcase-step" data-step="3">
+                            <span class="showcase-num">04 · 포스트잇 · 북마크</span>
+                            <h3>떠오른 생각은 바로 붙여 둬요</h3>
+                            <p>포스트잇은 보드에 자유롭게 배치하고, 자주 여는 링크는 태그를 붙여 북마크로 모아요</p>
+                        </li>
+                        <li class="showcase-step" data-step="4">
+                            <span class="showcase-num">05 · 홈</span>
+                            <h3>하루는 홈 한 화면에서 시작해요</h3>
+                            <p>오늘 남은 할 일, 이번 주 달력, 완료율, 다가오는 리마인더를 한눈에 봐요</p>
+                        </li>
+                    </ol>
                 </div>
-                <dl class="landing-features">
-                    <div class="landing-feature">
-                        <dt><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="20 6 9 17 4 12"/></svg>작업</dt>
-                        <dd>우선순위, 마감일, 이미지 첨부, 완료한 작업 보관까지</dd>
-                    </div>
-                    <div class="landing-feature">
-                        <dt><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>노트</dt>
-                        <dd>제목, 이미지, 표, 체크리스트, 하위 페이지를 지원하는 위키</dd>
-                    </div>
-                    <div class="landing-feature">
-                        <dt><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>프로젝트</dt>
-                        <dd>프로젝트를 열면 관련 작업, 리마인더, 노트를 한 화면에서 확인</dd>
-                    </div>
-                    <div class="landing-feature">
-                        <dt><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>리마인더</dt>
-                        <dd>오늘 확인할 일을 별도 필터와 홈 화면에 모아서 보여 줘요</dd>
-                    </div>
-                    <div class="landing-feature">
-                        <dt><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>포스트잇 · 북마크</dt>
-                        <dd>떠오른 생각은 포스트잇에, 자주 여는 링크는 태그를 붙여 북마크에</dd>
-                    </div>
-                </dl>
-            </section>
+            </div>
+        </section>
 
+        <div class="landing-shell">
             <section class="landing-section landing-split" id="security">
                 <div class="landing-section-title">
                     <h2>내 작업은 내 계정에만</h2>
@@ -216,7 +339,10 @@
                     <a class="landing-btn" href="signup.html">회원가입</a>
                 </div>
             </section>
-        </main>
+        </div>
+    </main>
+
+    <div class="landing-shell">
         <footer class="landing-footer">
             <span>Planary</span>
             <nav aria-label="Legal links">
@@ -242,6 +368,7 @@
             .catch(() => {});
     </script>
     <script src="/site/pages/guest.js"></script>
+    <script src="/site/pages/landing.js?v=1" defer></script>
 </body>
 
 </html>
