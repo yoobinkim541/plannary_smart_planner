@@ -5,6 +5,7 @@ ENV NODE_ENV=production \
     API_HOST=0.0.0.0 \
     API_PORT=3000 \
     PLANARY_DB_PATH=/data/planary.db \
+    ERROR_LOG_DIR=/data/logs \
     NODE_OPTIONS=--disable-warning=ExperimentalWarning
 
 COPY package.json package-lock.json ./
