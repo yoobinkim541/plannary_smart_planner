@@ -1,0 +1,40 @@
+name: Mobile release
+
+# Tag `mobile-v1.0.0` (or run manually) to build the Play Store bundle on EAS and send it to the internal track.
+# Needs repository secrets: EXPO_TOKEN (expo.dev → Access tokens), EAS_PROJECT_ID (from `eas init`),
+# and PLAY_SERVICE_ACCOUNT_JSON (Play Console service account with release permission).
+on:
+  push:
+    tags: ['mobile-v*']
+  workflow_dispatch:
+
+jobs:
+  build-and-submit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - run: npm run check
+      - name: Write Play service account
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          mkdir -p secrets
+          printf '%s' "$PLAY_JSON" > secrets/play-service-account.json
+      - run: eas build --platform android --profile production --non-interactive --wait
+      # Submit from the runner with the key written above (eas.json serviceAccountKeyPath).
+      - run: eas submit --platform android --profile production --latest --non-interactive
