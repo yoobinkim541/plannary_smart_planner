@@ -24,6 +24,9 @@ function createRateLimiter({ perKey, total = Infinity, windowMs }) {
 }
 
 // Address of the visitor. Behind Cloudflare every request comes from cloudflared, so prefer the address it reports.
+// Trusting CF-Connecting-IP (and X-Forwarded-For via trust proxy) is safe only because the app listens on 127.0.0.1
+// and is reachable solely through the Cloudflare Tunnel, which overwrites the header; exposing the port directly
+// would let clients pick their own address and dodge the login lockout.
 const clientAddress = (req) => req.get('cf-connecting-ip') || req.ip;
 
 module.exports = { createRateLimiter, clientAddress };

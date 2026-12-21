@@ -131,12 +131,17 @@ function createApp(db, { logClientError = logAppError } = {}) {
 // policy and the account-deletion page promise.
 const LOG_RETENTION_DAYS = 90;
 
+let logWriteFailed = false;
 function writeErrorLog(entry) {
   try {
     if (!fs.existsSync(LOG_DIR)) fs.mkdirSync(LOG_DIR, { recursive: true });
     const day = new Date().toISOString().slice(0, 10);
     fs.appendFileSync(path.join(LOG_DIR, `errors-${day}.jsonl`), JSON.stringify(entry) + '\n');
-  } catch (_) { /* non-fatal */ }
+  } catch (err) {
+    // Non-fatal for the request, but say so once: a silent failure here once dropped every log in production.
+    if (!logWriteFailed) console.error(`[planary] cannot write error log in ${LOG_DIR}:`, err.message);
+    logWriteFailed = true;
+  }
 }
 
 function pruneErrorLogs(dir = LOG_DIR, now = Date.now()) {
