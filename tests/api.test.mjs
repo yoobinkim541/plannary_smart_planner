@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { createApp } = require("../server.js");
+const { createApp, pruneErrorLogs } = require("../server.js");
 const { openDatabase } = require("../server/db.js");
 const { verifyGoogleIdToken } = require("../server/google.js");
 const { pruneGuests } = require("../server/guest.js");
@@ -313,4 +313,125 @@ test("expired guests are deleted, members and fresh guests are kept", async () =
   assert.ok(!ids.includes(old.uid));
   assert.ok(ids.includes(fresh.uid) && ids.includes(member));
   assert.equal(db.get("SELECT COUNT(*) AS n FROM tasks WHERE user_id = $id", { id: old.uid }).n, 0);
+});
+
+// ── Android app ──────────────────────────────────────────────────────────────
+
+// Client that behaves like the Android app: no cookie jar, the token from the sign-in body as a bearer header.
+function appClient() {
+  let token = null;
+  const call = async (method, path, body) => {
+    const headers = { "x-planary-client": "android" };
+    if (token) headers.authorization = `Bearer ${token}`;
+    if (body !== undefined) headers["content-type"] = "application/json";
+    const res = await fetch(`${base}/api${path}`, {
+      method, headers, body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const text = await res.text();
+    const json = text ? JSON.parse(text) : null;
+    if (json && json.sessionToken) token = json.sessionToken;
+    return { status: res.status, body: json, setCookie: res.headers.get("set-cookie") };
+  };
+  call.token = () => token;
+  return call;
+}
+
+test("the app signs in with a bearer token and never gets a cookie", async () => {
+  const app = appClient();
+  const signup = await app("POST", "/auth/signup", { email: "app-user@example.com", password: "secret123" });
+  assert.equal(signup.status, 201);
+  assert.ok(signup.body.sessionToken, "token in the body");
+  assert.equal(signup.setCookie, null, "no cookie for the app");
+  assert.equal((await app("GET", "/me")).body.email, "app-user@example.com");
+  assert.equal((await app("POST", "/tasks", { title: "from the phone" })).status, 201);
+
+  // Browsers never see the token in a body.
+  const web = await client()("POST", "/auth/login", { email: "app-user@example.com", password: "secret123" });
+  assert.equal(web.status, 200);
+  assert.equal(web.body.sessionToken, undefined);
+
+  const stale = app.token();
+  assert.equal((await app("POST", "/auth/logout")).status, 204);
+  const after = await fetch(`${base}/api/me`, { headers: { authorization: `Bearer ${stale}` } });
+  assert.equal(after.status, 401, "logout deletes the bearer session");
+});
+
+test("bearer sessions slide forward when used in the second half of their life", async () => {
+  const app = appClient();
+  await app("POST", "/auth/guest", {});
+  const hash = crypto.createHash("sha256").update(app.token()).digest("hex");
+  const soon = new Date(Date.now() + 2 * 86400000).toISOString();
+  db.run("UPDATE sessions SET expires_at = $soon WHERE token_hash = $hash", { soon, hash });
+  assert.equal((await app("GET", "/me")).status, 200);
+  const expires = Date.parse(db.get("SELECT expires_at FROM sessions WHERE token_hash = $hash", { hash }).expires_at);
+  assert.ok(expires > Date.now() + 25 * 86400000, "pushed back to about 30 days");
+});
+
+test("ten wrong passwords lock that account from that address for a while", async () => {
+  const { email } = await signedUpClient();
+  const call = client();
+  for (let i = 0; i < 10; i += 1) {
+    assert.equal((await call("POST", "/auth/login", { email, password: "wrong-pass" })).status, 401);
+  }
+  assert.equal((await call("POST", "/auth/login", { email, password: "secret123" })).status, 429, "even the right password waits");
+  const other = await signedUpClient();
+  assert.equal((await client()("POST", "/auth/login", { email: other.email, password: "secret123" })).status, 200, "other accounts are unaffected");
+});
+
+test("mobile config and app links come from the environment", async () => {
+  process.env.ANDROID_MIN_VERSION_CODE = "3";
+  delete process.env.ANDROID_LATEST_VERSION_CODE;
+  const config = await (await fetch(`${base}/api/mobile/config`)).json();
+  assert.deepEqual(config, { minVersionCode: 3, latestVersionCode: null, storeUrl: null });
+  delete process.env.ANDROID_MIN_VERSION_CODE;
+
+  assert.equal((await fetch(`${base}/.well-known/assetlinks.json`)).status, 404, "off until configured");
+  process.env.ANDROID_APP_PACKAGE = "kr.pe.ybkim.planary";
+  process.env.ANDROID_CERT_SHA256 = "AA:BB, CC:DD";
+  const links = await (await fetch(`${base}/.well-known/assetlinks.json`)).json();
+  assert.equal(links[0].target.package_name, "kr.pe.ybkim.planary");
+  assert.deepEqual(links[0].target.sha256_cert_fingerprints, ["AA:BB", "CC:DD"]);
+  delete process.env.ANDROID_APP_PACKAGE;
+  delete process.env.ANDROID_CERT_SHA256;
+
+  assert.equal((await fetch(`${base}/account/delete`)).status, 200);
+});
+
+test("app crash reports are logged with the user, cut to size, and rejected without a message", async () => {
+  const logged = [];
+  const reportDb = openDatabase(":memory:");
+  const reportServer = createApp(reportDb, { logClientError: (e) => logged.push(e) }).listen(0, "127.0.0.1");
+  await new Promise((resolve) => reportServer.once("listening", resolve));
+  const reportBase = `http://127.0.0.1:${reportServer.address().port}/api`;
+  const post = (body, headers = {}) => fetch(`${reportBase}/client-errors`, {
+    method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body),
+  });
+  try {
+    const guest = await (await fetch(`${reportBase}/auth/guest`, {
+      method: "POST", headers: { "content-type": "application/json", "x-planary-client": "android" }, body: "{}",
+    })).json();
+    const res = await post({ message: "boom", stack: "x".repeat(20000), fatal: true, appVersion: "1.0.0" },
+      { authorization: `Bearer ${guest.sessionToken}` });
+    assert.equal(res.status, 204);
+    assert.equal((await post({})).status, 400);
+    assert.equal(logged.length, 1);
+    assert.equal(logged[0].message, "boom");
+    assert.equal(logged[0].stack.length, 8000);
+    assert.equal(logged[0].userId, guest.uid);
+    assert.equal(logged[0].app, "1.0.0");
+  } finally {
+    await new Promise((resolve) => reportServer.close(resolve));
+    reportDb.close();
+  }
+});
+
+test("error logs older than 90 days are deleted", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "planary-logs-"));
+  for (const name of ["errors-2026-01-01.jsonl", "errors-2026-12-01.jsonl", "errors.jsonl", "other.txt"]) {
+    fs.writeFileSync(path.join(dir, name), "{}\n");
+  }
+  const removed = pruneErrorLogs(dir, Date.parse("2026-12-20T00:00:00Z"));
+  assert.equal(removed, 2);
+  assert.deepEqual(fs.readdirSync(dir).sort(), ["errors-2026-12-01.jsonl", "other.txt"]);
+  fs.rmSync(dir, { recursive: true });
 });

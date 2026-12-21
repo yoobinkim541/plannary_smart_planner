@@ -54,33 +54,51 @@ function readCookie(req, name) {
   return null;
 }
 
+// Native apps cannot rely on a browser cookie jar: they send this header on sign-in, get the session token in the
+// response body, keep it in the OS keystore and present it as `Authorization: Bearer <token>`. Browsers never get the
+// token in a body, so script on a page cannot read it.
+const isNativeClient = (req) => req.get('x-planary-client') === 'android';
+
+// Bearer sessions slide: a request in the last half of the lifetime pushes expiry out again, so an app in regular
+// use is not signed out every 30 days.
+const SLIDE_AFTER_MS = SESSION_TTL_MS / 2;
+
+function bearerToken(req) {
+  const header = req.get('authorization') || '';
+  const match = /^Bearer\s+([A-Za-z0-9_-]{20,})$/.exec(header);
+  return match ? match[1] : null;
+}
+
+// Returns the raw token for native clients (the caller puts it in the response body), undefined for browsers.
 function createSession(db, res, req, userId) {
   const token = crypto.randomBytes(32).toString('base64url');
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
   db.run('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($hash, $userId, $expiresAt)', {
     hash: sha256(token), userId, expiresAt: expiresAt.toISOString(),
   });
+  if (isNativeClient(req)) return token;
   res.cookie(SESSION_COOKIE, token, {
     httpOnly: true, sameSite: 'lax', secure: req.secure, path: '/', expires: expiresAt,
   });
-}
-
-function destroySession(db, req, res) {
-  const token = readCookie(req, SESSION_COOKIE);
-  if (token) db.run('DELETE FROM sessions WHERE token_hash = $hash', { hash: sha256(token) });
-  res.clearCookie(SESSION_COOKIE, { path: '/' });
+  return undefined;
 }
 
 function currentSessionHash(req) {
-  const token = readCookie(req, SESSION_COOKIE);
+  const token = bearerToken(req) || readCookie(req, SESSION_COOKIE);
   return token ? sha256(token) : null;
+}
+
+function destroySession(db, req, res) {
+  const hash = currentSessionHash(req);
+  if (hash) db.run('DELETE FROM sessions WHERE token_hash = $hash', { hash });
+  if (!bearerToken(req)) res.clearCookie(SESSION_COOKIE, { path: '/' });
 }
 
 // The signed-in user for this request ({ user_id, email, display_name, ... }) or null.
 function sessionUser(db, req) {
   const hash = currentSessionHash(req);
   return (hash && db.get(
-    `SELECT u.* FROM sessions s JOIN users u ON u.user_id = s.user_id
+    `SELECT u.*, s.expires_at AS session_expires_at FROM sessions s JOIN users u ON u.user_id = s.user_id
      WHERE s.token_hash = $hash AND s.expires_at > $now`,
     { hash, now: new Date().toISOString() })) || null;
 }
@@ -90,6 +108,11 @@ function requireUser(db) {
   return (req, res, next) => {
     const user = sessionUser(db, req);
     if (!user) return res.status(401).json({ error: '로그인이 필요합니다.' });
+    if (bearerToken(req) && Date.parse(user.session_expires_at) - Date.now() < SLIDE_AFTER_MS) {
+      db.run('UPDATE sessions SET expires_at = $expiresAt WHERE token_hash = $hash', {
+        expiresAt: new Date(Date.now() + SESSION_TTL_MS).toISOString(), hash: currentSessionHash(req),
+      });
+    }
     req.user = user;
     next();
   };
@@ -112,5 +135,5 @@ function sameOriginJson(req, res, next) {
 
 module.exports = {
   hashPassword, verifyPassword, needsRehash, createSession, destroySession, currentSessionHash, sessionUser, requireUser,
-  sameOriginJson,
+  sameOriginJson, isNativeClient, SESSION_TTL_MS,
 };

@@ -4,6 +4,7 @@ const { newId, isClientId, nowIso, isConstraintError } = require('./db');
 const auth = require('./auth');
 const { verifyGoogleIdToken } = require('./google');
 const { isGuestEmail, createGuest, guestRateLimiter } = require('./guest');
+const { createRateLimiter, clientAddress } = require('./rate-limit');
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -90,7 +91,8 @@ const toWikiPage = (r) => ({
   updatedAt: r.updated_at,
 });
 
-function createApi(db) {
+// options.logClientError(entry): where crash reports from the apps go (server.js appends them to the error log).
+function createApi(db, options = {}) {
   const router = express.Router();
   router.use(express.json({ limit: '5mb' }));
   router.use(auth.sameOriginJson);
@@ -151,6 +153,45 @@ function createApi(db) {
 
   const ensureFound = (result) => { if (result.changes === 0) throw new HttpError(404, '항목을 찾을 수 없습니다.'); };
 
+  // After sign-in: browsers got the cookie; native apps also get the token to keep in the keystore.
+  const sendSignedIn = (res, status, userId, token) =>
+    res.status(status).json(token ? { ...me(userId), sessionToken: token } : me(userId));
+
+  // Public, before any session: lets old app builds tell the user to update.
+  router.get('/mobile/config', (req, res) => {
+    const int = (value) => (Number.isInteger(Number(value)) && value !== undefined && value !== '' ? Number(value) : null);
+    res.json({
+      minVersionCode: int(process.env.ANDROID_MIN_VERSION_CODE),
+      latestVersionCode: int(process.env.ANDROID_LATEST_VERSION_CODE),
+      storeUrl: process.env.ANDROID_STORE_URL || null,
+    });
+  });
+
+  // Crash reports from the apps. Anyone may send one, so each field is cut short and each address is capped.
+  const allowClientError = createRateLimiter({ perKey: 30, total: 2000, windowMs: 3600000 });
+  router.post('/client-errors', (req, res) => {
+    if (!allowClientError(clientAddress(req))) throw new HttpError(429, '잠시 후 다시 시도해 주세요.');
+    const b = req.body || {};
+    const cut = (value, max) => (typeof value === 'string' ? value.slice(0, max) : null);
+    const message = cut(b.message, 1000);
+    if (!message) throw new HttpError(400, 'message가 필요합니다.');
+    const user = auth.sessionUser(db, req);
+    if (options.logClientError) {
+      options.logClientError({
+        message,
+        stack: cut(b.stack, 8000),
+        componentStack: cut(b.componentStack, 4000),
+        fatal: b.fatal === true,
+        route: cut(b.route, 200),
+        app: cut(b.appVersion, 40),
+        build: cut(b.buildNumber, 20),
+        platform: cut(b.platform, 40),
+        userId: user ? user.user_id : null,
+      });
+    }
+    res.status(204).end();
+  });
+
   // ── Auth ─────────────────────────────────────────────────────────────────
 
   // From a guest session the guest account itself becomes the member account, so what the visitor did is kept.
@@ -175,8 +216,7 @@ function createApi(db) {
     const userId = db.tx(() => Number(db.run(
       'INSERT INTO users (email, password_hash, display_name) VALUES ($email, $passwordHash, $displayName)',
       { email, passwordHash, displayName }).lastInsertRowid));
-    auth.createSession(db, res, req, userId);
-    res.status(201).json(me(userId));
+    sendSignedIn(res, 201, userId, auth.createSession(db, res, req, userId));
   }));
 
   // "로그인 없이 둘러보기": a private guest account with the example workspace.
@@ -186,26 +226,33 @@ function createApi(db) {
     const current = auth.sessionUser(db, req);
     if (current && isGuestEmail(current.email)) return res.json(me(current.user_id));
     // Behind Cloudflare every request comes from cloudflared, so key on the visitor address Cloudflare reports.
-    if (!allowGuest(req.get('cf-connecting-ip') || req.ip)) throw new HttpError(429, '잠시 후 다시 시도해 주세요.');
+    if (!allowGuest(clientAddress(req))) throw new HttpError(429, '잠시 후 다시 시도해 주세요.');
     const userId = createGuest(db);
-    auth.createSession(db, res, req, userId);
-    res.status(201).json(me(userId));
+    sendSignedIn(res, 201, userId, auth.createSession(db, res, req, userId));
   });
 
+  // Password guessing: 10 wrong passwords per address and account in 15 minutes, then refuse until the window
+  // passes. Only failures count, so people who sign in often are never slowed down.
+  const loginFailures = createRateLimiter({ perKey: 10, windowMs: 15 * 60000 });
   router.post('/auth/login', wrap(async (req, res) => {
     const email = String(req.body.email || '').trim().toLowerCase();
     const password = String(req.body.password || '');
+    const failureKey = `${clientAddress(req)}|${email}`;
+    if (!loginFailures.peek(failureKey)) {
+      throw new HttpError(429, '로그인 시도가 너무 많아요. 15분 뒤에 다시 시도해 주세요.');
+    }
     const user = db.get('SELECT user_id, password_hash FROM users WHERE email = $email', { email });
     if (!user || !(await auth.verifyPassword(password, user.password_hash))) {
+      loginFailures(failureKey);
       throw new HttpError(401, '이메일 또는 비밀번호가 올바르지 않습니다.');
     }
+    loginFailures.reset(failureKey);
     if (auth.needsRehash(user.password_hash)) {
       db.run('UPDATE users SET password_hash = $hash WHERE user_id = $userId',
         { hash: await auth.hashPassword(password), userId: user.user_id });
     }
     db.run('DELETE FROM sessions WHERE user_id = $userId AND expires_at <= $now', { userId: user.user_id, now: nowIso() });
-    auth.createSession(db, res, req, user.user_id);
-    res.json(me(user.user_id));
+    sendSignedIn(res, 200, user.user_id, auth.createSession(db, res, req, user.user_id));
   }));
 
   // Public settings the sign-in pages need.
@@ -246,8 +293,7 @@ function createApi(db) {
          VALUES ($email, '!', $name, $photo, $sub)`,
         { email, name, photo, sub: profile.sub }).lastInsertRowid);
     });
-    auth.createSession(db, res, req, userId);
-    res.json(me(userId));
+    sendSignedIn(res, 200, userId, auth.createSession(db, res, req, userId));
   }));
 
   router.post('/auth/logout', (req, res) => {

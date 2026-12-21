@@ -3,6 +3,7 @@
 // data, and guests that never sign up are deleted after GUEST_TTL_DAYS (ON DELETE CASCADE removes their rows).
 const { newId } = require('./db');
 const { insertSampleData } = require('./sample-data');
+const { createRateLimiter } = require('./rate-limit');
 
 const GUEST_DOMAIN = 'guest.planary';
 const GUEST_TTL_DAYS = 3;
@@ -26,21 +27,7 @@ function pruneGuests(db, now = Date.now()) {
 }
 
 // Caps on new guest accounts, per visitor and overall, so the button cannot be used to fill the disk.
-function guestRateLimiter({ perKey = 20, total = 300, windowMs = 3600000 } = {}) {
-  const hits = new Map();
-  let all = [];
-  return (key) => {
-    const now = Date.now();
-    const fresh = (t) => now - t < windowMs;
-    all = all.filter(fresh);
-    if (hits.size > 1000) for (const [k, list] of hits) if (!list.some(fresh)) hits.delete(k);
-    const recent = (hits.get(key) || []).filter(fresh);
-    if (recent.length >= perKey || all.length >= total) return false;
-    recent.push(now);
-    all.push(now);
-    hits.set(key, recent);
-    return true;
-  };
-}
+const guestRateLimiter = ({ perKey = 20, total = 300, windowMs = 3600000 } = {}) =>
+  createRateLimiter({ perKey, total, windowMs });
 
 module.exports = { GUEST_DOMAIN, GUEST_TTL_DAYS, isGuestEmail, createGuest, pruneGuests, guestRateLimiter };

@@ -1,0 +1,82 @@
+<!-- site/pages/account-delete.html -- 계정 삭제 안내. Google Play 데이터 보안 양식의 "계정 삭제 URL"로 등록하는 페이지 -->
+<!-- /account/delete 에서 서빙되므로 CSS·링크는 절대경로로 쓴다 -->
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planary 계정 삭제</title>
+    <meta name="description" content="Planary 계정과 데이터를 삭제하는 방법">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css">
+    <link rel="stylesheet" href="/landing.css?v=v4">
+</head>
+
+<body class="landing-page legal-page">
+    <div class="landing-shell">
+        <nav class="landing-nav" aria-label="Legal navigation">
+            <a class="landing-brand" href="/landing" aria-label="Planary home">
+                <span class="landing-brand-mark">
+                    <img src="/icons/icon-192.png" alt="" onerror="this.onerror=null;this.src='/icon.svg';">
+                </span>
+                Planary
+            </a>
+            <div class="landing-nav-links">
+                <a href="/landing">홈</a>
+                <a href="/privacy">개인정보처리방침</a>
+            </div>
+            <div class="landing-actions">
+                <a class="landing-btn small" href="/login">로그인</a>
+            </div>
+        </nav>
+
+        <main class="legal-shell">
+            <header class="legal-hero">
+                <p class="legal-eyebrow">Account deletion</p>
+                <h1>계정 삭제</h1>
+                <p>Planary 계정을 삭제하면 계정과 그 계정에 저장한 모든 데이터가 바로 지워지고 되돌릴 수 없어요.</p>
+            </header>
+
+            <article class="legal-card">
+                <section>
+                    <h2>Android 앱에서 삭제하기</h2>
+                    <ol>
+                        <li>Planary 앱에서 아래 탭의 <strong>설정</strong>을 엽니다.</li>
+                        <li>맨 아래 <strong>계정 삭제</strong>를 누릅니다.</li>
+                        <li>확인 창에서 <strong>삭제</strong>를 누르면 바로 지워지고 로그아웃됩니다.</li>
+                    </ol>
+                </section>
+
+                <section>
+                    <h2>웹에서 삭제하기</h2>
+                    <ol>
+                        <li><a href="/login">planary.ybkim.pe.kr</a>에 로그인합니다.</li>
+                        <li>왼쪽 아래 프로필에서 <strong>마이페이지</strong>를 엽니다.</li>
+                        <li><strong>회원탈퇴</strong>를 누르고 확인합니다.</li>
+                    </ol>
+                </section>
+
+                <section>
+                    <h2>로그인할 수 없을 때</h2>
+                    <p>가입한 이메일 주소에서 <a href="mailto:yoobinkim2006@gmail.com?subject=Planary%20%EA%B3%84%EC%A0%95%20%EC%82%AD%EC%A0%9C%20%EC%9A%94%EC%B2%AD">yoobinkim2006@gmail.com</a>으로 “계정 삭제 요청” 메일을 보내 주세요. 본인 확인 뒤 7일 안에 삭제하고 회신합니다.</p>
+                </section>
+
+                <section>
+                    <h2>지워지는 데이터</h2>
+                    <ul>
+                        <li>계정 정보: 이메일 주소, 표시 이름, 프로필 정보, 비밀번호 해시, Google 계정 식별자</li>
+                        <li>작업, 리마인더, 프로젝트, 노트(위키)와 그 버전 기록, 포스트잇, 북마크, 태그, 설정</li>
+                        <li>모든 기기의 로그인 세션</li>
+                    </ul>
+                    <p>삭제 즉시 서버 데이터베이스에서 지워지며 따로 보관하는 사본은 없어요. 서비스 오류 로그에 남은 기록(오류 내용과 내부 사용자 번호)은 최대 90일 뒤 지워집니다.</p>
+                </section>
+            </article>
+        </main>
+    </div>
+</body>
+
+</html>

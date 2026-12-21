@@ -57,7 +57,7 @@ const { openDatabase } = require("./server/db");
       assert.equal(response.status, 200, authPage);
     }
 
-    for (const privatePath of ["/data/planary.db", "/db/schema.sql", "/server/api.js", "/planary.db-wal"]) {
+    for (const privatePath of ["/data/planary.db", "/db/schema.sql", "/server/api.js", "/planary.db-wal", "/mobile/package.json", "/mobile/eas.json", "/.github/workflows/ci.yml"]) {
       const response = await fetch(`${base}${privatePath}`);
       assert.equal(response.status, 404, privatePath);
     }

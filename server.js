@@ -33,7 +33,14 @@ const { pruneGuests } = require('./server/guest');
 
 const LOG_DIR = process.env.ERROR_LOG_DIR || path.join(__dirname, 'logs');
 
-function createApp(db) {
+const logAppError = (report) => {
+  const entry = { ts: new Date().toISOString(), source: 'app', ...report };
+  console.error('[app]', JSON.stringify(entry));
+  writeErrorLog(entry);
+};
+
+// options.logClientError replaces where app crash reports go (tests capture them).
+function createApp(db, { logClientError = logAppError } = {}) {
   const app = express();
   if (process.env.TRUST_PROXY === '1') app.set('trust proxy', true);
 
@@ -46,7 +53,19 @@ function createApp(db) {
   });
 
   // ── API ───────────────────────────────────────────────────────────────────
-  app.use('/api', createApi(db));
+  app.use('/api', createApi(db, { logClientError }));
+
+  // Android App Links: lets the Play build open planary.ybkim.pe.kr links itself. Set ANDROID_APP_PACKAGE and the
+  // SHA-256 fingerprints of the signing certificates (comma separated; Play App Signing shows the one to use).
+  app.get('/.well-known/assetlinks.json', (req, res) => {
+    const pkg = process.env.ANDROID_APP_PACKAGE;
+    const fingerprints = (process.env.ANDROID_CERT_SHA256 || '').split(',').map((s) => s.trim()).filter(Boolean);
+    if (!pkg || !fingerprints.length) return res.status(404).json({ error: 'Not found' });
+    res.json([{
+      relation: ['delegate_permission/common.handle_all_urls'],
+      target: { namespace: 'android_app', package_name: pkg, sha256_cert_fingerprints: fingerprints },
+    }]);
+  });
 
   // ── Static / SPA ──────────────────────────────────────────────────────────
   app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
@@ -57,7 +76,7 @@ function createApp(db) {
   app.use((req, res, next) => {
     let pathname = req.path;
     try { pathname = decodeURIComponent(pathname); } catch (_) {}
-    if (/(?:^|\/)(?:\.env(?:\.[^/]*)?|data|db|server|tests|logs|node_modules)(?:\/|$)|\.(?:db|db-wal|db-shm|sqlite)$/i.test(pathname)) {
+    if (/(?:^|\/)(?:\.env(?:\.[^/]*)?|data|db|server|tests|logs|node_modules|mobile|\.github)(?:\/|$)|\.(?:db|db-wal|db-shm|sqlite)$/i.test(pathname)) {
       return res.status(404).end();
     }
     next();
@@ -73,6 +92,7 @@ function createApp(db) {
     '/landing': 'landing.html', '/landing.html': 'landing.html',
     '/terms': 'terms.html', '/terms.html': 'terms.html',
     '/privacy': 'privacy.html', '/privacy.html': 'privacy.html',
+    '/account/delete': 'account-delete.html',
     // these pages load their CSS by relative path, so serve it at the root too
     '/landing.css': 'landing.css', '/auth.css': 'auth.css',
   };
@@ -107,11 +127,31 @@ function createApp(db) {
   return app;
 }
 
+// One file per UTC day (errors-YYYY-MM-DD.jsonl); files older than LOG_RETENTION_DAYS are deleted, as the privacy
+// policy and the account-deletion page promise.
+const LOG_RETENTION_DAYS = 90;
+
 function writeErrorLog(entry) {
   try {
     if (!fs.existsSync(LOG_DIR)) fs.mkdirSync(LOG_DIR, { recursive: true });
-    fs.appendFileSync(path.join(LOG_DIR, 'errors.jsonl'), JSON.stringify(entry) + '\n');
+    const day = new Date().toISOString().slice(0, 10);
+    fs.appendFileSync(path.join(LOG_DIR, `errors-${day}.jsonl`), JSON.stringify(entry) + '\n');
   } catch (_) { /* non-fatal */ }
+}
+
+function pruneErrorLogs(dir = LOG_DIR, now = Date.now()) {
+  let removed = 0;
+  if (!fs.existsSync(dir)) return removed;
+  const cutoff = new Date(now - LOG_RETENTION_DAYS * 86400000).toISOString().slice(0, 10);
+  for (const name of fs.readdirSync(dir)) {
+    const match = /^errors-(\d{4}-\d{2}-\d{2})\.jsonl$/.exec(name);
+    // Also drops the single errors.jsonl that older versions appended to forever.
+    if ((match && match[1] < cutoff) || name === 'errors.jsonl') {
+      fs.rmSync(path.join(dir, name));
+      removed += 1;
+    }
+  }
+  return removed;
 }
 
 if (require.main === module) {
@@ -122,6 +162,7 @@ if (require.main === module) {
   const prune = () => {
     const removed = pruneGuests(db);
     if (removed) console.log(`[planary] removed ${removed} expired guest account(s)`);
+    try { pruneErrorLogs(); } catch (err) { console.error('[planary] error log cleanup failed:', err.message); }
   };
   prune();
   setInterval(prune, 3600000).unref();
@@ -133,4 +174,4 @@ if (require.main === module) {
   process.on('SIGINT', shutdown);
 }
 
-module.exports = { createApp };
+module.exports = { createApp, pruneErrorLogs };
