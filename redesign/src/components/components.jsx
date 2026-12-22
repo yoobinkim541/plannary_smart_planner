@@ -1085,6 +1085,20 @@ function TaskCard({ task, onToggle, projects, appleCalendarEnabled = false }) {
               <span className="proj-color" style={{ background: proj.color }} />{proj.name}
             </span>
           )}
+          {task.eclass && (task.eclass.url ? (
+            <a
+              className="chip chip-info"
+              href={task.eclass.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="e-Class에서 열기"
+              title="e-Class에서 열기"
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
+              <Icon name="link" size={11} />e-Class
+            </a>
+          ) : <span className="chip chip-info">e-Class</span>)}
           {task.reminder && (
             <span className="chip chip-accent">
               <Icon name="bell" size={11} />리마인더

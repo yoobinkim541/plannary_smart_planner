@@ -3,6 +3,7 @@
 mod account;
 mod auth;
 mod bookmarks;
+mod eclass;
 mod notes;
 mod projects;
 mod tasks;
@@ -54,6 +55,10 @@ fn signed_in(app: &App, req: &Request, segments: &[&str]) -> Result {
         drop(db); // it hashes, and locks the database again when it writes
         return auth::change_password(app, req, &user);
     }
+    if (&req.method, segments) == (PUT, &["eclass"][..]) {
+        drop(db); // it waits for the school's server
+        return eclass::connect(app, req, &user);
+    }
     let db = &mut *db;
     let body = &req.body;
     match (&req.method, segments) {
@@ -93,6 +98,10 @@ fn signed_in(app: &App, req: &Request, segments: &[&str]) -> Result {
         (PUT, ["wiki", id, "content"]) => wiki::save_content(db, &user, id, body),
         (GET, ["wiki", id, "revisions"]) => wiki::revisions(db, user.id, id),
         (DELETE, ["wiki", id]) => wiki::delete(db, user.id, id),
+
+        (GET, ["eclass"]) => eclass::status(app, db, user.id),
+        (POST, ["eclass", "sync"]) => eclass::sync(app, db, user.id),
+        (DELETE, ["eclass"]) => eclass::disconnect(db, user.id),
 
         _ => Err(not_found()),
     }

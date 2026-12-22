@@ -7,7 +7,7 @@
 데이터베이스 수업 텀프로젝트 보고서는 `docs/report/`에 있다.
 
 - Firebase 시절의 마지막 코드: `877cdab` (2026-11-20). 보고서가 설명하는 Express 서버의 마지막 코드: `1b6164e`
-- 옮기지 않은 것: 학교 e-Class 연동, FCM 푸시, OG 이미지, Vercel/Firebase 배포 설정
+- 옮기지 않은 것: FCM 푸시, OG 이미지, Vercel/Firebase 배포 설정
 - 기존 계정: 이메일 계정은 예전 비밀번호로 로그인하면 scrypt로 다시 해시되고, Google 계정은 "Google로 계속하기"로 들어온다.
 - 로그인 없이 둘러보기: 랜딩의 버튼을 누르면 예시 데이터가 채워진 개인 게스트 공간이 생긴다(`server/src/guest.rs`).
   게스트 상태에서 회원가입하면 그 공간이 그대로 회원 계정이 되고, 가입하지 않은 게스트는 3일 뒤 지워진다.
@@ -22,7 +22,7 @@ flowchart LR
 
 | 경로 | 내용 |
 |---|---|
-| `db/schema.sql` | 정본 스키마: 테이블 13개, 뷰 1개, 트리거 4개, 인덱스 |
+| `db/schema.sql` | 정본 스키마: 테이블 13개, 뷰 1개, 트리거 4개, 인덱스. e-Class 테이블 2개는 `db/migrations/`에 있다 |
 | `db/queries.sql`, `db/queries.js` | 대표 SQL 8개와 실행 결과·실행 계획 출력 |
 | `server/src/main.rs` | 시작·종료, 매시간 정리, 하위 명령(`seed`, `healthcheck`) |
 | `server/src/http.rs` | 요청 해석, 동일 출처 검사, 오류 응답과 로그, 보안 헤더 |
@@ -32,6 +32,7 @@ flowchart LR
 | `server/src/static_files.rs` | 화면 파일. 목록에 있는 파일과 폴더만 내보낸다 |
 | `server/src/sample_data.rs`, `seed.rs` | 게스트와 데모 계정(`demo@planary.app` / `planary123`)의 표본 데이터 |
 | `server/src/google.rs` | Google 로그인 ID 토큰 검증 (서명·발급자·대상·만료) |
+| `server/src/eclass/` | 학교 e-Class 연동: 접속(`site.rs`), 화면 해석(`parse.rs`, `syllabus.rs`), 저장과 주기 동기화(`mod.rs`) |
 | `db/migrations/` | 스키마 v2부터의 마이그레이션 (서버 시작 시 `PRAGMA user_version` 기준으로 적용) |
 | `db/migrate/` | Firebase 내보내기(`firebase-export.js`)와 SQLite 가져오기(`import-firebase.js`) |
 | `redesign/src/lib/sql-bridge.jsx` | 화면의 `planary:*` 이벤트를 API 호출로 바꾸는 브리지 |
@@ -52,6 +53,9 @@ erDiagram
   projects |o--o{ tasks : "groups (SET NULL)"
   projects |o--o{ wiki_pages : "links (SET NULL)"
   tasks ||--o{ task_reminders : has
+  users ||--o| eclass_connections : connects
+  users ||--o{ eclass_items : has
+  tasks |o--o| eclass_items : "made from (SET NULL)"
   wiki_pages |o--o{ wiki_pages : "parent (CASCADE)"
   wiki_pages ||--o{ wiki_revisions : has
   bookmarks ||--o{ bookmark_tags : ""
@@ -96,7 +100,18 @@ npm run bench     # 인덱스·동시성·응답 시간 측정
 | `/api/projects` | 목록(진척률 포함)·생성·수정·삭제 |
 | `/api/notes`, `/api/bookmarks` | 목록·생성·수정·삭제 |
 | `/api/wiki` | 목록·생성·메타 수정, `PUT /:id/content`, `GET /:id/revisions`, `DELETE` |
+| `/api/eclass` | `GET` 상태, `PUT` 연결, `POST /sync` 지금 동기화, `DELETE` 해제 |
 | `GET /api/health` | 서버와 DB 상태 (로그인 없이) |
+
+## e-Class 연동
+
+마이페이지에서 학번과 비밀번호로 연결하면 서버가 3시간마다 서울과기대 e-Class를 읽어 과제·퀴즈·강의·시험을 작업으로 만든다.
+`ECLASS_ENCRYPTION_KEY`가 없는 서버에서는 기능이 보이지 않는다.
+
+- 학번과 비밀번호는 AES-256-GCM으로 암호화해 저장하고 키는 DB 밖(`.env`)에 둔다. 키를 잃거나 바꾸면 사용자가 다시 연결해야 한다.
+- 비밀번호가 거부되면 학교 계정이 잠기지 않도록 자동 시도를 멈춘다. 접속 오류는 1시간 뒤에 다시 시도한다.
+- 작업은 사용자 것이다. 동기화는 끝낸 작업을 되살리거나, 지운 작업을 다시 만들거나, 직접 고친 제목·마감을 덮어쓰지 않는다.
+- 시험은 강의계획서 화면의 주차표에서 찾는다. 날짜 없이 주차만 있으면 제목에 `[예상]`을 붙인다. PDF 강의계획서는 읽지 않는다.
 
 ## 배포 (Hermes)
 
@@ -105,7 +120,7 @@ docker compose up -d --build                     # 127.0.0.1:3010, DB는 볼륨 
 docker compose exec planary planary seed         # 데모 계정
 ```
 
-`.env`에 `GOOGLE_CLIENT_ID`와 `FIREBASE_HASH_CONFIG`를 둔다(`.env.example` 참고). Google OAuth 클라이언트의
+`.env`에 `GOOGLE_CLIENT_ID`, `FIREBASE_HASH_CONFIG`, `ECLASS_ENCRYPTION_KEY`를 둔다(`.env.example` 참고). Google OAuth 클라이언트의
 승인된 JavaScript 원본에 `https://planary.ybkim.pe.kr`이 있어야 한다.
 TLS는 앞단 Cloudflare Tunnel(`ybkim-personal`, `planary.ybkim.pe.kr` → `127.0.0.1:3010`)이 끝내고,
 컨테이너는 `TRUST_PROXY=1`로 세션 쿠키에 `Secure`를 붙인다.

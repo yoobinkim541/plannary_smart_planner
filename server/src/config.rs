@@ -2,7 +2,7 @@
 
 use std::{collections::HashMap, env, fs, path::PathBuf};
 
-use crate::password::FirebaseHash;
+use crate::{eclass, password::FirebaseHash};
 
 pub struct Config {
     pub host: String,
@@ -15,6 +15,7 @@ pub struct Config {
     pub web_root: PathBuf,
     pub google_client_id: Option<String>,
     pub firebase_hash: Option<FirebaseHash>,
+    pub eclass: Option<eclass::Settings>,
     pub android: Android,
 }
 
@@ -55,6 +56,12 @@ impl Config {
             // The value is secret, so the error must not echo it.
             firebase_hash: var("FIREBASE_HASH_CONFIG")
                 .map(|v| FirebaseHash::parse(&v).ok_or("FIREBASE_HASH_CONFIG is not valid".to_string()))
+                .transpose()?,
+            eclass: var("ECLASS_ENCRYPTION_KEY")
+                .map(|key| {
+                    let base = var("ECLASS_BASE_URL");
+                    eclass::Settings::new(&key, base.as_deref().unwrap_or("https://eclass.seoultech.ac.kr"))
+                })
                 .transpose()?,
             android: Android {
                 min_version_code: version_code("ANDROID_MIN_VERSION_CODE"),

@@ -97,6 +97,7 @@
       tags: [],
       source: null,
       sourceUrl: null,
+      eclass: t.eclass || null,
       imageUrl: t.imageUrl || null,
       orderIndex: t.orderIndex ?? 0,
       _raw: t,
@@ -453,6 +454,15 @@
       const user = await authReady;
       if (!user || !this.uid) throw new Error("로그인이 필요합니다.");
       return user;
+    },
+
+    eclass: {
+      status: () => request("GET", "/eclass"),
+      connect: (username, password) => request("PUT", "/eclass", { username, password }),
+      sync: () => request("POST", "/eclass/sync"),
+      disconnect: () => request("DELETE", "/eclass"),
+      // The server's sync wrote tasks; read them again.
+      reloadTasks: () => enqueue(["tasks"], async () => {}),
     },
 
     async updateProfile(profile) {

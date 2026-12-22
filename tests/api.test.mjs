@@ -485,7 +485,7 @@ test("a version-1 database file is migrated in place", async () => {
   v1.close();
   const upgraded = await startServer({ dir });
   const file = openFile(upgraded.file);
-  assert.equal(file.prepare("PRAGMA user_version").get().user_version, 2);
+  assert.equal(file.prepare("PRAGMA user_version").get().user_version, 3);
   assert.equal(file.prepare("SELECT google_sub FROM users WHERE email = 'old@example.com'").get().google_sub, null);
   file.close();
   await upgraded.remove();

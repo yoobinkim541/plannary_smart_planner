@@ -17,8 +17,11 @@ use serde::{Serialize, Serializer};
 use serde_json::value::RawValue;
 
 /// `MIGRATIONS[n]` takes a file from `user_version` n to n + 1.
-const MIGRATIONS: [&str; 2] =
-    [include_str!("../../db/schema.sql"), include_str!("../../db/migrations/002_google_sign_in.sql")];
+const MIGRATIONS: [&str; 3] = [
+    include_str!("../../db/schema.sql"),
+    include_str!("../../db/migrations/002_google_sign_in.sql"),
+    include_str!("../../db/migrations/003_eclass.sql"),
+];
 
 const LATEST: u32 = MIGRATIONS.len() as u32;
 
@@ -181,7 +184,7 @@ mod tests {
     #[test]
     fn newer_files_are_refused() {
         let mut db = Connection::open_in_memory().unwrap();
-        db.pragma_update(None, "user_version", 3).unwrap();
+        db.pragma_update(None, "user_version", LATEST + 1).unwrap();
         assert!(prepare(&mut db).unwrap_err().to_string().contains("newer"));
     }
 }

@@ -8,6 +8,7 @@ mod api;
 mod body;
 mod config;
 mod db;
+mod eclass;
 mod error_log;
 mod google;
 mod guest;
@@ -23,7 +24,8 @@ mod tags;
 use std::{
     net::SocketAddr,
     process::ExitCode,
-    sync::{Arc, Mutex, MutexGuard, PoisonError},
+    sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError},
+    thread::Thread,
     time::Duration,
 };
 
@@ -48,6 +50,8 @@ pub struct App {
     db: Mutex<Connection>,
     error_log: ErrorLog,
     google_keys: GoogleKeys,
+    eclass_worker: OnceLock<Thread>,
+    eclass_logins: RateLimiter,
     client_error_limit: RateLimiter,
     guest_limit: RateLimiter,
     login_failures: RateLimiter,
@@ -60,6 +64,8 @@ impl App {
             config,
             db: Mutex::new(db),
             google_keys: GoogleKeys::default(),
+            eclass_worker: OnceLock::new(),
+            eclass_logins: RateLimiter::new(5, usize::MAX, Duration::from_secs(15 * 60)),
             client_error_limit: RateLimiter::new(30, 2000, HOUR),
             // Per visitor and overall, so the button cannot be used to fill the disk.
             guest_limit: RateLimiter::new(20, 300, HOUR),
@@ -123,6 +129,7 @@ async fn listen(app: Arc<App>) -> Result<(), String> {
         .map_err(|e| format!("cannot listen on {host}:{port}: {e}"))?;
     let address = listener.local_addr().map_err(|e| e.to_string())?;
     println!("[planary] listening on {address}, db {}", db_path.display());
+    eclass::start_worker(&app);
 
     let mut terminate = signal(SignalKind::terminate()).map_err(|e| e.to_string())?;
     let mut interrupt = signal(SignalKind::interrupt()).map_err(|e| e.to_string())?;
