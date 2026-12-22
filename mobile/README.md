@@ -1,7 +1,7 @@
 # Planary for Android
 
 React Native app (Expo SDK 58, Expo Router, TypeScript) for the Planary workspace at https://planary.ybkim.pe.kr.
-It talks to the same Express + SQLite server as the web app (`../server/api.js`) and signs in to the same accounts.
+It talks to the same Rust + SQLite server as the web app (`../server/src/api/`) and signs in to the same accounts.
 
 | | |
 |---|---|

@@ -4,14 +4,13 @@
 //   npm run queries -- someone@mail.com
 const fs = require('node:fs');
 const path = require('node:path');
-const { openDatabase } = require('../server/db');
+const { DEFAULT_FILE, openDatabase } = require('./open');
 
-const file = process.env.PLANARY_DB_PATH || path.join(__dirname, '..', 'data', 'planary.db');
 const email = process.argv[2] || 'demo@planary.app';
-const db = openDatabase(file);
+const db = openDatabase();
 const user = db.get('SELECT user_id FROM users WHERE email = $email', { email });
 if (!user) {
-  console.error(`No user ${email} in ${file}. Run \`npm run seed\` first.`);
+  console.error(`No user ${email} in ${DEFAULT_FILE}. Run \`npm run seed\` first.`);
   process.exit(1);
 }
 

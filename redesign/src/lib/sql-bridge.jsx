@@ -1,7 +1,7 @@
 // redesign/src/lib/ -- React 바깥의 로직 (서버 API 연동, i18n, 샘플 데이터)
 /* Planary — REST/SQLite <-> Redesign bridge.
 
-   Talks to the Express API in server/api.js (SQLite underneath) and keeps the
+   Talks to the Rust API in server/src/api/ (SQLite underneath) and keeps the
    redesign's existing event API (planary:create-task, planary:toggle-task, ...).
 
    Load order (see index.html): data → icons → i18n → components → pages →

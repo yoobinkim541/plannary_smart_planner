@@ -1,38 +1,41 @@
-# Planary — 생각을 정리하는 워크스페이스 (Express + SQLite)
+# Planary — 생각을 정리하는 워크스페이스 (Rust + SQLite)
 
 할 일·프로젝트·위키·포스트잇·북마크를 한 곳에서 관리하는 웹 워크스페이스. **https://planary.ybkim.pe.kr**
 
 2026-11 데이터 계층을 **Firebase(Firestore + Auth)에서 SQLite(관계형)로 옮기고** 서비스를 Hermes 서버로 이전했다.
-화면(React)은 그대로 두고, Express 서버가 SQLite 파일 하나를 정본으로 삼아 REST API를 제공한다.
+2026-12에는 Express 서버를 **Rust(axum + rusqlite)로 다시 썼다**. 화면(React), REST API, 데이터베이스 파일은 그대로다.
 데이터베이스 수업 텀프로젝트 보고서는 `docs/report/`에 있다.
 
-- Firebase 시절의 마지막 코드: `877cdab` (2026-11-20)
+- Firebase 시절의 마지막 코드: `877cdab` (2026-11-20). 보고서가 설명하는 Express 서버의 마지막 코드: `1b6164e`
 - 옮기지 않은 것: 학교 e-Class 연동, FCM 푸시, OG 이미지, Vercel/Firebase 배포 설정
 - 기존 계정: 이메일 계정은 예전 비밀번호로 로그인하면 scrypt로 다시 해시되고, Google 계정은 "Google로 계속하기"로 들어온다.
-- 로그인 없이 둘러보기: 랜딩의 버튼을 누르면 예시 데이터가 채워진 개인 게스트 공간이 생긴다(`server/guest.js`).
+- 로그인 없이 둘러보기: 랜딩의 버튼을 누르면 예시 데이터가 채워진 개인 게스트 공간이 생긴다(`server/src/guest.rs`).
   게스트 상태에서 회원가입하면 그 공간이 그대로 회원 계정이 되고, 가입하지 않은 게스트는 3일 뒤 지워진다.
 
 ## 구조
 
 ```mermaid
 flowchart LR
-  B["브라우저<br/>React SPA (redesign/)"] -->|"fetch /api/* (JSON, 세션 쿠키)"| S["Express<br/>server.js · server/api.js"]
-  S -->|"node:sqlite (동기 연결 1개)"| D[("SQLite<br/>data/planary.db (WAL)")]
+  B["브라우저<br/>React SPA (redesign/)"] -->|"fetch /api/* (JSON, 세션 쿠키)"| S["Rust 서버<br/>axum (server/)"]
+  S -->|"rusqlite (연결 1개)"| D[("SQLite<br/>data/planary.db (WAL)")]
 ```
 
 | 경로 | 내용 |
 |---|---|
 | `db/schema.sql` | 정본 스키마: 테이블 13개, 뷰 1개, 트리거 4개, 인덱스 |
-| `db/seed.js` | 데모 계정과 표본 데이터 (`demo@planary.app` / `planary123`) |
 | `db/queries.sql`, `db/queries.js` | 대표 SQL 8개와 실행 결과·실행 계획 출력 |
-| `server/db.js` | 연결, PRAGMA, 스키마 적용, 트랜잭션 헬퍼 |
-| `server/auth.js` | scrypt 비밀번호 해시(옛 Firebase 해시 검증 포함), 세션 쿠키(토큰의 SHA-256만 저장), 동일 출처 검사 |
-| `server/google.js` | Google 로그인 ID 토큰 검증 (서명·발급자·대상·만료) |
+| `server/src/main.rs` | 시작·종료, 매시간 정리, 하위 명령(`seed`, `healthcheck`) |
+| `server/src/http.rs` | 요청 해석, 동일 출처 검사, 오류 응답과 로그, 보안 헤더 |
+| `server/src/api/` | REST API. 모든 쿼리를 세션의 `user_id`로 한정 |
+| `server/src/db.rs` | 연결, PRAGMA, 스키마 적용, 트랜잭션 헬퍼 |
+| `server/src/password.rs`, `session.rs` | scrypt 비밀번호 해시(옛 Firebase 해시 검증 포함), 세션(토큰의 SHA-256만 저장) |
+| `server/src/static_files.rs` | 화면 파일. 목록에 있는 파일과 폴더만 내보낸다 |
+| `server/src/sample_data.rs`, `seed.rs` | 게스트와 데모 계정(`demo@planary.app` / `planary123`)의 표본 데이터 |
+| `server/src/google.rs` | Google 로그인 ID 토큰 검증 (서명·발급자·대상·만료) |
 | `db/migrations/` | 스키마 v2부터의 마이그레이션 (서버 시작 시 `PRAGMA user_version` 기준으로 적용) |
 | `db/migrate/` | Firebase 내보내기(`firebase-export.js`)와 SQLite 가져오기(`import-firebase.js`) |
-| `server/api.js` | REST API. 모든 쿼리를 세션의 `user_id`로 한정 |
 | `redesign/src/lib/sql-bridge.jsx` | 화면의 `planary:*` 이벤트를 API 호출로 바꾸는 브리지 |
-| `tests/api.test.mjs` | API 통합 테스트 (`node --test`) |
+| `tests/` | 서버를 실제로 띄워 HTTP로 확인하는 테스트 (`node --test`) |
 
 ## 스키마
 
@@ -69,14 +72,15 @@ erDiagram
 
 ## 실행
 
-Node.js 22.13 이상(내장 `node:sqlite`)이 필요하다.
+Rust 1.88 이상(C 컴파일러 포함)과, 화면 빌드·테스트·DB 도구용으로 Node.js 22.13 이상이 필요하다.
 
 ```sh
 npm install
 npm run seed      # data/planary.db 생성 + 데모 계정
 npm start         # http://127.0.0.1:3000  (demo@planary.app / planary123)
 npm run queries   # 대표 SQL 실행 결과와 EXPLAIN QUERY PLAN
-npm test          # API 통합 테스트 + 정적 라우팅 테스트
+npm test          # Rust 단위 테스트 + HTTP 통합 테스트
+npm run bench     # 인덱스·동시성·응답 시간 측정
 ```
 
 화면 소스(`redesign/src/`)를 고쳤으면 `npm run build:redesign`으로 `redesign/dist/`와 `index.html`을 다시 만든다.
@@ -92,12 +96,13 @@ npm test          # API 통합 테스트 + 정적 라우팅 테스트
 | `/api/projects` | 목록(진척률 포함)·생성·수정·삭제 |
 | `/api/notes`, `/api/bookmarks` | 목록·생성·수정·삭제 |
 | `/api/wiki` | 목록·생성·메타 수정, `PUT /:id/content`, `GET /:id/revisions`, `DELETE` |
+| `GET /api/health` | 서버와 DB 상태 (로그인 없이) |
 
 ## 배포 (Hermes)
 
 ```sh
 docker compose up -d --build                     # 127.0.0.1:3010, DB는 볼륨 planary-data, 설정은 .env
-docker compose exec planary node db/seed.js      # 데모 계정
+docker compose exec planary planary seed         # 데모 계정
 ```
 
 `.env`에 `GOOGLE_CLIENT_ID`와 `FIREBASE_HASH_CONFIG`를 둔다(`.env.example` 참고). Google OAuth 클라이언트의

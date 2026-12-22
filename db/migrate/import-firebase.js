@@ -6,7 +6,7 @@
 // Not ported: e-Class caches and connections, FCM tokens, archived e-Class course projects.
 const fs = require('node:fs');
 const path = require('node:path');
-const { openDatabase } = require('../../server/db');
+const { openDatabase } = require('../open');
 
 const dir = process.argv[2] || path.join(__dirname, '..', '..', 'data', 'firebase-export');
 const dbFile = process.env.PLANARY_DB_PATH || path.join(__dirname, '..', '..', 'data', 'planary.db');
