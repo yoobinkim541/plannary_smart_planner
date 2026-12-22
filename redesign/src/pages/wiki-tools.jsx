@@ -1,4 +1,15 @@
 /* Wiki support UI and import/export utilities use shared hooks from pages-rest.jsx. */
+function formatAgo(ms) {
+  if (!ms) return "알 수 없음";
+  const diff = Date.now() - ms;
+  if (diff < 60000)  return "방금";
+  if (diff < 3600000) return `${Math.floor(diff / 60000)}분 전`;
+  if (diff < 86400000) return `${Math.floor(diff / 3600000)}시간 전`;
+  if (diff < 172800000) return "어제";
+  if (diff < 604800000) return `${Math.floor(diff / 86400000)}일 전`;
+  return new Date(ms).toLocaleDateString("ko-KR", { month: "short", day: "numeric" });
+}
+
 /* ===========================================================
    VERSION HISTORY DIALOG — wiki page revisions with restore
    =========================================================== */
@@ -26,17 +37,6 @@ function VersionHistoryDialog({ onClose, page, onRestore }) {
   }, []);
 
   const selected = versions && versions.length ? versions[selectedIdx] : null;
-
-  const formatAgo = (ms) => {
-    if (!ms) return "알 수 없음";
-    const diff = Date.now() - ms;
-    if (diff < 60000)  return "방금";
-    if (diff < 3600000) return `${Math.floor(diff / 60000)}분 전`;
-    if (diff < 86400000) return `${Math.floor(diff / 3600000)}시간 전`;
-    if (diff < 172800000) return "어제";
-    if (diff < 604800000) return `${Math.floor(diff / 86400000)}일 전`;
-    return new Date(ms).toLocaleDateString("ko-KR", { month: "short", day: "numeric" });
-  };
 
   const restore = async () => {
     if (!selected || selectedIdx === 0) return;
@@ -195,11 +195,32 @@ window.Planary.VersionHistoryDialog = VersionHistoryDialog;
 /* ===========================================================
    PAGE INFO DIALOG — metadata + stats card
    =========================================================== */
-function PageInfoDialog({ onClose, page, favorites }) {
-  const { WIKI_TREE } = window.Planary;
+function wikiPageStats(blocks) {
+  const text = (blocks || []).flatMap((b) => [
+    b.content, b.title, b.body, b.caption, b.description,
+    ...(b.items || []).map((it) => typeof it === "string" ? it : it.text),
+    ...(b.rows || []).flat(),
+  ]).filter((t) => typeof t === "string").map(wikiHtmlToText).join("\n");
+  const chars = [...text.replace(/\s/g, "")].length;
+  const count = (type) => (blocks || []).filter((b) => b.type === type).length;
+  return {
+    blocks: (blocks || []).length,
+    words: text.split(/\s+/).filter(Boolean).length,
+    chars,
+    reading: Math.ceil(chars / 500), // minutes, at 500 characters per minute
+    images: count("image"),
+    codeBlocks: count("code"),
+    tables: count("table"),
+    links: count("link"),
+  };
+}
+
+function PageInfoDialog({ onClose, page, blocks, isFavorite }) {
+  const { WIKI_TREE, USER } = window.Planary;
+  const { createdAt, updatedAt } = window.Planary.WIKI_PAGES?.[page.id] || {};
+  const dateText = (ms) => ms ? new Date(ms).toLocaleString("ko-KR", { dateStyle: "medium", timeStyle: "short" }) : "알 수 없음";
   const parent = page.parent ? WIKI_TREE.find(w => w.id === page.parent) : null;
   const children = WIKI_TREE.filter(w => w.parent === page.id);
-  const isFav = favorites && favorites.has(page.id);
 
   useEffectO(() => {
     const onKey = (e) => { if (e.key === "Escape") onClose(); };
@@ -207,17 +228,7 @@ function PageInfoDialog({ onClose, page, favorites }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Stats — synthetic but realistic
-  const stats = {
-    blocks: 18,
-    words: 412,
-    chars: 1247,
-    reading: 3, // minutes
-    images: 2,
-    codeBlocks: 1,
-    tables: 1,
-    links: 6,
-  };
+  const stats = wikiPageStats(blocks);
 
   return (
     <div className="dialog-scrim" onClick={onClose}>
@@ -230,7 +241,7 @@ function PageInfoDialog({ onClose, page, favorites }) {
             <div>
               <h3 style={{ fontSize: 16, fontWeight: 500, display: "flex", alignItems: "center", gap: 8 }}>
                 {page.title}
-                {isFav && <Icon name="star" size={13} style={{ color: "var(--warn)", fill: "var(--warn)" }} />}
+                {isFavorite && <Icon name="star" size={13} style={{ color: "var(--warn)", fill: "var(--warn)" }} />}
               </h3>
               <p style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 2, fontFamily: "var(--font-mono)" }}>
                 ID · {page.id}
@@ -267,24 +278,10 @@ function PageInfoDialog({ onClose, page, favorites }) {
           <div style={{ background: "var(--bg-elev)", border: "1px solid var(--border-soft)", borderRadius: "var(--r-md)", overflow: "hidden" }}>
             <InfoRow icon="folder" label="상위 페이지" value={parent ? `${parent.icon}  ${parent.title}` : "최상위"} />
             <InfoRow icon="layers" label="하위 페이지" value={`${children.length}개`} />
-            <InfoRow icon="clock" label="생성일" value="2025년 9월 14일 14:32" sub="62일 전" />
-            <InfoRow icon="edit" label="마지막 수정" value="방금" sub="도하 김 · 1247자 → 1289자" />
-            <InfoRow icon="user" label="작성자" value={(
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                <div className="avatar" style={{ width: 18, height: 18, fontSize: 9 }}>DK</div>
-                도하 김
-              </span>
-            )} />
-            <InfoRow icon="globe" label="공개 범위" value="비공개" sub="초대된 사람만 볼 수 있음" />
-            <InfoRow icon="link" label="링크" value={(
-              <button
-                className="mono"
-                style={{ fontSize: 11, color: "var(--accent-ink)", background: "transparent", border: 0, padding: 0, cursor: "pointer" }}
-                onClick={() => { navigator.clipboard?.writeText(`https://planary.app/w/${page.id}`); window.Planary.toast?.({ type: "ok", title: "링크가 복사됐어요" }); }}
-              >
-                planary.app/w/{page.id} <Icon name="copy" size={10} style={{ verticalAlign: -1, marginLeft: 4 }} />
-              </button>
-            )} last />
+            <InfoRow icon="clock" label="생성일" value={dateText(createdAt)} sub={createdAt ? formatAgo(createdAt) : null} />
+            <InfoRow icon="edit" label="마지막 수정" value={dateText(updatedAt)} sub={updatedAt ? formatAgo(updatedAt) : null} />
+            <InfoRow icon="user" label="작성자" value={USER.name} />
+            <InfoRow icon="lock" label="공개 범위" value="나만 보기" last />
           </div>
 
           {/* Content composition */}
@@ -299,14 +296,13 @@ function PageInfoDialog({ onClose, page, favorites }) {
           {/* Tags */}
           <div className="kicker" style={{ marginTop: 18, marginBottom: 8 }}>태그</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-            <span className="tag">tokens</span>
-            <span className="tag">color</span>
-            <span className="tag">v3</span>
+            {(page.tags || []).map((tag) => <span key={tag} className="tag">{tag}</span>)}
+            {!(page.tags || []).length && <span style={{ fontSize: 12, color: "var(--text-faint)" }}>없음</span>}
           </div>
         </div>
 
         <div className="dialog-foot">
-          <span style={{ flex: 1, fontSize: 11, color: "var(--text-faint)" }}>실시간 정보</span>
+          <span style={{ flex: 1 }} />
           <button className="btn btn-sm btn-primary" onClick={onClose}>닫기</button>
         </div>
       </div>
@@ -1220,6 +1216,60 @@ function ImportDialog({ onClose }) {
 }
 
 window.Planary.ImportDialog = ImportDialog;
+
+/* Pick a new parent. The tree's drag and drop does the same with a mouse; this one also works on touch. */
+function MovePageDialog({ node, tree, excluded, onClose, onMove }) {
+  const titleOf = (id) => tree.find((w) => w.id === id);
+  const pathOf = (w) => {
+    const names = [];
+    for (let cur = titleOf(w.parent); cur; cur = titleOf(cur.parent)) names.unshift(cur.title);
+    return names.join(" / ");
+  };
+  const current = node.parent || null;
+  const targets = tree.filter((w) => !excluded.has(w.id));
+
+  useEffectO(() => {
+    const onKey = (e) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const option = (id, icon, title, path) => (
+    <button
+      key={id || "root"}
+      type="button"
+      className="popover-item"
+      style={{ width: "100%", textAlign: "left", opacity: id === current ? 0.55 : 1 }}
+      disabled={id === current}
+      onClick={() => onMove(id)}
+    >
+      <span style={{ width: 20, textAlign: "center" }}>{icon}</span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{title}</span>
+        {path && <span style={{ display: "block", fontSize: 11, color: "var(--text-faint)" }}>{path}</span>}
+      </span>
+      {id === current && <span className="chip">현재 위치</span>}
+    </button>
+  );
+
+  return (
+    <div className="dialog-scrim" onClick={onClose}>
+      <div className="dialog" role="dialog" aria-label="페이지 이동" onClick={(e) => e.stopPropagation()} style={{ width: "min(440px, 92vw)" }}>
+        <div className="dialog-head">
+          <div>
+            <h3 style={{ fontSize: 16, fontWeight: 500 }}>페이지 이동</h3>
+            <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>{node.icon} {node.title}</p>
+          </div>
+          <button className="icon-btn" onClick={onClose} aria-label="닫기"><Icon name="x" size={16} /></button>
+        </div>
+        <div style={{ padding: 10, maxHeight: "50vh", overflowY: "auto" }}>
+          {option(null, "🏠", "최상위")}
+          {targets.map((w) => option(w.id, w.icon, w.title, pathOf(w)))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /* ===========================================================
    DUPLICATE PAGE DIALOG

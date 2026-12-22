@@ -27,7 +27,6 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "접기", en: "Collapse", ja: "折りたたむ", zh: "折叠", es: "Plegar" },
   { ko: "펼치기", en: "Expand", ja: "展開", zh: "展开", es: "Expandir" },
   { ko: "공유", en: "Share", ja: "共有", zh: "分享", es: "Compartir" },
-  { ko: "공유하기", en: "Share", ja: "共有する", zh: "分享", es: "Compartir" },
   { ko: "다운로드", en: "Download", ja: "ダウンロード", zh: "下载", es: "Descargar" },
   { ko: "업로드", en: "Upload", ja: "アップロード", zh: "上传", es: "Subir" },
   { ko: "내보내기", en: "Export", ja: "エクスポート", zh: "导出", es: "Exportar" },
@@ -103,14 +102,11 @@ window.__PLANARY_EXTRA_PHRASES = [
 
   // Home widgets
   { ko: "이번 주 스트릭", en: "This week's streak", ja: "今週のストリーク", zh: "本周连续", es: "Racha semanal" },
-  { ko: "e-Class에서 오늘 마감", en: "Due today from e-Class", ja: "e-Classの今日の締切", zh: "e-Class 今日到期", es: "Vence hoy en e-Class" },
 
   // Profile
   { ko: "프로필 편집", en: "Edit profile", ja: "プロフィール編集", zh: "编辑资料", es: "Editar perfil" },
   { ko: "이번 주 활동", en: "This week's activity", ja: "今週の活動", zh: "本周活动", es: "Esta semana" },
   { ko: "가입 8개월", en: "Joined 8 months ago", ja: "登録から8ヶ月", zh: "加入 8 个月", es: "Miembro hace 8 meses" },
-  { ko: "e-Class 연동", en: "e-Class integration", ja: "e-Class 連携", zh: "e-Class 集成", es: "Integración e-Class" },
-  { ko: "e-Class에서 강의·Assignment·시험 일정을 자동으로 가져옵니다", en: "Auto-imports courses, assignments, and exams from e-Class", ja: "e-Classから講義・課題・試験を自動取込", zh: "自动从 e-Class 导入课程、作业与考试", es: "Importa cursos, tareas y exámenes desde e-Class" },
   { ko: "마지막 동기화", en: "Last sync", ja: "最終同期", zh: "上次同步", es: "Última sincronización" },
   { ko: "동기화 대상", en: "Sync targets", ja: "同期対象", zh: "同步对象", es: "Objetivos de sincronización" },
   { ko: "연결 끊기", en: "Disconnect", ja: "接続を解除", zh: "断开连接", es: "Desconectar" },
@@ -245,8 +241,6 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "박서연", en: "Seoyeon Park", ja: "パク・ソヨン", zh: "朴瑞妍", es: "Seoyeon Park" },
 
   // Demo projects / wiki titles
-  { ko: "디자인 시스템 핸드북", en: "Design system handbook", ja: "デザインシステム便覧", zh: "设计系统手册", es: "Manual del sistema de diseño" },
-  { ko: "이번 주 마감 작업", en: "Tasks due this week", ja: "今週締切のタスク", zh: "本周到期任务", es: "Tareas que vencen esta semana" },
   { ko: "Planary v3 출시", en: "Planary v3 launch", ja: "Planary v3 リリース", zh: "Planary v3 发布", es: "Lanzamiento de Planary v3" },
   { ko: "Q4 콘텐츠", en: "Q4 content", ja: "Q4コンテンツ", zh: "Q4 内容", es: "Contenido del Q4" },
   { ko: "Onboarding 리뉴얼", en: "Onboarding refresh", ja: "オンボーディング刷新", zh: "上手引导改版", es: "Renovación del onboarding" },
@@ -257,7 +251,6 @@ window.__PLANARY_EXTRA_PHRASES = [
 
   // Demo tasks
   { ko: "3주차 과제 — 인터랙션 프로토타입", en: "Week 3 — interaction prototype", ja: "3週目課題 — インタラクションプロトタイプ", zh: "第三周作业 — 交互原型", es: "Semana 3 — prototipo de interacción" },
-  { ko: "디자인 시스템 v3 토큰 정리", en: "Tidy design system v3 tokens", ja: "デザインシステム v3 トークン整理", zh: "整理设计系统 v3 令牌", es: "Limpiar tokens del sistema v3" },
   { ko: "다크/라이트 + 악센트 6종 매핑", en: "Dark/light + 6 accent mappings", ja: "ダーク/ライト + アクセント6種マッピング", zh: "深色/浅色 + 6 种强调色映射", es: "Oscuro/claro + 6 mapas de acento" },
   { ko: "위키 에디터 단축키 가이드 작성", en: "Write wiki editor shortcut guide", ja: "ウィキエディタのショートカット案内を作成", zh: "撰写笔记编辑器快捷键指南", es: "Redactar guía de atajos del editor" },
   { ko: "운동 30분", en: "30 min workout", ja: "運動30分", zh: "运动 30 分钟", es: "30 min de ejercicio" },
@@ -280,25 +273,7 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "히어로 + 기능 섹션", en: "Hero + features section", ja: "ヒーロー + 機能セクション", zh: "Hero + 功能区", es: "Hero + sección de funciones" },
   { ko: "카피", en: "Copy", ja: "コピー", zh: "文案", es: "Copy" },
 
-  // SeoulTech / e-Class courses
   { ko: "서울과학기술대학교", en: "SeoulTech", ja: "ソウル科学技術大学", zh: "首尔科技大学", es: "SeoulTech" },
-  { ko: "데이터 시각화", en: "Data Visualization", ja: "データ可視化", zh: "数据可视化", es: "Visualización de datos" },
-  { ko: "데이터 시각화 #2 — d3.js 차트", en: "Data Viz #2 — d3.js charts", ja: "データ可視化 #2 — d3.js チャート", zh: "数据可视化 #2 — d3.js 图表", es: "Viz #2 — gráficos d3.js" },
-  { ko: "랜덤 데이터셋 활용", en: "Use a random dataset", ja: "ランダムデータセットを使用", zh: "使用随机数据集", es: "Usa un dataset aleatorio" },
-  { ko: "에세이 #2 — 비판적 분석 글쓰기", en: "Essay #2 — critical analysis writing", ja: "エッセイ #2 — 批判的分析の執筆", zh: "论文 #2 — 批判性分析写作", es: "Ensayo #2 — análisis crítico" },
-  { ko: "비판적 사고와 글쓰기", en: "Critical Thinking & Writing", ja: "批判的思考と文章作法", zh: "批判性思维与写作", es: "Pensamiento crítico y escritura" },
-  { ko: "1500자, 한글", en: "1500 chars, Korean", ja: "1500字、ハングル", zh: "1500 字,韩文", es: "1500 caracteres, coreano" },
-  { ko: "UX 리서치 설계 보고서", en: "UX research design report", ja: "UXリサーチ設計レポート", zh: "用户研究设计报告", es: "Informe de diseño de investigación UX" },
-  { ko: "사용자 경험 연구방법론", en: "UX Research Methods", ja: "ユーザー体験リサーチ方法論", zh: "用户体验研究方法", es: "Metodología de investigación UX" },
-  { ko: "방법론 선택 + 표본 계획", en: "Choose method + sample plan", ja: "方法論選定 + 標本計画", zh: "选择方法 + 抽样计划", es: "Elige método + plan de muestra" },
-  { ko: "디자인 사상사 — 독서 노트 #4", en: "Design history — reading notes #4", ja: "デザイン思想史 — 読書ノート #4", zh: "设计思想史 — 读书笔记 #4", es: "Historia del diseño — notas #4" },
-  { ko: "디자인 사상사", en: "Design History", ja: "デザイン思想史", zh: "设计思想史", es: "Historia del diseño" },
-  { ko: "Bauhaus 챕터", en: "Bauhaus chapter", ja: "バウハウスの章", zh: "包豪斯章节", es: "Capítulo Bauhaus" },
-  { ko: "인터랙티브 미디어 디자인", en: "Interactive Media Design", ja: "インタラクティブメディアデザイン", zh: "交互媒体设计", es: "Diseño de medios interactivos" },
-  { ko: "팀 프로젝트 중간 발표", en: "Team project mid-presentation", ja: "チームプロジェクト中間発表", zh: "团队项目中期演示", es: "Presentación intermedia del equipo" },
-  { ko: "10분, 슬라이드 + 데모", en: "10 min, slides + demo", ja: "10分、スライド + デモ", zh: "10 分钟,幻灯片 + 演示", es: "10 min, diapositivas + demo" },
-  { ko: "Figma + 영상 30초 첨부", en: "Attach Figma + 30s video", ja: "Figma + 30秒の動画を添付", zh: "附 Figma + 30 秒视频", es: "Adjunta Figma + video de 30 s" },
-  { ko: "1~5강 범위 · 객관식 + 단답형", en: "Lectures 1–5 · multiple choice + short answer", ja: "第1〜5講 · 選択肢 + 短答", zh: "1–5 讲 · 选择 + 简答", es: "Clases 1–5 · opción múltiple + corta" },
 
   // Notes / wiki demo content
   { ko: "·드래그해 자유롭게 배치하거나 그리드로 정렬하세요", en: "· Drag freely or align to a grid", ja: "·ドラッグして自由に配置・グリッドに整列", zh: "· 自由拖动或对齐到网格", es: "· Arrastra o alinea a la cuadrícula" },
@@ -389,7 +364,6 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "프로필 페이지 — 통합 통계 추가\n주간 완료 수, 메모 수, 위키 수정 수", en: "Profile page — add unified stats\nWeekly done, notes, wiki edits", ja: "プロフィールページ — 統計を追加\n週次の完了数・メモ数・ウィキ編集数", zh: "资料页 — 加入汇总统计\n本周完成数、备忘数、笔记编辑数", es: "Página de perfil — añadir estadísticas\nCompletadas semanales, notas, ediciones" },
 
   // Tasks page extras
-  { ko: "AI 정리", en: "AI organize", ja: "AI整理", zh: "AI 整理", es: "Organizar con IA" },
   { ko: "모두 미루기", en: "Postpone all", ja: "すべて延期", zh: "全部推迟", es: "Posponer todo" },
   { ko: "시간순", en: "By time", ja: "時間順", zh: "按时间", es: "Por tiempo" },
   { ko: "나중에", en: "Later", ja: "後で", zh: "稍后", es: "Más tarde" },
@@ -406,7 +380,6 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "Apple Calendar에 추가", en: "Add to Apple Calendar", ja: "Apple Calendarに追加", zh: "添加到 Apple Calendar", es: "Añadir a Apple Calendar" },
   { ko: "새 작업 추가… 또는 검색하기", en: "Add task… or search", ja: "タスク追加…または検索", zh: "添加任务…或搜索", es: "Añadir tarea… o buscar" },
   { ko: "무엇을 해야 하나요? — '내일 3시 디자인 리뷰' 처럼 입력해보세요", en: "What needs doing? — try '3pm design review tomorrow'", ja: "何をすべきですか？ — 例：「明日15時 デザインレビュー」", zh: "需要做什么？— 试试“明天下午3点设计评审”", es: "¿Qué hay que hacer? — p. ej., 'Revisión mañana a las 3pm'" },
-  { ko: "AI가 작업을 중요도 순으로 정리했어요", en: "AI sorted tasks by priority", ja: "AIが優先度順にタスクを整理しました", zh: "AI 已按优先级排序任务", es: "IA ordenó tareas por prioridad" },
   { ko: "Q4 콘텐츠 캘린더 초안", en: "Q4 content calendar draft", ja: "Q4コンテンツカレンダー草案", zh: "Q4 内容日历草稿", es: "Borrador del calendario Q4" },
   { ko: "팀", en: "Team", ja: "チーム", zh: "团队", es: "Equipo" },
   { ko: "랜딩 페이지 카피 2차 수정", en: "Landing page copy — 2nd pass", ja: "ランディングコピー第2稿", zh: "落地页文案二稿", es: "Copy del landing — 2ª pasada" },
@@ -448,8 +421,6 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "더보기", en: "More", ja: "もっと見る", zh: "更多", es: "Más" },
   { ko: "메뉴 열기", en: "Open menu", ja: "メニューを開く", zh: "打开菜单", es: "Abrir menú" },
   { ko: "Apple Calendar 파일을 만들었어요", en: "Apple Calendar file created", ja: "Apple Calendarファイルを作成しました", zh: "Apple Calendar 文件已创建", es: "Archivo de Apple Calendar creado" },
-  { ko: "서울과기대 e-Class에서 동기화됨", en: "Synced from SeoulTech e-Class", ja: "SeoulTech e-Classから同期", zh: "已从首尔科技 e-Class 同步", es: "Sincronizado desde e-Class SeoulTech" },
-  { ko: "시험 / 큰 일정 — e-Class 강의계획서", en: "Exam / major event — e-Class syllabus", ja: "試験/大きな予定 — e-Classシラバス", zh: "考试/大型日程 — e-Class 课程表", es: "Examen / evento importante — e-Class" },
   { ko: "시험·발표", en: "Exam · Presentation", ja: "試験・発表", zh: "考试·演示", es: "Examen · Presentación" },
   { ko: "다른 키워드로 시도해보세요", en: "Try a different keyword", ja: "別のキーワードで試してみてください", zh: "请尝试其他关键词", es: "Prueba otra palabra clave" },
   { ko: '"에 대한 결과가 없어요', en: '" — no results', ja: '"の結果はありません', zh: '"没有结果', es: '" — sin resultados' },
@@ -492,10 +463,8 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "플랜", en: "Plan", ja: "プラン", zh: "套餐", es: "Plan" },
   { ko: "월 5,900원", en: "$4.90 / mo", ja: "月590円", zh: "每月 5.90 美元", es: "$4.90 / mes" },
   { ko: "무제한 프로젝트", en: "Unlimited projects", ja: "無制限プロジェクト", zh: "无限项目", es: "Proyectos ilimitados" },
-  { ko: "e-Class 자동 동기화", en: "e-Class auto sync", ja: "e-Class 自動同期", zh: "e-Class 自动同步", es: "Sincronización automática e-Class" },
   { ko: "팀 협업 (베타)", en: "Team collaboration (beta)", ja: "チームコラボ (ベータ)", zh: "团队协作 (Beta)", es: "Colaboración (beta)" },
   { ko: "연결 전", en: "Not connected", ja: "未接続", zh: "未连接", es: "Sin conectar" },
-  { ko: "e-Class 프로젝트", en: "e-Class project", ja: "e-Classプロジェクト", zh: "e-Class 项目", es: "Proyecto e-Class" },
   { ko: "로 자동 동기화됩니다.", en: " syncs automatically.", ja: " に自動同期されます。", zh: " 会自动同步。", es: " se sincroniza automáticamente." },
   { ko: "아이디", en: "ID", ja: "ID", zh: "账号", es: "Usuario" },
   { ko: "연결 저장", en: "Save connection", ja: "接続を保存", zh: "保存连接", es: "Guardar conexión" },
@@ -510,26 +479,14 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "현재 비밀번호", en: "Current password", ja: "現在のパスワード", zh: "当前密码", es: "Contraseña actual" },
   { ko: "새 비밀번호", en: "New password", ja: "新しいパスワード", zh: "新密码", es: "Nueva contraseña" },
   { ko: "새 비밀번호 확인", en: "Confirm new password", ja: "新しいパスワード(確認)", zh: "确认新密码", es: "Confirmar nueva contraseña" },
-  { ko: "이메일로 재설정", en: "Reset via email", ja: "メールで再設定", zh: "通过邮箱重置", es: "Restablecer por correo" },
   { ko: "비밀번호 변경", en: "Change password", ja: "パスワード変更", zh: "更改密码", es: "Cambiar contraseña" },
   { ko: "이메일 알림", en: "Email notifications", ja: "メール通知", zh: "邮件通知", es: "Notificaciones por correo" },
-  { ko: "주간 요약 발송", en: "Send weekly summary", ja: "週次サマリーを送信", zh: "发送每周摘要", es: "Enviar resumen semanal" },
   { ko: "데스크톱 푸시", en: "Desktop push", ja: "デスクトップ通知", zh: "桌面推送", es: "Push de escritorio" },
   { ko: "리마인더만", en: "Reminders only", ja: "リマインダーのみ", zh: "仅提醒", es: "Solo recordatorios" },
-  { ko: "Connected·양방향 동기화", en: "Connected · two-way sync", ja: "接続済み・双方向同期", zh: "已连接 · 双向同步", es: "Conectado · sincronización bidireccional" },
-  { ko: "연결 안 됨", en: "Not connected", ja: "未接続", zh: "未连接", es: "Sin conectar" },
-  { ko: "Slack 통합", en: "Slack integration", ja: "Slack 統合", zh: "Slack 集成", es: "Integración Slack" },
-  { ko: "2단계 인증 & 세션", en: "2FA & sessions", ja: "2段階認証 & セッション", zh: "二步验证与会话", es: "2FA y sesiones" },
-  { ko: "로그인 보안과 활성 기기를 관리합니다", en: "Manage login security and active devices", ja: "ログインセキュリティと利用デバイスを管理", zh: "管理登录安全与活动设备", es: "Administra la seguridad y dispositivos" },
-  { ko: "2단계 인증", en: "Two-factor authentication", ja: "2段階認証", zh: "二步验证", es: "Autenticación en dos pasos" },
-  { ko: "로그인 시 추가 인증을 요청합니다", en: "Requires extra verification on sign-in", ja: "ログイン時に追加認証を要求", zh: "登录时要求额外验证", es: "Pide verificación extra al iniciar sesión" },
-  { ko: "설정 안 됨", en: "Not set up", ja: "未設定", zh: "未设置", es: "Sin configurar" },
   { ko: "활성 세션", en: "Active sessions", ja: "アクティブセッション", zh: "活动会话", es: "Sesiones activas" },
   { ko: "현재 이 기기 포함 2개 기기에서 로그인됨", en: "Signed in on 2 devices including this one", ja: "本機を含む2台でログイン中", zh: "包括本设备共 2 台已登录", es: "Conectado en 2 dispositivos incluido este" },
   { ko: "전체 보기", en: "View all", ja: "すべて表示", zh: "查看全部", es: "Ver todo" },
   { ko: "Sign out/계정 관리", en: "Sign out / manage account", ja: "ログアウト/アカウント管理", zh: "退出登录 / 管理账号", es: "Cerrar sesión / gestionar cuenta" },
-  { ko: "이 기기에서 세션을 종료하거나 계정을 전환합니다", en: "End session on this device or switch accounts", ja: "本機のセッション終了またはアカウント切替", zh: "在本设备结束会话或切换账号", es: "Cierra sesión o cambia de cuenta" },
-  { ko: "계정 변경", en: "Switch account", ja: "アカウント切替", zh: "切换账号", es: "Cambiar cuenta" },
 
   // Projects page
   { ko: "지금 동기화", en: "Sync now", ja: "今すぐ同期", zh: "立即同步", es: "Sincronizar ahora" },
@@ -578,7 +535,6 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "홈 위젯", en: "Home widgets", ja: "ホームウィジェット", zh: "主页小组件", es: "Widgets de inicio" },
   { ko: "홈 화면에 표시할 위젯을 선택하세요", en: "Choose widgets to show on the home screen", ja: "ホームに表示するウィジェットを選択", zh: "选择主页显示的小组件", es: "Elige los widgets del inicio" },
   { ko: "알림 & 동기화", en: "Notifications & Sync", ja: "通知 & 同期", zh: "通知与同步", es: "Notificaciones y sincronización" },
-  { ko: "발송 안 함", en: "Not sending", ja: "送信しない", zh: "不发送", es: "Sin enviar" },
   { ko: "백그라운드 푸시 알림", en: "Background push notifications", ja: "バックグラウンドプッシュ通知", zh: "后台推送通知", es: "Notificaciones push en segundo plano" },
   { ko: "꺼짐", en: "Off", ja: "オフ", zh: "关闭", es: "Desactivado" },
   { ko: "켜짐", en: "On", ja: "オン", zh: "开启", es: "Activado" },
@@ -592,7 +548,6 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "로그아웃 중…", en: "Signing out…", ja: "ログアウト中…", zh: "退出中…", es: "Cerrando sesión…" },
   { ko: "잠시 후 로그인 화면으로 이동합니다", en: "Redirecting to sign-in…", ja: "まもなくログイン画面へ移動します", zh: "即将跳转到登录页", es: "Redirigiendo al inicio de sesión…" },
   { ko: "계정이 삭제됐어요", en: "Account deleted", ja: "アカウントが削除されました", zh: "账号已删除", es: "Cuenta eliminada" },
-  { ko: "복구는 30일 이내에만 가능합니다", en: "Recovery is only possible within 30 days", ja: "復旧は30日以内のみ可能です", zh: "只能在 30 天内恢复", es: "La recuperación es posible solo en 30 días" },
   { ko: "계정 삭제 실패", en: "Failed to delete account", ja: "アカウントの削除に失敗", zh: "账号删除失败", es: "Error al eliminar la cuenta" },
   { ko: "이 기기에서 세션만 종료", en: "Sign out from this device only", ja: "このデバイスのセッションのみ終了", zh: "仅退出本设备", es: "Cerrar sesión solo en este dispositivo" },
   { ko: "데이터는 클라우드에 그대로 유지", en: "Data stays safely in the cloud", ja: "データはクラウドにそのまま保持", zh: "数据安全保留在云端", es: "Los datos se conservan en la nube" },
@@ -600,13 +555,9 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "이 기기에서 세션을 종료합니다. 데이터는 그대로 유지돼요.", en: "Ends your session on this device. Your data stays safe.", ja: "本機のセッションを終了します。データはそのまま保持されます。", zh: "将在本设备终止会话，数据安全保留。", es: "Cierra la sesión en este dispositivo. Tus datos permanecen seguros." },
   { ko: "계정과 모든 데이터를 영구 삭제합니다. 되돌릴 수 없습니다.", en: "Permanently deletes your account and all data. This cannot be undone.", ja: "アカウントとすべてのデータを完全に削除します。取り消せません。", zh: "将永久删除您的账号和所有数据，无法撤销。", es: "Elimina permanentemente tu cuenta y todos los datos. Esta acción no se puede deshacer." },
   { ko: "이 작업은 되돌릴 수 없습니다.", en: "This action cannot be undone.", ja: "この操作は元に戻せません。", zh: "此操作无法撤销。", es: "Esta acción no se puede deshacer." },
-  { ko: "계정과 함께 모든 작업·노트·위키·북마크·메모·e-Class 연결이 영구 삭제됩니다. 30일 이내에는 같은 이메일로 복구 요청을 보낼 수 있습니다.", en: "Your account and all tasks, notes, wiki, bookmarks, memos, and e-Class connections will be permanently deleted. You can request recovery within 30 days using the same email.", ja: "アカウントとすべてのタスク・ノート・ウィキ・ブックマーク・メモ・e-Class連携が完全削除されます。30日以内は同じメールで復旧申請できます。", zh: "您的账号及所有任务、笔记、Wiki、书签、备忘录、e-Class 连接将被永久删除。30 天内可用同一邮箱申请恢复。", es: "Tu cuenta y todas las tareas, notas, wikis, marcadores, memos y conexiones e-Class se eliminarán permanentemente. Puedes solicitar recuperación en 30 días con el mismo correo." },
   { ko: "확인을 위해 이메일을 입력하세요", en: "Enter your email to confirm", ja: "確認のためメールアドレスを入力してください", zh: "请输入邮箱以确认", es: "Ingresa tu correo para confirmar" },
   { ko: "이메일이 일치하지 않습니다", en: "Email does not match", ja: "メールアドレスが一致しません", zh: "邮箱不匹配", es: "El correo no coincide" },
-  { ko: "인증 코드를 이메일로 발송했어요", en: "Verification code sent to email", ja: "認証コードをメールで送信しました", zh: "验证码已发送至邮箱", es: "Código enviado al correo" },
   { ko: "준비 중인 기능이에요", en: "This feature is coming soon", ja: "準備中の機能です", zh: "此功能即将推出", es: "Esta función está en camino" },
-  { ko: "코드가 발송됐어요. 받은편지함을 확인하세요.", en: "Code sent. Check your inbox.", ja: "コードを送信しました。受信トレイをご確認ください。", zh: "验证码已发送，请检查您的收件箱。", es: "Código enviado. Revisa tu bandeja de entrada." },
-  { ko: "발송됨", en: "Sent", ja: "送信済み", zh: "已发送", es: "Enviado" },
 
   // Session management
   { ko: "로그인된 기기 목록입니다", en: "List of signed-in devices", ja: "ログイン中のデバイス一覧", zh: "已登录设备列表", es: "Lista de dispositivos conectados" },
@@ -614,12 +565,6 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "다른 기기의 세션을 강제로 종료하려면 비밀번호를 변경하세요.", en: "Change your password to force-sign-out other devices.", ja: "他デバイスのセッションを強制終了するにはパスワードを変更してください。", zh: "若要强制退出其他设备，请更改密码。", es: "Cambia tu contraseña para cerrar sesión en otros dispositivos." },
   { ko: "이 기기에서 로그아웃", en: "Sign out this device", ja: "このデバイスでログアウト", zh: "从本设备退出", es: "Cerrar sesión en este dispositivo" },
 
-  // 2FA setup
-  { ko: "2단계 인증 설정", en: "Set up 2FA", ja: "2段階認証の設定", zh: "设置二步验证", es: "Configurar 2FA" },
-  { ko: "로그인 시 추가 인증 방법을 선택하세요", en: "Choose an extra verification method for sign-in", ja: "ログイン時の追加認証方法を選択", zh: "选择登录的额外验证方式", es: "Elige un método de verificación adicional" },
-  { ko: "이메일 인증", en: "Email verification", ja: "メール認証", zh: "邮箱验证", es: "Verificación por correo" },
-  { ko: "인증 앱 (TOTP)", en: "Authenticator app (TOTP)", ja: "認証アプリ (TOTP)", zh: "身份验证器 (TOTP)", es: "App de autenticación (TOTP)" },
-  { ko: "Google Authenticator 등 사용 (준비 중)", en: "Use Google Authenticator etc. (coming soon)", ja: "Google Authenticator等を使用 (準備中)", zh: "使用 Google Authenticator 等 (即将推出)", es: "Usa Google Authenticator, etc. (próximamente)" },
 
   // Password section
   { ko: "8자 이상, 영문 + 숫자 조합", en: "8+ chars, letters + numbers", ja: "8文字以上、英字+数字", zh: "8位以上，含字母和数字", es: "8+ caracteres, letras + números" },
@@ -630,7 +575,6 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "비밀번호가 일치하지 않아요", en: "Passwords don't match", ja: "パスワードが一致しません", zh: "密码不匹配", es: "Las contraseñas no coinciden" },
   { ko: "일치합니다", en: "Passwords match", ja: "一致しています", zh: "密码匹配", es: "Las contraseñas coinciden" },
   { ko: "이메일 정보가 없어요", en: "No email on file", ja: "メールが登録されていません", zh: "未找到邮箱信息", es: "No hay correo registrado" },
-  { ko: "재설정 메일을 발송했어요", en: "Reset email sent", ja: "再設定メールを送信しました", zh: "重置邮件已发送", es: "Correo de restablecimiento enviado" },
   { ko: "현재 비밀번호 입력", en: "Enter current password", ja: "現在のパスワードを入力", zh: "输入当前密码", es: "Ingresa la contraseña actual" },
   { ko: "감추기", en: "Hide", ja: "隠す", zh: "隐藏", es: "Ocultar" },
   { ko: "보이기", en: "Show", ja: "表示する", zh: "显示", es: "Mostrar" },
@@ -709,9 +653,6 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "마지막 수정", en: "Last edited", ja: "最終編集", zh: "最后编辑", es: "Última edición" },
   { ko: "작성자", en: "Author", ja: "作成者", zh: "作者", es: "Autor" },
   { ko: "공개 범위", en: "Visibility", ja: "公開範囲", zh: "可见范围", es: "Visibilidad" },
-  { ko: "비공개", en: "Private", ja: "非公開", zh: "私人", es: "Privado" },
-  { ko: "초대된 사람만 볼 수 있음", en: "Only invited people can view", ja: "招待された人だけが見られます", zh: "只有受邀者可查看", es: "Solo los invitados pueden ver" },
-  { ko: "실시간 정보", en: "Live info", ja: "リアルタイム情報", zh: "实时信息", es: "Info en tiempo real" },
   { ko: "구성", en: "Composition", ja: "構成", zh: "组成", es: "Composición" },
   { ko: "단어", en: "Words", ja: "単語数", zh: "字数", es: "Palabras" },
   { ko: "글자", en: "Chars", ja: "文字数", zh: "字符数", es: "Caracteres" },
@@ -733,20 +674,8 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "하위 페이지도 복제", en: "Also duplicate child pages", ja: "子ページも複製", zh: "同时复制子页面", es: "Duplicar también páginas hijas" },
   { ko: "하위 페이지 없음", en: "No child pages", ja: "子ページなし", zh: "无子页面", es: "Sin páginas hijas" },
 
-  // Share dialog
-  { ko: "이 페이지에 접근할 수 있는 사람을 관리합니다", en: "Manage who can access this page", ja: "このページにアクセスできる人を管理します", zh: "管理可以访问此页面的人", es: "Gestiona quién puede acceder a esta página" },
-  { ko: "이메일로 초대", en: "Invite by email", ja: "メールで招待", zh: "通过邮箱邀请", es: "Invitar por correo" },
-  { ko: "읽기 전용", en: "View only", ja: "閲覧のみ", zh: "仅查看", es: "Solo lectura" },
-  { ko: "편집 가능", en: "Can edit", ja: "編集可能", zh: "可编辑", es: "Puede editar" },
-  { ko: "소유자", en: "Owner", ja: "オーナー", zh: "所有者", es: "Propietario" },
   { ko: "읽기", en: "Viewer", ja: "閲覧者", zh: "查看者", es: "Visor" },
   { ko: "편집", en: "Editor", ja: "編集者", zh: "编辑者", es: "Editor" },
-  { ko: "일반 액세스", en: "General access", ja: "一般アクセス", zh: "常规访问", es: "Acceso general" },
-  { ko: "링크 있는 모든 사람", en: "Anyone with the link", ja: "リンクを持つすべての人", zh: "任何有链接的人", es: "Cualquiera con el enlace" },
-  { ko: "링크를 가진 사람은 누구나 읽을 수 있어요", en: "Anyone with the link can read", ja: "リンクを持つ人なら誰でも読めます", zh: "任何有链接的人都可以阅读", es: "Cualquiera con el enlace puede leer" },
-  { ko: "공개 (검색 허용)", en: "Public (searchable)", ja: "公開 (検索可)", zh: "公开 (可搜索)", es: "Público (indexable)" },
-  { ko: "검색엔진과 모든 인터넷 사용자에게 공개돼요", en: "Visible to search engines and all internet users", ja: "検索エンジンと全てのインターネットユーザーに公開されます", zh: "对搜索引擎和所有互联网用户可见", es: "Visible para motores de búsqueda y todos los usuarios de internet" },
-  { ko: "링크 복사", en: "Copy link", ja: "リンクをコピー", zh: "复制链接", es: "Copiar enlace" },
 
   // Task detail dialog
   { ko: "날짜 없음", en: "No date", ja: "日付なし", zh: "无日期", es: "Sin fecha" },
@@ -771,20 +700,6 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "제목 키워드와 일치하는 작업이 없어요", en: "No tasks match this heading keyword", ja: "見出しキーワードと一致するタスクがありません", zh: "没有任务匹配此标题关键词", es: "Ninguna tarea coincide con este encabezado" },
   { ko: "제목 키워드와 일치하는 작업 · 자동 매칭", en: "Tasks matching heading keyword · auto-matched", ja: "見出しキーワードと一致するタスク・自動マッチング", zh: "与标题关键词匹配的任务 · 自动匹配", es: "Tareas que coinciden con el encabezado · auto-enlazado" },
 
-  // e-Class extra
-  { ko: "e-Class에서 강의·과제·시험 일정을 자동으로 가져옵니다", en: "Auto-imports course, assignment, and exam schedules from e-Class", ja: "e-Classから講義・課題・試験の日程を自動取得", zh: "自动从 e-Class 导入课程、作业与考试日程", es: "Importa automáticamente horarios de e-Class" },
-  { ko: "학교 e-Class 계정을 연결하면 강의·과제·시험이 e-Class 프로젝트로 자동 동기화됩니다.", en: "Connect your school's e-Class account to auto-sync courses, assignments, and exams.", ja: "学校のe-Classアカウントを連携すると講義・課題・試験がe-Classプロジェクトに自動同期されます。", zh: "连接学校 e-Class 账号后，课程、作业和考试将自动同步到 e-Class 项目。", es: "Conecta tu cuenta e-Class para sincronizar cursos, tareas y exámenes automáticamente." },
-  { ko: "기록 없음", en: "No history", ja: "履歴なし", zh: "无记录", es: "Sin historial" },
-  { ko: "자동 동기화", en: "Auto sync", ja: "自動同期", zh: "自动同步", es: "Sincronización automática" },
-  { ko: "앱 사용 중 5분마다, 백엔드에서 하루 1회", en: "Every 5 min while in use, once per day from backend", ja: "使用中は5分ごと、バックエンドは1日1回", zh: "使用期间每 5 分钟同步，后端每天同步一次", es: "Cada 5 min en uso, una vez al día desde el backend" },
-  { ko: "학교 추가 요청", en: "Request school addition", ja: "学校の追加をリクエスト", zh: "申请添加学校", es: "Solicitar agregar escuela" },
-  { ko: "연결 해제", en: "Disconnect", ja: "接続解除", zh: "断开连接", es: "Desconectar" },
-  { ko: "지원 학교", en: "Supported schools", ja: "対応学校", zh: "支持的学校", es: "Escuelas compatibles" },
-  { ko: "동기화된 강의가 없어요", en: "No synced courses", ja: "同期された講義がありません", zh: "没有同步的课程", es: "No hay cursos sincronizados" },
-  { ko: "강의 접기", en: "Collapse courses", ja: "講義を折りたたむ", zh: "折叠课程", es: "Plegar cursos" },
-  { ko: "강의 보기", en: "Show courses", ja: "講義を表示", zh: "展开课程", es: "Ver cursos" },
-  { ko: "e-Class URL", en: "e-Class URL", ja: "e-Class URL", zh: "e-Class URL", es: "URL de e-Class" },
-  { ko: "학번 또는 ID", en: "Student ID or username", ja: "学籍番号またはID", zh: "学号或用户名", es: "N.º de estudiante o usuario" },
 
   // Wiki export — vault / Obsidian / agent
   { ko: "이 페이지", en: "This page", ja: "このページ", zh: "本页", es: "Esta página" },
@@ -839,5 +754,19 @@ window.__PLANARY_EXTRA_PHRASES = [
   { ko: "모두 완료했어요", en: "All done", ja: "すべて完了しました", zh: "全部完成", es: "Todo listo" },
   { ko: "아직 노트가 없어요", en: "No notes yet", ja: "まだノートがありません", zh: "还没有笔记", es: "Aún no hay notas" },
   { ko: "첫 번째 노트를 만들어 시작해 보세요", en: "Create your first note to get started", ja: "最初のノートを作成して始めましょう", zh: "创建第一篇笔记开始吧", es: "Crea tu primera nota para empezar" },
-  { ko: "입력창은 페이지 상단에 있어요", en: "The input box is at the top of the page", ja: "入力欄はページ上部にあります", zh: "输入框在页面顶部", es: "El campo de entrada está arriba de la página" }
+  { ko: "입력창은 페이지 상단에 있어요", en: "The input box is at the top of the page", ja: "入力欄はページ上部にあります", zh: "输入框在页面顶部", es: "El campo de entrada está arriba de la página" },
+
+  // Wiki move, favorites, account settings
+  { ko: "중요도순 정렬", en: "Sort by priority", ja: "優先度順に並べ替え", zh: "按优先级排序", es: "Ordenar por prioridad" },
+  { ko: "중요도순으로 정렬했어요", en: "Sorted by priority", ja: "優先度順に並べ替えました", zh: "已按优先级排序", es: "Ordenado por prioridad" },
+  { ko: "즐겨찾기 저장 실패", en: "Couldn't save favorites", ja: "お気に入りを保存できませんでした", zh: "收藏保存失败", es: "No se pudieron guardar los favoritos" },
+  { ko: "페이지 복제 실패", en: "Couldn't duplicate the page", ja: "ページを複製できませんでした", zh: "页面复制失败", es: "No se pudo duplicar la página" },
+  { ko: "페이지 이동", en: "Move page", ja: "ページを移動", zh: "移动页面", es: "Mover página" },
+  { ko: "현재 위치", en: "Current location", ja: "現在の場所", zh: "当前位置", es: "Ubicación actual" },
+  { ko: "나만 보기", en: "Only me", ja: "自分のみ", zh: "仅自己可见", es: "Solo yo" },
+  { ko: "작업을 캘린더 파일(.ics)로 내보내는 버튼을 표시합니다", en: "Shows a button that exports tasks as a calendar file (.ics)", ja: "タスクをカレンダーファイル(.ics)に書き出すボタンを表示します", zh: "显示将任务导出为日历文件 (.ics) 的按钮", es: "Muestra un botón para exportar tareas como archivo de calendario (.ics)" },
+  { ko: "로그인 세션", en: "Sign-in session", ja: "ログインセッション", zh: "登录会话", es: "Sesión iniciada" },
+  { ko: "이 기기에서 로그아웃하거나 계정을 탈퇴합니다", en: "Sign out on this device or delete your account", ja: "本機でログアウト、またはアカウントを削除します", zh: "在本设备退出登录或注销账号", es: "Cierra sesión en este dispositivo o elimina tu cuenta" },
+  { ko: "계정과 함께 모든 작업·프로젝트·메모·노트·북마크가 바로 영구 삭제되고, 복구할 수 없습니다.", en: "Your account and all tasks, projects, memos, notes and bookmarks are permanently deleted right away and cannot be recovered.", ja: "アカウントとすべてのタスク・プロジェクト・メモ・ノート・ブックマークが直ちに完全削除され、復元できません。", zh: "您的账号以及所有任务、项目、便签、笔记和书签将立即永久删除，且无法恢复。", es: "Tu cuenta y todas las tareas, proyectos, notas, documentos y marcadores se eliminan de inmediato y no se pueden recuperar." },
+  { ko: "이 프로젝트의 노트가 없습니다.", en: "No notes in this project yet.", ja: "このプロジェクトのノートはありません。", zh: "此项目还没有笔记。", es: "Este proyecto aún no tiene notas." },
 ];

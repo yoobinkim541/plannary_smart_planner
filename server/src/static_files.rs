@@ -86,9 +86,9 @@ async fn send(root: &Path, file: &str, headers: &HeaderMap) -> std::io::Result<O
     };
     let modified = meta.modified()?.duration_since(UNIX_EPOCH).unwrap_or_default().as_millis();
     let etag = format!("W/\"{:x}-{modified:x}\"", meta.len());
-    // Browsers keep a copy but ask before using it, so a deploy shows up at once. Not max-age=0: Cloudflare raises
-    // that to its own browser TTL of four hours.
-    let caching = [(header::CACHE_CONTROL, "no-cache".to_owned()), (header::ETAG, etag.clone())];
+    // Browsers keep a copy but ask before using it, so a deploy shows up at once. `private` keeps Cloudflare from
+    // caching the file: for files it caches, it replaces this header with its own browser TTL of four hours.
+    let caching = [(header::CACHE_CONTROL, "private, no-cache".to_owned()), (header::ETAG, etag.clone())];
     let unchanged = headers
         .get(header::IF_NONE_MATCH)
         .and_then(|v| v.to_str().ok())

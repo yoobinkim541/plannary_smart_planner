@@ -4,7 +4,10 @@
    =========================================================== */
 function WikiPage() {
   const [tree, setTree] = useStateO(() => [...(window.Planary.WIKI_TREE || [])]);
-  const [activeId, setActiveId] = useStateO(() => window.Planary.WIKI_TREE?.[0]?.id || "");
+  const [activeId, setActiveId] = useStateO(() => {
+    const pages = window.Planary.WIKI_TREE || [];
+    return (pages.find((w) => w.id === window.Planary.OPEN_WIKI_PAGE) || pages[0])?.id || "";
+  });
   const [docBlocks, setDocBlocks] = useStateO([]); // sync from <WikiBlocks/>
   const [pendingDelete, setPendingDelete] = useStateO(null); // node being confirmed for deletion
   const [treeMenuFor, setTreeMenuFor] = useStateO(null); // node id whose ··· menu is open
@@ -36,7 +39,6 @@ function WikiPage() {
   const [pageIcons, setPageIcons] = useStateO({});
   const [expanded, setExpanded] = useStateO({ w1: true, w2: true, w5: false, w7: false }); // tree open state
   const [search, setSearch] = useStateO("");
-  const [shareOpen, setShareOpen] = useStateO(false);
   const [coverPanelOpen, setCoverPanelOpen] = useStateO(false);
   const [coverMenuOpen, setCoverMenuOpen] = useStateO(false);
   const [coverImage, setCoverImage] = useStateO(null); // url | null
@@ -48,16 +50,11 @@ function WikiPage() {
   const coverLoadingRef = useRefO(false); // true while syncing from Firestore
   const fileInputRef = useRefO(null);
   const docScrollRef = useRefO(null);
-  const [favorite, setFavorite] = useStateO(false);
   const [moreMenuOpen, setMoreMenuOpen] = useStateO(false);
   const [historyOpen, setHistoryOpen] = useStateO(false);
   const [infoOpen, setInfoOpen] = useStateO(false);
-  const [favorites, setFavorites] = useStateO(() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem("planary.sidebar.favorites") || "[]");
-      return new Set(stored.filter(f => f.wikiId).map(f => f.wikiId));
-    } catch (_) { return new Set(); }
-  });
+  const [moving, setMoving] = useStateO(null); // node being moved with the dialog
+  const favoriteIds = useFavoritePages();
   const [exportMenuOpen, setExportMenuOpen] = useStateO(false);
   const [importOpen, setImportOpen] = useStateO(false);
   const [pageSwitching, setPageSwitching] = useStateO(false);
@@ -75,6 +72,7 @@ function WikiPage() {
     return { byId, childrenByParent };
   }, [tree]);
   const active = pageIndex.byId.get(activeId) || tree[0] || { id: "", title: "", icon: "📄", tags: [], parent: null };
+  const editedAt = window.Planary.WIKI_PAGES?.[active.id]?.updatedAt || null;
   const activeIcon = pageIcons[activeId] !== undefined ? pageIcons[activeId] : active.icon;
   const [tagInputOpen, setTagInputOpen] = useStateO(false);
   const [tagDraft, setTagDraft] = useStateO("");
@@ -88,7 +86,10 @@ function WikiPage() {
       detail: { id: activeId, patch: { icon: v } },
     }));
   };
-  useEffectO(() => { activeIdRef.current = activeId; }, [activeId]);
+  useEffectO(() => {
+    activeIdRef.current = activeId;
+    window.Planary.OPEN_WIKI_PAGE = activeId; // come back to this page after visiting another screen
+  }, [activeId]);
   const selectWikiPage = React.useCallback((id) => {
     if (!id || id === activeIdRef.current) return;
     activeIdRef.current = id;
@@ -112,20 +113,11 @@ function WikiPage() {
       chain.unshift(cur);
       cur = cur.parent ? pageIndex.byId.get(cur.parent) : null;
     }
-    const headingText = docBlocks
-      .filter((b) => /^h[1-3]$/.test(b.type || ""))
-      .map((b) => String(b.content || "").replace(/<[^>]+>/g, "").trim())
-      .filter(Boolean);
-    const inferred = new Set([
-      ...chain.slice(0, -1).map((w) => w.title),
-      ...headingText.slice(0, 2),
-      ...(Array.isArray(active.tags) ? active.tags : []),
-    ]);
     return {
       section: chain.length > 1 ? chain[chain.length - 2].title : "워크스페이스",
-      tags: [...inferred].filter(Boolean).slice(0, 4),
+      tags: active.tags || [],
     };
-  }, [activeId, tree, docBlocks]);
+  }, [activeId, tree]);
   useEffectO(() => {
     setTitleDraft(active.title || "");
     setTagInputOpen(false);
@@ -310,13 +302,18 @@ function WikiPage() {
   const addPage = (parent, type) => {
     const id = `w${Date.now()}${Math.random().toString(36).slice(2, 6)}`;
     const presets = {
-      blank:    { icon: "📄", title: "새 페이지" },
-      meeting:  { icon: "🗓️", title: "회의록", body: "헤더에 일시·참석자, 본문에 안건·결정·액션 아이템" },
-      research: { icon: "🔬", title: "리서치 노트", body: "가설 · 방법 · 결과 · 다음 단계" },
-      okr:      { icon: "🎯", title: "OKR & 마일스톤", body: "분기 목표와 핵심 결과" },
+      blank:    { icon: "📄", title: "새 페이지", sections: [] },
+      meeting:  { icon: "🗓️", title: "회의록", sections: ["일시 · 참석자", "안건", "결정 사항", "액션 아이템"] },
+      research: { icon: "🔬", title: "리서치 노트", sections: ["가설", "방법", "결과", "다음 단계"] },
+      okr:      { icon: "🎯", title: "OKR & 마일스톤", sections: ["분기 목표", "핵심 결과", "마일스톤"] },
     };
     const preset = presets[type] || presets.blank;
+    const blocks = preset.sections.flatMap((content, i) => [
+      { id: `b${id}h${i}`, type: "h2", content },
+      { id: `b${id}p${i}`, type: "p", content: "" },
+    ]);
     const newNode = { id, title: preset.title, icon: preset.icon, parent: parent || null, tags: [], orderIndex: Date.now() };
+    if (blocks.length) window.Planary.WIKI_PAGES = { ...window.Planary.WIKI_PAGES, [id]: { ...newNode, blocks } };
     setTree((prev) => [...prev, newNode]);
     if (parent) setExpanded((prev) => ({ ...prev, [parent]: true }));
     setActiveId(id);
@@ -325,6 +322,10 @@ function WikiPage() {
     window.dispatchEvent(new CustomEvent("planary:create-wiki-page", {
       detail: { clientId: id, title: preset.title, parentId: parent || null },
     }));
+    window.dispatchEvent(new CustomEvent("planary:update-wiki-page-meta", {
+      detail: { id, patch: { icon: preset.icon } },
+    }));
+    if (blocks.length) window.dispatchEvent(new CustomEvent("planary:save-wiki-blocks", { detail: { id, blocks } }));
     window.Planary.toast?.({ type: "ok", title: "새 페이지가 추가됐어요", ttl: 1800 });
   };
 
@@ -382,43 +383,28 @@ function WikiPage() {
     return false;
   };
 
+  // position: "before" | "after" the target, or "inside" it (last child; target null = top level).
   const moveNode = (sourceId, targetId, position) => {
     if (sourceId === targetId) return;
-    if (isDescendantOf(sourceId, targetId)) {
+    if (targetId && isDescendantOf(sourceId, targetId)) {
       window.Planary.toast?.({ type: "err", title: "하위 페이지로 이동할 수 없어요" });
       return;
     }
-    setTree((prev) => {
-      const src = prev.find((w) => w.id === sourceId);
-      const tgt = prev.find((w) => w.id === targetId);
-      if (!src || !tgt) return prev;
-      const without = prev.filter((w) => w.id !== sourceId);
-      let newParent = position === "inside" ? targetId : (tgt.parent || null);
-      const newSrc = { ...src, parent: newParent };
-      const out = [];
-      let inserted = false;
-      if (position === "inside") {
-        // place at end
-        out.push(...without, newSrc);
-        inserted = true;
-      } else {
-        const anchor = position === "before" ? "before" : "after";
-        for (const w of without) {
-          if (anchor === "before" && w.id === targetId && !inserted) {
-            out.push(newSrc); inserted = true;
-          }
-          out.push(w);
-          if (anchor === "after" && w.id === targetId && !inserted) {
-            out.push(newSrc); inserted = true;
-          }
-        }
-        if (!inserted) out.push(newSrc);
-      }
-      return out;
+    const parent = position === "inside" ? targetId : (pageIndex.byId.get(targetId).parent || null);
+    const next = tree.filter((w) => w.id !== sourceId);
+    const at = position === "inside"
+      ? next.length
+      : next.findIndex((w) => w.id === targetId) + (position === "after" ? 1 : 0);
+    next.splice(at, 0, { ...pageIndex.byId.get(sourceId), parent });
+    let order = 0;
+    const moved = next.map((w) => (w.parent || null) === parent ? { ...w, orderIndex: ++order } : w);
+    setTree(moved);
+    moved.forEach((w) => {
+      if (w.id !== sourceId && w.orderIndex === pageIndex.byId.get(w.id).orderIndex) return;
+      const patch = { orderIndex: w.orderIndex, ...(w.id === sourceId ? { parentId: parent } : {}) };
+      window.dispatchEvent(new CustomEvent("planary:update-wiki-page-meta", { detail: { id: w.id, patch } }));
     });
-    if (position === "inside") {
-      setExpanded((prev) => ({ ...prev, [targetId]: true }));
-    }
+    if (parent) setExpanded((prev) => ({ ...prev, [parent]: true }));
     window.Planary.toast?.({ type: "ok", title: "페이지가 이동됐어요", ttl: 1800 });
   };
 
@@ -921,16 +907,7 @@ function WikiPage() {
             >
               <Icon name="list" size={12} />목차
             </button>
-            <span className="chip"><Icon name="clock" size={10} />12분 전</span>
-            <div style={{ position: "relative" }}>
-              <button
-                className="btn btn-sm btn-ghost"
-                data-comment-anchor="03bfe54937-button-603-13"
-                onClick={() => setShareOpen(true)}>
-                
-                <Icon name="share" size={12} />공유
-              </button>
-            </div>
+            {editedAt && <span className="chip" title="마지막 수정"><Icon name="clock" size={10} />{formatAgo(editedAt)}</span>}
             <div style={{ position: "relative" }}>
               <button
                 className="btn btn-sm btn-ghost"
@@ -966,42 +943,25 @@ function WikiPage() {
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 12, fontWeight: 500, color: "var(--text-hi)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{active.title}</div>
-                        <div style={{ fontSize: 10, color: "var(--text-faint)" }}>마지막 수정 · 12분 전</div>
+                        {editedAt && (
+                          <div style={{ fontSize: 10, color: "var(--text-faint)" }}>
+                            <span>마지막 수정</span> · <span>{formatAgo(editedAt)}</span>
+                          </div>
+                        )}
                       </div>
                     </div>
                     <div className="popover-sep" />
                     <div
                       className="popover-item"
-                      onClick={() => {
-                        setMoreMenuOpen(false);
-                        const next = new Set(favorites);
-                        const isFav = favorites.has(activeId);
-                        if (isFav) next.delete(activeId); else next.add(activeId);
-                        setFavorites(next);
-                        try {
-                          const stored = JSON.parse(localStorage.getItem("planary.sidebar.favorites") || "[]");
-                          const filtered = stored.filter(f => f.wikiId !== activeId);
-                          if (!isFav) filtered.push({ id: `wiki_${activeId}`, name: active.title, target: "wiki", wikiId: activeId });
-                          localStorage.setItem("planary.sidebar.favorites", JSON.stringify(filtered));
-                          window.dispatchEvent(new Event("planary:favorites-changed"));
-                        } catch (_) {}
-                        window.Planary.toast?.({
-                          type: "ok",
-                          title: isFav ? "즐겨찾기에서 제거됨" : "즐겨찾기에 추가됨",
-                          sub: active.title,
-                        });
-                      }}
+                      onClick={() => { setMoreMenuOpen(false); toggleFavoritePage(active); }}
                     >
-                      <Icon name="star" size={14} style={favorites.has(activeId) ? { color: "var(--warn)", fill: "var(--warn)" } : undefined} />
-                      <span style={{ flex: 1 }}>{favorites.has(activeId) ? "즐겨찾기에서 제거" : "즐겨찾기에 추가"}</span>
+                      <Icon name="star" size={14} style={favoriteIds.includes(activeId) ? { color: "var(--warn)", fill: "var(--warn)" } : undefined} />
+                      <span style={{ flex: 1 }}>{favoriteIds.includes(activeId) ? "즐겨찾기에서 제거" : "즐겨찾기에 추가"}</span>
                     </div>
                     <div className="popover-item" onClick={() => { setMoreMenuOpen(false); setDuplicating({ node: active }); }}>
                       <Icon name="copy" size={14} />페이지 복제
                     </div>
-                    <div className="popover-item" onClick={() => { setMoreMenuOpen(false); navigator.clipboard?.writeText(`https://planary.app/w/${active.id}`); window.Planary.toast?.({ type: "ok", title: "링크가 복사됐어요" }); }}>
-                      <Icon name="link" size={14} />링크 복사
-                    </div>
-                    <div className="popover-item" onClick={() => { setMoreMenuOpen(false); window.Planary.toast?.({ type: "info", title: "이동 패널을 열었어요" }); }}>
+                    <div className="popover-item" onClick={() => { setMoreMenuOpen(false); setMoving(active); }}>
                       <Icon name="folder" size={14} />이동
                       <Icon name="chevronRight" size={11} style={{ marginLeft: "auto", color: "var(--text-faint)" }} />
                     </div>
@@ -1011,7 +971,6 @@ function WikiPage() {
                     </div>
                     <div className="popover-item" onClick={() => { setMoreMenuOpen(false); setHistoryOpen(true); }}>
                       <Icon name="clock" size={14} />수정 이력
-                      <span style={{ marginLeft: "auto", fontSize: 10, color: "var(--text-faint)" }}>12</span>
                     </div>
                     <div
                       className="popover-item"
@@ -1046,7 +1005,7 @@ function WikiPage() {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
             <span className="chip chip-accent"><Icon name="book" size={10} />{currentPageMeta.section}</span>
-            {currentPageMeta.tags.map((tag) => <span key={tag} className="tag">#{tag}</span>)}
+            {currentPageMeta.tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}
             {tagInputOpen ? (
               <span className="wiki-tag-input-chip">
                 <Icon name="hash" size={10} />
@@ -1117,11 +1076,19 @@ function WikiPage() {
             </div>
           </aside>}
       </div>
-      {shareOpen && <ShareDialog onClose={() => setShareOpen(false)} title={active.title} />}
+      {moving && (
+        <MovePageDialog
+          node={moving}
+          tree={tree}
+          excluded={new Set(collectDescendants(moving.id))}
+          onClose={() => setMoving(null)}
+          onMove={(parentId) => { moveNode(moving.id, parentId, "inside"); setMoving(null); }}
+        />
+      )}
       {historyOpen && <VersionHistoryDialog onClose={() => setHistoryOpen(false)} page={active} onRestore={(blocks) => {
         window.dispatchEvent(new CustomEvent("planary:wiki-restore", { detail: { id: active.id, blocks } }));
       }} />}
-      {infoOpen && <PageInfoDialog onClose={() => setInfoOpen(false)} page={active} favorites={favorites} />}
+      {infoOpen && <PageInfoDialog onClose={() => setInfoOpen(false)} page={active} blocks={docBlocks} isFavorite={favoriteIds.includes(activeId)} />}
       {exportMenuOpen && <ExportDialog onClose={() => setExportMenuOpen(false)} page={active} />}
       {importOpen && <ImportDialog onClose={() => setImportOpen(false)} />}
       {duplicating && (
@@ -1133,7 +1100,9 @@ function WikiPage() {
           onConfirm={(opts) => {
             // Create deep copy: new id for the source, and for each descendant if includeChildren
             const idMap = {};
-            const newRoot = { ...duplicating.node, id: `w${Date.now()}${Math.random().toString(36).slice(2, 6)}`, title: opts.title };
+            const { WIKI_PAGES, api } = window.Planary;
+            const orderIndex = Date.now(); // copies go last, as on the server
+            const newRoot = { ...duplicating.node, id: `w${Date.now()}${Math.random().toString(36).slice(2, 6)}`, title: opts.title, orderIndex };
             idMap[duplicating.node.id] = newRoot.id;
             const additions = [newRoot];
             if (opts.includeChildren) {
@@ -1143,11 +1112,33 @@ function WikiPage() {
                 childrenOf(curId).forEach((child) => {
                   const newId = `w${Date.now()}${Math.random().toString(36).slice(2, 6)}`;
                   idMap[child.id] = newId;
-                  additions.push({ ...child, id: newId, parent: idMap[child.parent] });
+                  additions.push({ ...child, id: newId, parent: idMap[child.parent], orderIndex });
                   queue.push(child.id);
                 });
               }
             }
+            const writes = [];
+            const copies = {};
+            Object.entries(idMap).forEach(([sourceId, id], i) => {
+              const node = additions[i];
+              const source = WIKI_PAGES[sourceId];
+              const blocks = sourceId === activeId && docBlocks.length ? docBlocks : source.blocks;
+              copies[id] = { ...source, ...node, blocks, createdAt: orderIndex, updatedAt: orderIndex };
+              writes.push(
+                api.createWikiPage(node.title, node.parent || null, id),
+                api.updateWikiPageMeta(id, {
+                  icon: node.icon, tags: node.tags || [], projectId: source.projectId, coverUrl: source.cover,
+                  coverPositionX: source.coverPosX, coverPosition: source.coverPosY,
+                  coverHeight: source.coverHeight, coverZoom: source.coverZoom,
+                }),
+                api.saveWikiBlocks(id, blocks),
+              );
+            });
+            window.Planary.WIKI_PAGES = { ...WIKI_PAGES, ...copies };
+            Promise.all(writes).catch((err) => {
+              console.error("[Planary] duplicate page failed:", err);
+              window.Planary.toast?.({ type: "err", title: "페이지 복제 실패", sub: err.message });
+            });
             setTree((prev) => [...prev, ...additions]);
             if (duplicating.node.parent) setExpanded((prev) => ({ ...prev, [duplicating.node.parent]: true }));
             selectWikiPage(newRoot.id);

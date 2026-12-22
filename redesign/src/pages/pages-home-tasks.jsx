@@ -80,8 +80,6 @@ function HomePage({ tasks, variant, setPage, setTaskFilter, interests, widgetVis
   const important = tasks.filter(t => t.priority === "high" && !t.done);
   const completedToday = tasks.filter(t => t.done && t.time && t.time.startsWith("오늘"));
   const completionPct = tasks.length === 0 ? 0 : Math.round(tasks.filter(t => t.done).length / tasks.length * 100);
-  const eclassToday = tasks.filter(t => t.project === "pe" && !t.done && t.time && t.time.startsWith("오늘"));
-  const eclassSoon  = tasks.filter(t => t.project === "pe" && !t.done && (t.time === "내일" || (t.time && t.time.startsWith("오늘")) || t.time === "수요일 23:59"));
 
   const toggleTask = (id) =>
     window.dispatchEvent(new CustomEvent("planary:toggle-task", { detail: id }));
@@ -93,7 +91,7 @@ function HomePage({ tasks, variant, setPage, setTaskFilter, interests, widgetVis
   const sharedProps = {
     dateLabel, user: USER, today, important,
     projects: PROJECTS, tasks, toggleTask,
-    completionPct, eclassToday, eclassSoon,
+    completionPct,
     setPage, setTaskFilter, visibleWidgets,
   };
 
@@ -103,7 +101,7 @@ function HomePage({ tasks, variant, setPage, setTaskFilter, interests, widgetVis
 }
 
 /* ---------- BALANCED (default) — refined ---------- */
-function HomeBalanced({ dateLabel, user, today, important, projects, tasks, toggleTask, completionPct, eclassToday, eclassSoon, setPage, setTaskFilter, visibleWidgets }) {
+function HomeBalanced({ dateLabel, user, today, important, projects, tasks, toggleTask, completionPct, setPage, setTaskFilter, visibleWidgets }) {
   const [focusMoreOpen, setFocusMoreOpen] = useStateHT(false);
   const todayOpen = today.filter(t => !t.done);
   const todayDone = today.filter(t => t.done);
@@ -130,30 +128,6 @@ function HomeBalanced({ dateLabel, user, today, important, projects, tasks, togg
 
   return (
     <div className="page-wide">
-      {eclassToday.length > 0 && (
-        <div
-          className="notice"
-          style={{ cursor: "pointer" }}
-          onClick={() => setPage("projects")}
-        >
-          <div className="notice-icon"><Icon name="globe" size={14} /></div>
-          <div style={{ flex: 1 }}>
-            <strong style={{ color: "var(--text-hi)" }}>e-Class에서 오늘 마감 {eclassToday.length}개</strong>
-            <span style={{ color: "var(--text-lo)" }}> · {eclassToday[0].title}{eclassToday.length > 1 ? ` 외 ${eclassToday.length - 1}개` : ""}</span>
-          </div>
-          <span className="notice-meta">{(() => {
-            const ts = window.Planary?.ECLASS_CONNECTION?.lastSyncedAt;
-            if (!ts) return "방금 동기화";
-            const diff = Math.floor((Date.now() - new Date(ts).getTime()) / 60000);
-            if (diff < 1) return "방금 동기화";
-            if (diff < 60) return `${diff}분 전 동기화`;
-            const h = Math.floor(diff / 60);
-            return `${h}시간 전 동기화`;
-          })()}</span>
-          <Icon name="arrowRight" size={14} style={{ color: "var(--text-lo)" }} />
-        </div>
-      )}
-
       {/* Header — the date is the title; the count of open tasks is the one accented figure */}
       <header style={{ marginBottom: 24, display: "flex", alignItems: "end", justifyContent: "space-between", gap: 20, flexWrap: "wrap" }}>
         <div>
@@ -343,7 +317,6 @@ function HomeBalanced({ dateLabel, user, today, important, projects, tasks, togg
                         </button>
                         <span className={`focus-text ${t.done ? "is-done" : ""}`}>{t.title}</span>
                         <div className="focus-meta">
-                          {t.source === "eclass" && <Icon name="globe" size={11} style={{ color: "var(--info)" }} />}
                           {t.priority === "high" && !t.done && <span className="dot dot-high" />}
                           {t.reminder && <Icon name="bell" size={11} style={{ color: "var(--text-lo)" }} />}
                         </div>
@@ -1326,9 +1299,9 @@ function TasksPage({ tasks, setTasks, taskFilter, setTaskFilter, variant, appleC
             ? window.PlanaryVM.sortTasksByPriority(prev)
             : [...prev]
           );
-          window.Planary.toast?.({ type: "ok", title: "AI가 작업을 중요도 순으로 정리했어요" });
+          window.Planary.toast?.({ type: "ok", title: "중요도순으로 정렬했어요" });
         }}>
-          <Icon name="layers" size={12} />AI 정리
+          <Icon name="layers" size={12} />중요도순 정렬
         </button>
       </div>
 

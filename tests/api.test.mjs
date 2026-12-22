@@ -389,6 +389,20 @@ test("a wiki page with half an emoji can be saved, and one already stored that w
   assert.equal((await call("GET", "/bootstrap")).body.wiki[0].content.blocks[0].data.text, half);
 });
 
+test("moving a wiki page keeps its edit time, editing it does not", async () => {
+  const { call } = await signedUpClient();
+  const { id: parent } = (await call("POST", "/wiki", { title: "부모" })).body;
+  const { id } = (await call("POST", "/wiki", { title: "문서" })).body;
+  const read = async () => (await call("GET", "/wiki")).body.find((page) => page.id === id);
+  const before = await read();
+  await new Promise((done) => setTimeout(done, 5));
+  assert.equal((await call("PATCH", `/wiki/${id}`, { parentId: parent, orderIndex: 1 })).status, 204);
+  const moved = await read();
+  assert.deepEqual([moved.parentId, moved.orderIndex, moved.updatedAt], [parent, 1, before.updatedAt]);
+  await call("PATCH", `/wiki/${id}`, { title: "새 이름" });
+  assert.notEqual((await read()).updatedAt, before.updatedAt);
+});
+
 test("saving a wiki page without a block list is refused instead of emptying it", async () => {
   const { call } = await signedUpClient();
   const page = (await call("POST", "/wiki", { title: "Keep" })).body.id;

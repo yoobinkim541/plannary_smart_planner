@@ -97,7 +97,6 @@
       tags: [],
       source: null,
       sourceUrl: null,
-      course: null,
       imageUrl: t.imageUrl || null,
       orderIndex: t.orderIndex ?? 0,
       _raw: t,
@@ -168,9 +167,6 @@
       color: p.color || "#7f0df2",
       icon: p.icon || "📁",
       progress: p.progress || 0,
-      members: [{ name: "나", avatar: null }],
-      deadline: null,
-      isEclass: false,
     };
   }
 
@@ -359,6 +355,8 @@
     me(me) {
       api.user = meToUser(me);
       window.Planary.USER = api.user;
+      window.Planary.NOTIF_PREFS = me.notifPrefs || {};
+      window.Planary.FAVORITE_PAGES = me.preferences?.favoritePages || [];
       window.dispatchEvent(new CustomEvent("planary:user-doc-loaded", { detail: me }));
       window.dispatchEvent(new CustomEvent("planary:auth-changed", { detail: api.user }));
     },
@@ -596,6 +594,14 @@
       await this.waitForAuth();
       await enqueue([], () => request("PATCH", "/me/settings/preferences", patch || {}));
     },
+    // Favorite wiki pages: ids in window.Planary.FAVORITE_PAGES, stored with the account's preferences.
+    async setFavoritePage(id, on) {
+      const others = window.Planary.FAVORITE_PAGES.filter(x => x !== id);
+      const next = on ? [...others, id] : others;
+      window.Planary.FAVORITE_PAGES = next;
+      window.dispatchEvent(new CustomEvent("planary:favorites-changed"));
+      await this.savePreferences({ favoritePages: next });
+    },
     async saveNotifPrefs(patch) {
       await this.waitForAuth();
       await enqueue([], () => request("PATCH", "/me/settings/notifications", patch || {}));
@@ -660,6 +666,22 @@
   // Initial load
   // ────────────────────────────────────────────────────────────────────
 
+  // Favorites used to live in this browser only; move the ones that are real pages to the account.
+  function adoptLocalFavorites() {
+    const key = "planary.sidebar.favorites";
+    let stored = null;
+    try { stored = JSON.parse(localStorage.getItem(key)); } catch (_) {}
+    if (!Array.isArray(stored)) return;
+    const pages = window.Planary.WIKI_PAGES;
+    const ids = stored.map(f => f.wikiId).filter(id => pages[id]);
+    const next = [...new Set([...window.Planary.FAVORITE_PAGES, ...ids])];
+    window.Planary.FAVORITE_PAGES = next;
+    window.dispatchEvent(new CustomEvent("planary:favorites-changed"));
+    api.savePreferences({ favoritePages: next })
+      .then(() => localStorage.removeItem(key))
+      .catch(err => console.error("[Planary] moving favorites failed:", err));
+  }
+
   // Guests (POST /api/auth/guest) get a small reminder that their space is temporary and how to keep it.
   function showGuestBanner() {
     if (document.getElementById("planary-guest-banner")) return;
@@ -687,6 +709,7 @@
       emit.notes(data.notes);
       emit.bookmarks(data.bookmarks);
       emit.wiki(data.wiki);
+      adoptLocalFavorites();
       if (data.me.isGuest) showGuestBanner();
     })
     .catch((err) => {
@@ -863,7 +886,7 @@
     api.signOut()
       .then(() => {
         try {
-          ["planary.onboarding.done", "planary.note-positions", "planary.sidebar.favorites"].forEach(k => localStorage.removeItem(k));
+          ["planary.onboarding.done", "planary.note-positions"].forEach(k => localStorage.removeItem(k));
         } catch (_) {}
         try {
           if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {

@@ -144,8 +144,10 @@ pub fn patch(db: &mut Connection, user_id: i64, id: &str, body: &Body) -> Result
             values.push(meta_value(field, value)?);
         }
     }
-    sql += "updated_at = ? WHERE page_id = ? AND user_id = ?";
-    let now = db::now_iso();
+    // Moving a page in the tree is not an edit: it (and the siblings it renumbers) keep their edit time.
+    let edited = body.fields().keys().any(|field| field != "parentId" && field != "orderIndex");
+    sql += "updated_at = COALESCE(?, updated_at) WHERE page_id = ? AND user_id = ?";
+    let now = edited.then(db::now_iso);
     let mut params: Vec<&dyn ToSql> = values.iter().map(|v| v as &dyn ToSql).collect();
     params.extend([&now as &dyn ToSql, &id, &user_id]);
 

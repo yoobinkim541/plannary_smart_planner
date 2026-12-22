@@ -52,12 +52,10 @@ function ProfilePage({ tasks, t, setTweak }) {
   const [user, setUser] = useStateO(USER);
   const [editOpen, setEditOpen] = useStateO(false);
   const [signOutOpen, setSignOutOpen] = useStateO(false);
-  const [switchOpen, setSwitchOpen] = useStateO(false);
   const [sessionsOpen, setSessionsOpen] = useStateO(false);
-  const [tfaOpen, setTfaOpen] = useStateO(false);
   const [openMenu, setOpenMenu] = useStateO(null); // "font" | "sidebar" | "density" | "lang" | null
   const [lang, setLangState] = useStateO(() => window.PlanaryI18n?.getLang?.() || "ko");
-  const [notifs, setNotifs] = useStateO({ email: true, push: true, gcal: true, apple: false, slack: false });
+  const [notifs, setNotifs] = useStateO(() => window.Planary.NOTIF_PREFS || {});
 
   // Sync user doc from firebase-bridge
   useEffectO(() => {
@@ -255,47 +253,34 @@ function ProfilePage({ tasks, t, setTweak }) {
 
           <div className="card" style={{ marginTop: 12, padding: 0 }}>
             <div style={{ padding: "18px 22px", borderBottom: "1px solid var(--border-soft)" }}>
-              <h3 style={{ fontSize: 15, fontWeight: 500 }}>알림 & 동기화</h3>
+              <h3 style={{ fontSize: 15, fontWeight: 500 }}>캘린더</h3>
             </div>
             <div style={{ padding: "4px 22px 22px" }}>
-              {[
-              { id: "email", label: "이메일 알림", sub: notifs.email ? "주간 요약 발송" : "발송 안 함" },
-              { id: "gcal", label: "Google Calendar", sub: notifs.gcal ? "연결됨 · 양방향 동기화" : "연결 안 됨" },
-              { id: "apple", label: "Apple Calendar", sub: notifs.apple ? "연결됨" : "연결 안 됨" },
-              { id: "slack", label: "Slack 통합", sub: notifs.slack ? "연결됨" : "연결 안 됨" }].
-              map((r) =>
-              <ProfileRow key={r.id} label={r.label} sub={r.sub}>
-                  <div
-                  className={`switch ${notifs[r.id] ? "is-on" : ""}`}
+              <ProfileRow label="Apple Calendar" sub="작업을 캘린더 파일(.ics)로 내보내는 버튼을 표시합니다">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={!!notifs.apple}
+                  aria-label="Apple Calendar"
+                  className={`switch ${notifs.apple ? "is-on" : ""}`}
                   onClick={() => {
-                    const next = !notifs[r.id];
-                    setNotifs((prev) => ({ ...prev, [r.id]: next }));
-                    window.dispatchEvent(new CustomEvent("planary:save-notif-prefs", { detail: { [r.id]: next } }));
-                    window.dispatchEvent(new CustomEvent("planary:notif-prefs-changed", { detail: { [r.id]: next } }));
-                    window.Planary.toast({ type: "ok", title: `${r.label} ${next ? "켜짐" : "꺼짐"}` });
-                  }} />
-                
-                </ProfileRow>
-              )}
+                    const detail = { apple: !notifs.apple };
+                    setNotifs((prev) => ({ ...prev, ...detail }));
+                    window.Planary.NOTIF_PREFS = { ...window.Planary.NOTIF_PREFS, ...detail };
+                    window.dispatchEvent(new CustomEvent("planary:save-notif-prefs", { detail }));
+                    window.dispatchEvent(new CustomEvent("planary:notif-prefs-changed", { detail }));
+                    window.Planary.toast({ type: "ok", title: `Apple Calendar ${detail.apple ? "켜짐" : "꺼짐"}` });
+                  }}
+                />
+              </ProfileRow>
             </div>
           </div>
 
           <div className="card" style={{ marginTop: 12, padding: 0 }}>
             <div style={{ padding: "18px 22px", borderBottom: "1px solid var(--border-soft)" }}>
-              <h3 style={{ fontSize: 15, fontWeight: 500 }}>2단계 인증 & 세션</h3>
-              <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>로그인 보안과 활성 기기를 관리합니다</p>
+              <h3 style={{ fontSize: 15, fontWeight: 500 }}>로그인 세션</h3>
             </div>
             <div style={{ padding: "4px 22px 22px" }}>
-              <div className="field-row">
-                <div>
-                  <div className="field-label" style={{ fontWeight: 600, color: "var(--text-hi)" }}>2단계 인증</div>
-                  <div style={{ fontSize: 11, color: "var(--text-lo)" }}>로그인 시 추가 인증을 요청합니다</div>
-                </div>
-                <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                  <span className="chip">설정 안 됨</span>
-                  <button className="btn btn-sm" onClick={() => setTfaOpen(true)}>설정하기</button>
-                </div>
-              </div>
               <div className="field-row" style={{ borderBottom: 0 }}>
                 <div>
                   <div className="field-label" style={{ fontWeight: 600, color: "var(--text-hi)" }}>활성 세션</div>
@@ -309,12 +294,9 @@ function ProfilePage({ tasks, t, setTweak }) {
           <div className="card" style={{ marginTop: 12, padding: 22, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
             <div>
               <div style={{ fontSize: 14, fontWeight: 500 }}>로그아웃 / 계정 관리</div>
-              <div style={{ fontSize: 12, color: "var(--text-lo)" }}>이 기기에서 세션을 종료하거나 계정을 전환합니다</div>
+              <div style={{ fontSize: 12, color: "var(--text-lo)" }}>이 기기에서 로그아웃하거나 계정을 탈퇴합니다</div>
             </div>
             <div style={{ display: "flex", gap: 8 }}>
-              <button className="btn btn-ghost" onClick={() => setSwitchOpen(true)}>
-                <Icon name="refresh" size={14} />계정 변경
-              </button>
               <button className="btn btn-ghost" style={{ color: "var(--err)" }} onClick={() => setSignOutOpen(true)}>
                 <Icon name="logout" size={14} />로그아웃
               </button>
@@ -325,9 +307,7 @@ function ProfilePage({ tasks, t, setTweak }) {
 
       {editOpen && <ProfileEditDialog user={user} onClose={() => setEditOpen(false)} onSave={saveProfile} />}
       {signOutOpen && <SignOutDialog onClose={() => setSignOutOpen(false)} user={user} />}
-      {switchOpen && <window.Planary.AccountSwitcherDialog onClose={() => setSwitchOpen(false)} />}
       {sessionsOpen && <SessionsDialog onClose={() => setSessionsOpen(false)} />}
-      {tfaOpen && <TwoFactorSetupDialog onClose={() => setTfaOpen(false)} userEmail={user.email} />}
     </div>);
 
 }
@@ -516,19 +496,6 @@ function PasswordCard() {
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 18, paddingTop: 14, borderTop: "1px solid var(--border-soft)" }}>
-          <button
-            type="button"
-            className="btn btn-sm"
-            style={{ color: "var(--text-lo)" }}
-            onClick={() => {
-              const email = window.Planary.USER?.email;
-              if (!email) { window.Planary.toast?.({ type: "err", title: "이메일 정보가 없어요" }); return; }
-              window.dispatchEvent(new CustomEvent("planary:reset-password-email", { detail: { email } }));
-              window.Planary.toast?.({ type: "ok", title: "재설정 메일을 발송했어요", sub: email });
-            }}
-          >
-            <Icon name="send" size={12} />이메일로 재설정
-          </button>
           <div style={{ flex: 1 }} />
           <button
             type="submit"

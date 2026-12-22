@@ -1,202 +1,12 @@
-// Shared page hooks and task/share dialogs used across the app.
+// Shared page hooks and task dialogs used across the app.
 
 const { useState: useStateO, useRef: useRefO, useEffect: useEffectO, useMemo: useMemoO } = React;
-
-/* ===========================================================
-   SHARE DIALOG (existing — leave below)
-   =========================================================== */
-
-function ShareDialog({ onClose, title }) {
-  const [visibility, setVisibility] = useStateO("private");
-  const [emailDraft, setEmailDraft] = useStateO("");
-  const [copied, setCopied] = useStateO(false);
-  const [collaborators, setCollaborators] = useStateO([
-  { name: "도하 김", email: "doha@planary.app", role: "owner", initials: "DK" }]
-  );
-
-  const url = `https://planary.app/w/${title.replace(/\s+/g, "-").toLowerCase()}-x9k2`;
-
-  const handleCopy = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(url).then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1600);
-      }).catch(() => {});
-    }
-  };
-
-  const handleInvite = () => {
-    if (!emailDraft.trim() || !emailDraft.includes("@")) return;
-    const name = emailDraft.split("@")[0];
-    const initials = name.slice(0, 2).toUpperCase();
-    setCollaborators((prev) => [...prev, { name, email: emailDraft.trim(), role: "editor", initials }]);
-    setEmailDraft("");
-  };
-
-  useEffectO(() => {
-    const onKey = (e) => {if (e.key === "Escape") onClose();};
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  return (
-    <div className="dialog-scrim" onClick={onClose}>
-      <div className="dialog" onClick={(e) => e.stopPropagation()}>
-        <div className="dialog-head">
-          <div>
-            <h3 style={{ fontSize: 16, fontWeight: 500 }}>공유 · <span style={{ color: "var(--text-lo)", fontWeight: 600 }}>{title}</span></h3>
-            <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>이 페이지에 접근할 수 있는 사람을 관리합니다</p>
-          </div>
-          <button className="icon-btn" onClick={onClose}><Icon name="x" size={16} /></button>
-        </div>
-
-        <div style={{ padding: "16px 22px" }}>
-          {/* Invite by email */}
-          <label className="kicker" style={{ marginBottom: 8, display: "block" }}>이메일로 초대</label>
-          <div style={{ display: "flex", gap: 8 }}>
-            <input
-              type="email"
-              placeholder="name@example.com"
-              value={emailDraft}
-              onChange={(e) => setEmailDraft(e.target.value)}
-              onKeyDown={(e) => {if (e.key === "Enter") handleInvite();}}
-              style={{
-                flex: 1,
-                background: "var(--bg-elev)",
-                border: "1px solid var(--border)",
-                borderRadius: "var(--r-md)",
-                padding: "9px 12px",
-                fontSize: 13, color: "var(--text-hi)",
-                outline: "none"
-              }} />
-            
-            <select
-              defaultValue="editor"
-              style={{
-                background: "var(--bg-elev)",
-                border: "1px solid var(--border)",
-                borderRadius: "var(--r-md)",
-                padding: "0 10px",
-                fontSize: 12, color: "var(--text-md)",
-                outline: "none"
-              }}>
-              
-              <option value="viewer">읽기 전용</option>
-              <option value="editor">편집 가능</option>
-              <option value="admin">관리자</option>
-            </select>
-            <button className="btn btn-primary btn-sm" onClick={handleInvite} disabled={!emailDraft.includes("@")} style={{ height: 36 }}>
-              초대
-            </button>
-          </div>
-
-          {/* Collaborator list */}
-          <div style={{ marginTop: 16 }}>
-            <div className="kicker" style={{ marginBottom: 8 }}>접근 가능한 사용자 · {collaborators.length}명</div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              {collaborators.map((c, i) =>
-              <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 6px", borderRadius: "var(--r-sm)" }}>
-                  <div className="avatar" style={{ width: 28, height: 28 }}>{c.initials}</div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text-hi)" }}>{c.name}</div>
-                    <div style={{ fontSize: 11, color: "var(--text-lo)" }}>{c.email}</div>
-                  </div>
-                  {c.role === "owner" ?
-                <span className="chip" style={{ height: 22 }}>소유자</span> :
-
-                <>
-                      <select
-                    defaultValue={c.role}
-                    style={{
-                      background: "transparent",
-                      border: "1px solid var(--border-soft)",
-                      borderRadius: "var(--r-sm)",
-                      padding: "4px 8px",
-                      fontSize: 11, color: "var(--text-md)",
-                      outline: "none", cursor: "pointer"
-                    }}
-                    onChange={(e) => {
-                      const v = e.target.value;
-                      if (v === "remove") setCollaborators((prev) => prev.filter((_, idx) => idx !== i));else
-                      setCollaborators((prev) => prev.map((x, idx) => idx === i ? { ...x, role: v } : x));
-                    }}>
-                    
-                        <option value="viewer">읽기</option>
-                        <option value="editor">편집</option>
-                        <option value="admin">관리자</option>
-                        <option value="remove" style={{ color: "var(--err)" }}>제거</option>
-                      </select>
-                    </>
-                }
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="dialog-divider" />
-
-        <div style={{ padding: "16px 22px" }}>
-          <label className="kicker" style={{ marginBottom: 10, display: "block" }}>일반 액세스</label>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            {[
-            { id: "private", icon: "lock", title: "비공개", body: "초대된 사람만 볼 수 있어요" },
-            { id: "link", icon: "link", title: "링크 있는 모든 사람", body: "링크를 가진 사람은 누구나 읽을 수 있어요" },
-            { id: "public", icon: "globe", title: "공개 (검색 허용)", body: "검색엔진과 모든 인터넷 사용자에게 공개돼요" }].
-            map((opt) =>
-            <button
-              key={opt.id}
-              onClick={() => setVisibility(opt.id)}
-              type="button"
-              style={{
-                display: "flex", alignItems: "start", gap: 12,
-                padding: 12,
-                border: visibility === opt.id ? "1px solid var(--accent-ring)" : "1px solid var(--border-soft)",
-                background: visibility === opt.id ? "var(--accent-softer)" : "transparent",
-                borderRadius: "var(--r-md)",
-                cursor: "pointer", textAlign: "left",
-                transition: "var(--tr-fast)"
-              }}>
-              
-                <div style={{
-                width: 30, height: 30, borderRadius: 8,
-                background: visibility === opt.id ? "var(--accent-soft)" : "var(--surface-2)",
-                color: visibility === opt.id ? "var(--accent)" : "var(--text-lo)",
-                display: "grid", placeItems: "center", flexShrink: 0
-              }}>
-                  <Icon name={opt.icon} size={14} />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text-hi)" }}>{opt.title}</div>
-                  <div style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 2 }}>{opt.body}</div>
-                </div>
-                {visibility === opt.id && <Icon name="check" size={14} style={{ color: "var(--accent-ink)", marginTop: 8 }} stroke={3} />}
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="dialog-foot">
-          <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 8, minWidth: 0, background: "var(--bg-elev)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", padding: "7px 10px", overflow: "hidden" }}>
-            <Icon name="link" size={12} style={{ color: "var(--text-lo)", flexShrink: 0 }} />
-            <span className="mono" style={{ fontSize: 11, color: "var(--text-md)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flex: 1 }}>{url}</span>
-          </div>
-          <button className="btn btn-sm" onClick={handleCopy} type="button">
-            <Icon name={copied ? "check" : "copy"} size={12} />
-            {copied ? "복사됨" : "링크 복사"}
-          </button>
-          <button className="btn btn-primary btn-sm" onClick={onClose}>완료</button>
-        </div>
-      </div>
-    </div>);
-
-}
 
 /* ===========================================================
    TASK EDIT DIALOG
    =========================================================== */
 function TaskEditDialog({ task, onClose, onSave, onDelete }) {
-  const { PROJECTS, ECLASS_COURSES } = window.Planary;
+  const { PROJECTS } = window.Planary;
   const parsedMemo = (window.PlanaryVM && window.PlanaryVM.parseMemoSubtasks)
     ? window.PlanaryVM.parseMemoSubtasks(task.memo)
     : { cleanMemo: task.memo || "", subtasks: [] };
@@ -212,7 +22,6 @@ function TaskEditDialog({ task, onClose, onSave, onDelete }) {
   const projectsList = (window.Planary && Array.isArray(window.Planary.PROJECTS)) ? window.Planary.PROJECTS : PROJECTS;
   const update = (k, v) => setDraft((prev) => ({ ...prev, [k]: v }));
   const proj = projectsList.find((p) => p.id === draft.project);
-  const course = ECLASS_COURSES && ECLASS_COURSES.find((c) => c.id === draft.course);
 
   const handleSave = () => {
     const finalMemo = (window.PlanaryVM && window.PlanaryVM.serializeMemoSubtasks)
@@ -434,7 +243,7 @@ function TaskEditDialog({ task, onClose, onSave, onDelete }) {
             <PropRow
               icon="folder"
               label="프로젝트"
-              value={proj ? proj.name : course ? course.name : "프로젝트 없음"}
+              value={proj ? proj.name : "프로젝트 없음"}
               onClick={() => {setProjectPopover(true);setDatePopover(false);setPriorityPopover(false);}}>
               
               {projectPopover &&
@@ -633,5 +442,5 @@ function FocusMode({ task, onClose, onDone }) {
   );
 }
 window.Planary = Object.assign(window.Planary || {}, {
-  TaskEditDialog, ShareDialog, FocusMode
+  TaskEditDialog, FocusMode
 });
