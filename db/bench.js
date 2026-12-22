@@ -3,13 +3,12 @@
 //   E1  index / view-definition effect on the queries the API runs (synthetic data set)
 //   E2  completion toggle under concurrent requests: one UPDATE vs read-modify-write
 //   E3  GET /api/bootstrap latency for one user of the synthetic data set
-// Uses a throwaway database in the OS temp directory; prints Markdown tables.
+// E2 and E3 measure the release build of the server. Uses throwaway databases in the OS temp directory; prints
+// Markdown tables.
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
-const path = require('node:path');
-const { openDatabase, newId } = require('../server/db');
-const { hashPassword } = require('../server/auth');
-const { createApp } = require('../server');
+const { openDatabase, newId } = require('./open');
 
 const USERS = Number(process.env.BENCH_USERS) || 1000;
 const PROJECTS_PER_USER = 10;
@@ -111,11 +110,8 @@ function e1(db) {
   for (const r of rows) console.log(`| ${r.join(' | ')} |`);
 }
 
-async function e2() {
-  const db = openDatabase(':memory:');
-  const server = createApp(db).listen(0, '127.0.0.1');
-  await new Promise((resolve) => server.once('listening', resolve));
-  const base = `http://127.0.0.1:${server.address().port}/api`;
+async function e2(server) {
+  const base = `${server.base}/api`;
   const signup = await fetch(`${base}/auth/signup`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email: 'race@bench.test', password: 'secret123' }),
@@ -143,8 +139,6 @@ async function e2() {
     }
     result[mode] = { correct, trials: TRIALS };
   }
-  server.close();
-  db.close();
   console.log(`\n## E2. ${CLIENTS} concurrent "toggle" requests on one task (expected final state: open)\n`);
   console.log('| Method | Trials ending in the correct state |');
   console.log('|---|---:|');
@@ -152,16 +146,12 @@ async function e2() {
   console.log(`| Read, then write !old (Firestore bridge pattern) | ${result.readModifyWrite.correct} / ${result.readModifyWrite.trials} |`);
 }
 
-async function e3(db) {
-  db.run('UPDATE users SET password_hash = $h WHERE user_id = 1', { h: await hashPassword('secret123') });
-  const server = createApp(db).listen(0, '127.0.0.1');
-  await new Promise((resolve) => server.once('listening', resolve));
-  const base = `http://127.0.0.1:${server.address().port}/api`;
-  const login = await fetch(`${base}/auth/login`, {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ email: 'user1@bench.test', password: 'secret123' }),
-  });
-  const cookie = login.headers.get('set-cookie').split(';')[0];
+async function e3(server, db) {
+  const base = `${server.base}/api`;
+  const token = 'bench';
+  db.run("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($hash, 1, '2999-01-01T00:00:00.000Z')",
+    { hash: crypto.createHash('sha256').update(token).digest('hex') });
+  const cookie = `planary_session=${token}`;
   const times = [];
   let bytes = 0;
   for (let i = 0; i < 100; i++) {
@@ -170,13 +160,14 @@ async function e3(db) {
     bytes = (await res.arrayBuffer()).byteLength;
     times.push(Number(process.hrtime.bigint() - t) / 1e6);
   }
-  server.close();
   console.log('\n## E3. GET /api/bootstrap for one user (200 tasks, 10 projects, 30 wiki pages)\n');
   console.log(`median ${fmt(median(times))} ms over 100 requests, response ${(bytes / 1024).toFixed(1)} KiB`);
 }
 
 async function main() {
-  const file = path.join(os.tmpdir(), `planary-bench-${process.pid}.db`);
+  const { startServer } = await import('../tests/server.mjs');
+  const server = await startServer(); // creates the schema
+  const { file } = server;
   const db = openDatabase(file);
   db.raw.exec('PRAGMA cache_size = -262144'); // 256 MiB, so the whole data set stays in SQLite's page cache
   const build = timeMs(() => populate(db));
@@ -187,10 +178,12 @@ async function main() {
     `${count('task_reminders')} reminders, ${count('wiki_pages')} wiki pages; built in ${(build / 1000).toFixed(1)} s, ` +
     `file ${(fs.statSync(file).size / 1048576).toFixed(1)} MiB`);
   e1(db);
-  await e3(db);
+  await e3(server, db);
   db.close();
-  for (const f of [file, `${file}-wal`, `${file}-shm`]) fs.rmSync(f, { force: true });
-  await e2();
+  await server.remove();
+  const empty = await startServer();
+  await e2(empty);
+  await empty.remove();
 }
 
 main().catch((err) => { console.error(err); process.exit(1); });

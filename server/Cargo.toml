@@ -1,0 +1,36 @@
+[package]
+name = "planary"
+version = "3.0.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+description = "Planary server: REST API and web app over one SQLite file"
+
+[dependencies]
+aes = "0.8"
+aws-lc-rs = { version = "1.20.0", default-features = false, features = ["aws-lc-sys"] }
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
+base64 = "0.23.1"
+chrono = { version = "0.4.46", default-features = false, features = ["std"] }
+ctr = "0.9"
+percent-encoding = "2.3.2"
+rusqlite = { version = "0.40.2", features = ["bundled"] }
+scrypt = { version = "0.11", default-features = false }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["raw_value", "preserve_order"] }
+subtle = "2.6.1"
+tokio = { version = "1.55.0", default-features = false, features = ["rt-multi-thread", "net", "signal", "time", "fs"] }
+ureq = { version = "3.6.0", default-features = false, features = ["rustls"] }
+url = "2.5.9"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"
+
+[dev-dependencies]
+aws-lc-rs = { version = "1.20.0", default-features = false, features = ["aws-lc-sys", "ring-io"] }
+
+# Unoptimized scrypt takes a second per password.
+[profile.dev.package."*"]
+opt-level = 2

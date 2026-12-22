@@ -1,4 +1,4 @@
-// Shapes returned by the Planary REST API (server/api.js). Keep in step with the row → JSON mappers there.
+// Shapes returned by the Planary REST API (server/src/api/). Keep in step with the serialized structs there.
 
 export type Priority = 'low' | 'medium' | 'high';
 

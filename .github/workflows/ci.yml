@@ -19,8 +19,32 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+      - run: cargo fmt --check
+        working-directory: server
+      - run: cargo clippy --all-targets --locked -- -D warnings
+        working-directory: server
       - run: npm ci
       - run: npm test
+      # The committed bundles are what production serves.
+      - run: npm run build:redesign && git diff --exit-code
+
+  image:
+    name: Container image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t planary .
+      - name: The container starts and turns healthy
+        run: |
+          docker run -d --name planary --health-interval=2s planary
+          for _ in $(seq 20); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' planary)" = healthy ] && exit 0
+            sleep 1
+          done
+          docker logs planary; exit 1
 
   mobile-check:
     name: Mobile typecheck, lint, unit tests

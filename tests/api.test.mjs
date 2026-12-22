@@ -1,39 +1,35 @@
-// Integration tests for the SQLite-backed REST API (node --test).
+// Black-box tests of the REST API: they talk HTTP to the built server and look into its database file.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { openFile, startServer, temporaryDirectory } from "./server.mjs";
 
-const require = createRequire(import.meta.url);
-const { createApp, pruneErrorLogs } = require("../server.js");
-const { openDatabase } = require("../server/db.js");
-const { verifyGoogleIdToken } = require("../server/google.js");
-const { pruneGuests } = require("../server/guest.js");
-const crypto = require("node:crypto");
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
-
-// Sample parameters and account from https://github.com/firebase/scrypt (password "user1password").
-process.env.FIREBASE_HASH_CONFIG = JSON.stringify({
+// Sample parameters and account from https://github.com/firebase/scrypt (password "user1password"). The salt and hash
+// are in the URL-safe alphabet, as in the accounts exported from Firebase.
+const FIREBASE_HASH_CONFIG = JSON.stringify({
   signerKey: "jxspr8Ki0RYycVU8zykbdLGjFQ3McFUH0uiiTvC8pVMXAn210wjLNmdZJzxUECKbm0QsEmYUSDzZvpjeJ9WmXA==",
   saltSeparator: "Bw==", rounds: 8, memoryCost: 14,
 });
-const FIREBASE_USER_HASH = "firebase$42xEC+ixf3L2lw==$lSrfV15cpx95/sZS2W9c9Kp6i/LVgQNDNC/qzrCnh1SAyZvqmZqAjTdn3aoItz+VHjoZilo78198JAdRuid5lQ==";
+const FIREBASE_USER_HASH = "firebase$42xEC-ixf3L2lw==$lSrfV15cpx95_sZS2W9c9Kp6i_LVgQNDNC_qzrCnh1SAyZvqmZqAjTdn3aoItz-VHjoZilo78198JAdRuid5lQ==";
 
 let db;
 let server;
 let base;
 
+const one = (sql, ...params) => db.prepare(sql).get(...params);
+const run = (sql, ...params) => db.prepare(sql).run(...params);
+
 before(async () => {
-  db = openDatabase(":memory:");
-  server = createApp(db).listen(0, "127.0.0.1");
-  await new Promise((resolve) => server.once("listening", resolve));
-  base = `http://127.0.0.1:${server.address().port}`;
+  server = await startServer({ env: { FIREBASE_HASH_CONFIG } });
+  base = server.base;
+  db = openFile(server.file);
 });
 
 after(async () => {
-  await new Promise((resolve) => server.close(resolve));
   db.close();
+  await server.remove();
 });
 
 // Minimal cookie-keeping client, one per simulated browser.
@@ -160,7 +156,7 @@ test("wiki tree rejects cycles and deleting a page removes its subtree and revis
 
   assert.equal((await call("DELETE", `/wiki/${root}`)).status, 204);
   assert.deepEqual((await call("GET", "/wiki")).body, []);
-  assert.equal(db.get("SELECT COUNT(*) AS n FROM wiki_revisions").n, 0);
+  assert.equal(one("SELECT COUNT(*) AS n FROM wiki_revisions").n, 0);
 });
 
 test("tags are shared between bookmarks and wiki pages and pruned when unused", async () => {
@@ -172,7 +168,7 @@ test("tags are shared between bookmarks and wiki pages and pruned when unused", 
   const [bookmark] = (await call("GET", "/bookmarks")).body;
   assert.equal(bookmark.url, "https://sqlite.org");
   assert.deepEqual(bookmark.tags, ["db", "docs"]);
-  const tagCount = () => db.get("SELECT COUNT(*) AS n FROM tags WHERE user_id = $uid", { uid }).n;
+  const tagCount = () => one("SELECT COUNT(*) AS n FROM tags WHERE user_id = ?", uid).n;
   assert.equal(tagCount(), 2);
 
   await call("DELETE", `/bookmarks/${bm.id}`);
@@ -188,10 +184,10 @@ test("deleting the account cascades to every owned row", async () => {
   assert.equal((await call("DELETE", "/me")).status, 204);
 
   for (const table of ["sessions", "projects", "tasks", "notes", "user_settings"]) {
-    assert.equal(db.get(`SELECT COUNT(*) AS n FROM ${table} WHERE user_id = $uid`, { uid }).n, 0, table);
+    assert.equal(one(`SELECT COUNT(*) AS n FROM ${table} WHERE user_id = ?`, uid).n, 0, table);
   }
-  assert.equal(db.get("SELECT COUNT(*) AS n FROM task_reminders").n,
-    db.get("SELECT COUNT(*) AS n FROM task_reminders r JOIN tasks t USING (task_id)").n, "no orphan reminders");
+  assert.equal(one("SELECT COUNT(*) AS n FROM task_reminders").n,
+    one("SELECT COUNT(*) AS n FROM task_reminders r JOIN tasks t USING (task_id)").n, "no orphan reminders");
 });
 
 test("settings round-trip through /me as JSON values", async () => {
@@ -213,62 +209,27 @@ test("cross-site and non-JSON writes are refused", async () => {
 });
 
 test("accounts moved from Firebase sign in with their old password and are rehashed to scrypt", async () => {
-  db.run("INSERT INTO users (email, password_hash, display_name) VALUES ('moved@example.com', $hash, 'Moved')", { hash: FIREBASE_USER_HASH });
+  run("INSERT INTO users (email, password_hash, display_name) VALUES ('moved@example.com', ?, 'Moved')", FIREBASE_USER_HASH);
   const call = client();
   assert.equal((await call("POST", "/auth/login", { email: "moved@example.com", password: "wrong-pass" })).status, 401);
   assert.equal((await call("POST", "/auth/login", { email: "moved@example.com", password: "user1password" })).status, 200);
-  assert.match(db.get("SELECT password_hash FROM users WHERE email = 'moved@example.com'").password_hash, /^scrypt\$/);
+  assert.match(one("SELECT password_hash FROM users WHERE email = 'moved@example.com'").password_hash, /^scrypt\$/);
   assert.equal((await client()("POST", "/auth/login", { email: "moved@example.com", password: "user1password" })).status, 200);
 });
 
 test("Google-only accounts can set a first password without a current one", async () => {
-  const { lastInsertRowid } = db.run("INSERT INTO users (email, password_hash, display_name) VALUES ('google-only@example.com', '!', 'G')");
+  const { lastInsertRowid } = run("INSERT INTO users (email, password_hash, display_name) VALUES ('google-only@example.com', '!', 'G')");
   assert.equal((await client()("POST", "/auth/login", { email: "google-only@example.com", password: "!" })).status, 401);
   // Stand-in for a Google sign-in: a session row for this account.
   const token = "google-only-session-token";
-  db.run("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($hash, $userId, '2999-01-01T00:00:00.000Z')",
-    { hash: crypto.createHash("sha256").update(token).digest("hex"), userId: Number(lastInsertRowid) });
+  run("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, '2999-01-01T00:00:00.000Z')",
+    crypto.createHash("sha256").update(token).digest("hex"), lastInsertRowid);
   const set = await fetch(`${base}/api/me/password`, {
     method: "POST", headers: { "content-type": "application/json", cookie: `planary_session=${token}` },
     body: JSON.stringify({ next: "first-password" }),
   });
   assert.equal(set.status, 204);
   assert.equal((await client()("POST", "/auth/login", { email: "google-only@example.com", password: "first-password" })).status, 200);
-});
-
-test("Google ID tokens are checked for signature, audience and expiry", async () => {
-  const { privateKey, publicKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
-  const jwk = { ...publicKey.export({ format: "jwk" }), kid: "k1", alg: "RS256" };
-  const getKeys = async () => [jwk];
-  const sign = (payload) => {
-    const enc = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
-    const head = `${enc({ alg: "RS256", kid: "k1", typ: "JWT" })}.${enc(payload)}`;
-    return `${head}.${crypto.sign("RSA-SHA256", Buffer.from(head), privateKey).toString("base64url")}`;
-  };
-  const good = { iss: "https://accounts.google.com", aud: "client-1", sub: "123", email: "a@b.c", email_verified: true,
-    exp: Math.floor(Date.now() / 1000) + 600 };
-  assert.equal((await verifyGoogleIdToken(sign(good), "client-1", getKeys)).sub, "123");
-  await assert.rejects(verifyGoogleIdToken(sign(good), "other-client", getKeys), /audience/);
-  await assert.rejects(verifyGoogleIdToken(sign({ ...good, exp: 1 }), "client-1", getKeys), /expired/);
-  await assert.rejects(verifyGoogleIdToken(sign({ ...good, email_verified: false }), "client-1", getKeys), /verified/);
-  const tampered = sign(good).split(".");
-  tampered[1] = Buffer.from(JSON.stringify({ ...good, sub: "999" })).toString("base64url");
-  await assert.rejects(verifyGoogleIdToken(tampered.join("."), "client-1", getKeys), /signature/);
-});
-
-test("a version-1 database file is migrated in place", () => {
-  const file = path.join(os.tmpdir(), `planary-migrate-${process.pid}.db`);
-  const { DatabaseSync } = require("node:sqlite");
-  const v1 = new DatabaseSync(file);
-  v1.exec(fs.readFileSync(path.join(import.meta.dirname, "..", "db", "schema.sql"), "utf8"));
-  v1.exec("PRAGMA user_version = 1");
-  v1.exec("INSERT INTO users (email, password_hash, display_name) VALUES ('old@example.com', 'scrypt$a$b', 'Old')");
-  v1.close();
-  const migrated = openDatabase(file);
-  assert.equal(migrated.get("PRAGMA user_version").user_version, 2);
-  assert.equal(migrated.get("SELECT google_sub FROM users WHERE email = 'old@example.com'").google_sub, null);
-  migrated.close();
-  for (const f of [file, `${file}-wal`, `${file}-shm`]) fs.rmSync(f, { force: true });
 });
 
 test("guests get a private example workspace without signing in", async () => {
@@ -281,6 +242,7 @@ test("guests get a private example workspace without signing in", async () => {
   assert.notEqual(a.body.uid, b.body.uid);
   const boot = (await first("GET", "/bootstrap")).body;
   assert.ok(boot.tasks.length > 0 && boot.wiki.length > 0, "example data is there");
+  assert.deepEqual(boot.projects.map((p) => p.name), ["데이터베이스 텀프로젝트", "알고리즘 과제", "생활"], "in the same order for everyone");
   await first("POST", "/tasks", { title: "only in guest A" });
   assert.ok(!(await second("GET", "/tasks")).body.some((t) => t.title === "only in guest A"));
   const again = await first("POST", "/auth/guest", {});
@@ -300,19 +262,6 @@ test("signing up from a guest session keeps the guest's data", async () => {
   assert.equal((await fresh("POST", "/auth/login", { email: "converted@example.com", password: "secret123" })).status, 200);
   assert.ok((await fresh("GET", "/tasks")).body.some((t) => t.title === "made while browsing"));
   assert.equal((await client()("POST", "/auth/signup", { email: "x@guest.planary", password: "secret123" })).status, 400);
-});
-
-test("expired guests are deleted, members and fresh guests are kept", async () => {
-  const fresh = (await client()("POST", "/auth/guest", {})).body;
-  const old = (await client()("POST", "/auth/guest", {})).body;
-  db.run("UPDATE users SET created_at = '2000-01-01T00:00:00.000Z' WHERE user_id = $id", { id: old.uid });
-  const { uid: member } = await signedUpClient();
-  db.run("UPDATE users SET created_at = '2000-01-01T00:00:00.000Z' WHERE user_id = $id", { id: member });
-  assert.ok(pruneGuests(db) >= 1);
-  const ids = db.all("SELECT user_id FROM users").map((r) => r.user_id);
-  assert.ok(!ids.includes(old.uid));
-  assert.ok(ids.includes(fresh.uid) && ids.includes(member));
-  assert.equal(db.get("SELECT COUNT(*) AS n FROM tasks WHERE user_id = $id", { id: old.uid }).n, 0);
 });
 
 // ── Android app ──────────────────────────────────────────────────────────────
@@ -361,9 +310,9 @@ test("bearer sessions slide forward when used in the second half of their life",
   await app("POST", "/auth/guest", {});
   const hash = crypto.createHash("sha256").update(app.token()).digest("hex");
   const soon = new Date(Date.now() + 2 * 86400000).toISOString();
-  db.run("UPDATE sessions SET expires_at = $soon WHERE token_hash = $hash", { soon, hash });
+  run("UPDATE sessions SET expires_at = ? WHERE token_hash = ?", soon, hash);
   assert.equal((await app("GET", "/me")).status, 200);
-  const expires = Date.parse(db.get("SELECT expires_at FROM sessions WHERE token_hash = $hash", { hash }).expires_at);
+  const expires = Date.parse(one("SELECT expires_at FROM sessions WHERE token_hash = ?", hash).expires_at);
   assert.ok(expires > Date.now() + 25 * 86400000, "pushed back to about 30 days");
 });
 
@@ -378,60 +327,179 @@ test("ten wrong passwords lock that account from that address for a while", asyn
   assert.equal((await client()("POST", "/auth/login", { email: other.email, password: "secret123" })).status, 200, "other accounts are unaffected");
 });
 
-test("mobile config and app links come from the environment", async () => {
-  process.env.ANDROID_MIN_VERSION_CODE = "3";
-  delete process.env.ANDROID_LATEST_VERSION_CODE;
-  const config = await (await fetch(`${base}/api/mobile/config`)).json();
-  assert.deepEqual(config, { minVersionCode: 3, latestVersionCode: null, storeUrl: null });
-  delete process.env.ANDROID_MIN_VERSION_CODE;
-
+test("mobile config, app links and Google sign-in come from the environment", async () => {
+  const get = async (path) => (await fetch(`${base}${path}`)).json();
+  assert.deepEqual(await get("/api/mobile/config"), { minVersionCode: null, latestVersionCode: null, storeUrl: null });
+  assert.deepEqual(await get("/api/auth/config"), { googleClientId: null });
   assert.equal((await fetch(`${base}/.well-known/assetlinks.json`)).status, 404, "off until configured");
-  process.env.ANDROID_APP_PACKAGE = "kr.pe.ybkim.planary";
-  process.env.ANDROID_CERT_SHA256 = "AA:BB, CC:DD";
-  const links = await (await fetch(`${base}/.well-known/assetlinks.json`)).json();
-  assert.equal(links[0].target.package_name, "kr.pe.ybkim.planary");
-  assert.deepEqual(links[0].target.sha256_cert_fingerprints, ["AA:BB", "CC:DD"]);
-  delete process.env.ANDROID_APP_PACKAGE;
-  delete process.env.ANDROID_CERT_SHA256;
+  assert.equal((await client()("POST", "/auth/google", { credential: "a.b.c" })).status, 404, "off until configured");
 
-  assert.equal((await fetch(`${base}/account/delete`)).status, 200);
+  const configured = await startServer({ env: {
+    ANDROID_MIN_VERSION_CODE: "3", ANDROID_LATEST_VERSION_CODE: "", GOOGLE_CLIENT_ID: "client-1",
+    ANDROID_APP_PACKAGE: "kr.pe.ybkim.planary", ANDROID_CERT_SHA256: "AA:BB, CC:DD",
+  } });
+  try {
+    const fetchJson = async (path, init) => (await fetch(`${configured.base}${path}`, init)).json();
+    assert.deepEqual(await fetchJson("/api/mobile/config"), { minVersionCode: 3, latestVersionCode: null, storeUrl: null });
+    assert.deepEqual(await fetchJson("/api/auth/config"), { googleClientId: "client-1" });
+    const [link] = await fetchJson("/.well-known/assetlinks.json");
+    assert.equal(link.target.package_name, "kr.pe.ybkim.planary");
+    assert.deepEqual(link.target.sha256_cert_fingerprints, ["AA:BB", "CC:DD"]);
+    const forged = await fetch(`${configured.base}/api/auth/google`, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ credential: "not-a-token" }),
+    });
+    assert.equal(forged.status, 401);
+  } finally {
+    await configured.remove();
+  }
 });
 
 test("app crash reports are logged with the user, cut to size, and rejected without a message", async () => {
-  const logged = [];
-  const reportDb = openDatabase(":memory:");
-  const reportServer = createApp(reportDb, { logClientError: (e) => logged.push(e) }).listen(0, "127.0.0.1");
-  await new Promise((resolve) => reportServer.once("listening", resolve));
-  const reportBase = `http://127.0.0.1:${reportServer.address().port}/api`;
-  const post = (body, headers = {}) => fetch(`${reportBase}/client-errors`, {
-    method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body),
+  const app = appClient();
+  const { body: guest } = await app("POST", "/auth/guest", {});
+  const report = { message: "boom", stack: "x".repeat(20000), fatal: true, appVersion: "1.0.0" };
+  assert.equal((await app("POST", "/client-errors", report)).status, 204);
+  assert.equal((await app("POST", "/client-errors", {})).status, 400);
+
+  const logs = path.join(server.dir, "logs");
+  const [name, ...others] = fs.readdirSync(logs);
+  assert.deepEqual(others, []);
+  assert.match(name, /^errors-\d{4}-\d{2}-\d{2}\.jsonl$/);
+  const entries = fs.readFileSync(path.join(logs, name), "utf8").trim().split("\n").map((line) => JSON.parse(line));
+  assert.equal(entries.length, 1);
+  const [entry] = entries;
+  assert.equal(entry.source, "app");
+  assert.equal(entry.message, "boom");
+  assert.equal(entry.stack.length, 8000);
+  assert.equal(entry.fatal, true);
+  assert.equal(entry.userId, guest.uid);
+  assert.equal(entry.app, "1.0.0");
+});
+
+// ── Bodies the clients can really send ───────────────────────────────────────
+
+test("a wiki page with half an emoji can be saved, and one already stored that way is not shown as empty", async () => {
+  const { call } = await signedUpClient();
+  const page = (await call("POST", "/wiki", { title: "Emoji" })).body.id;
+  const half = "cut \ud83d here";
+  assert.equal((await call("PUT", `/wiki/${page}/content`, { blocks: [{ type: "paragraph", data: { text: half } }] })).status, 204);
+  assert.equal((await call("GET", "/wiki")).body[0].content.blocks[0].data.text, "cut \ufffd here");
+
+  run("UPDATE wiki_pages SET content_json = ? WHERE page_id = ?", JSON.stringify({ blocks: [{ data: { text: half } }] }), page);
+  assert.equal((await call("GET", "/bootstrap")).body.wiki[0].content.blocks[0].data.text, half);
+});
+
+test("saving a wiki page without a block list is refused instead of emptying it", async () => {
+  const { call } = await signedUpClient();
+  const page = (await call("POST", "/wiki", { title: "Keep" })).body.id;
+  await call("PUT", `/wiki/${page}/content`, { blocks: [{ type: "paragraph", data: { text: "keep me" } }] });
+  for (const body of [{}, { blocks: null }, { blocks: "x" }]) {
+    assert.equal((await call("PUT", `/wiki/${page}/content`, body)).status, 400);
+  }
+  assert.equal((await call("GET", "/wiki")).body[0].content.blocks[0].data.text, "keep me");
+});
+
+test("page settings keep their types and values of the wrong type are refused", async () => {
+  const { call } = await signedUpClient();
+  const page = (await call("POST", "/wiki", { title: "Cover" })).body.id;
+  const cover = { coverUrl: "https://example.com/a.png", coverPosition: 42.5, coverHeight: 320, orderIndex: 1766000000000 };
+  assert.equal((await call("PATCH", `/wiki/${page}`, cover)).status, 204);
+  const saved = (await call("GET", "/wiki")).body[0];
+  for (const [key, value] of Object.entries(cover)) assert.equal(saved[key], value, key);
+  assert.equal((await call("PATCH", `/wiki/${page}`, { coverUrl: null, icon: null, title: " " })).status, 204);
+  const cleared = (await call("GET", "/wiki")).body[0];
+  assert.deepEqual([cleared.coverUrl, cleared.icon, cleared.title], [null, "📄", "(제목 없음)"]);
+  assert.equal((await call("PATCH", `/wiki/${page}`, { coverUrl: true })).status, 400);
+});
+
+test("broken and oversized bodies are refused", async () => {
+  const post = (body) => fetch(`${base}/api/auth/login`, {
+    method: "POST", headers: { "content-type": "application/json" }, body,
   });
+  assert.equal((await post("{\"email\":")).status, 400);
+  assert.equal((await post("\"text\"")).status, 400);
+  assert.equal((await post(JSON.stringify({ email: "x".repeat(6 * 1024 * 1024) }))).status, 413);
+});
+
+test("concurrent toggles all count", async () => {
+  const { call } = await signedUpClient();
+  const { body: task } = await call("POST", "/tasks", { title: "race" });
+  const results = await Promise.all(Array.from({ length: 50 }, () => call("POST", `/tasks/${task.id}/toggle`, {})));
+  assert.ok(results.every((r) => r.status === 200));
+  assert.equal((await call("GET", "/tasks")).body[0].completed, false, "an even number of flips");
+});
+
+test("changing the password signs out other devices only", async () => {
+  const { call, email } = await signedUpClient();
+  const other = client();
+  await other("POST", "/auth/login", { email, password: "secret123" });
+  assert.equal((await call("POST", "/me/password", { current: "wrong", next: "another123" })).status, 400);
+  assert.equal((await call("POST", "/me/password", { current: "secret123", next: "short" })).status, 400);
+  assert.equal((await call("POST", "/me/password", { current: "secret123", next: "another123" })).status, 204);
+  assert.equal((await call("GET", "/me")).status, 200);
+  assert.equal((await other("GET", "/me")).status, 401);
+  assert.equal((await other("POST", "/auth/login", { email, password: "another123" })).status, 200);
+});
+
+// ── Process ──────────────────────────────────────────────────────────────────
+
+test("the session cookie is HttpOnly, and Secure behind a TLS proxy only", async () => {
+  const proxied = await startServer({ env: { TRUST_PROXY: "1" } });
   try {
-    const guest = await (await fetch(`${reportBase}/auth/guest`, {
-      method: "POST", headers: { "content-type": "application/json", "x-planary-client": "android" }, body: "{}",
-    })).json();
-    const res = await post({ message: "boom", stack: "x".repeat(20000), fatal: true, appVersion: "1.0.0" },
-      { authorization: `Bearer ${guest.sessionToken}` });
-    assert.equal(res.status, 204);
-    assert.equal((await post({})).status, 400);
-    assert.equal(logged.length, 1);
-    assert.equal(logged[0].message, "boom");
-    assert.equal(logged[0].stack.length, 8000);
-    assert.equal(logged[0].userId, guest.uid);
-    assert.equal(logged[0].app, "1.0.0");
+    const guestCookie = async (at, headers = {}) => (await fetch(`${at}/api/auth/guest`, { method: "POST", headers })).headers.get("set-cookie");
+    const secure = await guestCookie(proxied.base, { "x-forwarded-proto": "https" });
+    assert.match(secure, /^planary_session=[\w-]{43}; Path=\/; Expires=[^;]+ GMT; HttpOnly; Secure; SameSite=Lax$/);
+    assert.doesNotMatch(await guestCookie(proxied.base), /Secure/);
+    assert.doesNotMatch(await guestCookie(base, { "x-forwarded-proto": "https" }), /Secure/, "the header counts only with TRUST_PROXY");
   } finally {
-    await new Promise((resolve) => reportServer.close(resolve));
-    reportDb.close();
+    await proxied.remove();
   }
 });
 
-test("error logs older than 90 days are deleted", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "planary-logs-"));
-  for (const name of ["errors-2026-01-01.jsonl", "errors-2026-12-01.jsonl", "errors.jsonl", "other.txt"]) {
-    fs.writeFileSync(path.join(dir, name), "{}\n");
+test("health answers without a session", async () => {
+  const res = await fetch(`${base}/api/health`);
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).status, "ok");
+});
+
+test("a version-1 database file is migrated in place", async () => {
+  const dir = temporaryDirectory();
+  const v1 = openFile(path.join(dir, "planary.db"));
+  v1.exec(fs.readFileSync(path.join(import.meta.dirname, "..", "db", "schema.sql"), "utf8"));
+  v1.exec("PRAGMA user_version = 1");
+  v1.exec("INSERT INTO users (email, password_hash, display_name) VALUES ('old@example.com', 'scrypt$a$b', 'Old')");
+  v1.close();
+  const upgraded = await startServer({ dir });
+  const file = openFile(upgraded.file);
+  assert.equal(file.prepare("PRAGMA user_version").get().user_version, 2);
+  assert.equal(file.prepare("SELECT google_sub FROM users WHERE email = 'old@example.com'").get().google_sub, null);
+  file.close();
+  await upgraded.remove();
+});
+
+test("a restart keeps members and fresh guests, and deletes expired guests and old logs", async () => {
+  const first = await startServer();
+  const post = async (path, body) => (await fetch(`${first.base}/api${path}`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+  })).json();
+  const fresh = await post("/auth/guest", {});
+  const expired = await post("/auth/guest", {});
+  const member = await post("/auth/signup", { email: "member@example.com", password: "secret123" });
+  assert.equal(await first.stop(), 0, "SIGTERM is a clean exit");
+
+  const file = openFile(first.file);
+  file.prepare("UPDATE users SET created_at = '2000-01-01T00:00:00.000Z' WHERE user_id IN (?, ?)").run(expired.uid, member.uid);
+  const logs = path.join(first.dir, "logs");
+  fs.mkdirSync(logs, { recursive: true });
+  const today = new Date().toISOString().slice(0, 10);
+  for (const name of ["errors-2020-01-01.jsonl", `errors-${today}.jsonl`, "errors.jsonl", "other.txt"]) {
+    fs.writeFileSync(path.join(logs, name), "{}\n");
   }
-  const removed = pruneErrorLogs(dir, Date.parse("2026-12-20T00:00:00Z"));
-  assert.equal(removed, 2);
-  assert.deepEqual(fs.readdirSync(dir).sort(), ["errors-2026-12-01.jsonl", "other.txt"]);
-  fs.rmSync(dir, { recursive: true });
+
+  const second = await startServer({ dir: first.dir });
+  assert.deepEqual(file.prepare("SELECT user_id FROM users ORDER BY user_id").all().map((r) => r.user_id), [fresh.uid, member.uid]);
+  assert.equal(file.prepare("SELECT COUNT(*) AS n FROM tasks WHERE user_id = ?").get(expired.uid).n, 0);
+  assert.deepEqual(fs.readdirSync(logs).sort(), [`errors-${today}.jsonl`, "other.txt"]);
+  file.close();
+  await second.remove();
 });

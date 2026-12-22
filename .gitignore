@@ -1,4 +1,5 @@
 node_modules/
+server/target/
 .env
 .env.*
 !.env.example

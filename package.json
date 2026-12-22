@@ -1,22 +1,18 @@
 {
   "name": "planary",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "Planary workspace (tasks, wiki, notes, projects) on Express + SQLite",
-  "main": "server.js",
+  "description": "Planary workspace (tasks, wiki, notes, projects) on Rust + SQLite",
   "engines": {
     "node": ">=22.13"
   },
   "scripts": {
-    "start": "node server.js",
-    "seed": "node db/seed.js",
+    "start": "cargo run --release --quiet --manifest-path server/Cargo.toml",
+    "seed": "cargo run --release --quiet --manifest-path server/Cargo.toml -- seed",
     "queries": "node db/queries.js",
-    "bench": "node db/bench.js",
+    "bench": "cargo build --release --manifest-path server/Cargo.toml && PLANARY_BIN=server/target/release/planary node db/bench.js",
     "build:redesign": "node redesign/build.mjs",
-    "test": "node --test tests/api.test.mjs tests/viewmodels.test.mjs && node server-routing.test.js"
-  },
-  "dependencies": {
-    "express": "^4.21.2"
+    "test": "cargo test --manifest-path server/Cargo.toml && cargo build --manifest-path server/Cargo.toml && node --test tests/*.test.mjs"
   },
   "devDependencies": {
     "@babel/core": "^7.28.4",
