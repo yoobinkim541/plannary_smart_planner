@@ -238,6 +238,8 @@ function ProfilePage({ tasks, t, setTweak }) {
             </div>
           </div>
 
+          <EclassCard />
+
           <PasswordCard />
 
           {/* HOME WIDGETS */}
@@ -310,6 +312,120 @@ function ProfilePage({ tasks, t, setTweak }) {
       {sessionsOpen && <SessionsDialog onClose={() => setSessionsOpen(false)} />}
     </div>);
 
+}
+
+/* ===========================================================
+   SCHOOL E-CLASS
+   =========================================================== */
+function EclassCard() {
+  const eclass = window.Planary.api.eclass;
+  const [status, setStatus] = useStateO(null);
+  const [username, setUsername] = useStateO("");
+  const [password, setPassword] = useStateO("");
+  const [busy, setBusy] = useStateO(false);
+  const [error, setError] = useStateO("");
+
+  useEffectO(() => {
+    let alive = true;
+    window.Planary.api.waitForAuth().then(eclass.status).then((s) => alive && setStatus(s)).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+  // Follows a running sync, then shows its tasks.
+  useEffectO(() => {
+    if (!status?.syncing) return;
+    const timer = setTimeout(async () => {
+      try {
+        const next = await eclass.status();
+        setStatus(next);
+        if (!next.syncing) eclass.reloadTasks();
+      } catch (_) {
+        setStatus((s) => ({ ...s })); // offline: look again
+      }
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [status]);
+
+  if (!status?.available) return null;
+
+  const act = async (action) => {
+    setBusy(true);
+    setError("");
+    try {
+      await action();
+    } catch (err) {
+      setError(err.message);
+    }
+    setBusy(false);
+  };
+  const connect = (e) => {
+    e.preventDefault();
+    act(async () => {
+      setStatus(await eclass.connect(username.trim(), password));
+      setPassword("");
+    });
+  };
+  const disconnect = () => act(async () => {
+    await eclass.disconnect();
+    setStatus(await eclass.status());
+    window.Planary.toast({ type: "ok", title: "e-Class 연결을 끊었어요", sub: "만들어진 작업은 그대로 남아 있어요" });
+  });
+  const message = error || status.error;
+
+  return (
+    <div className="card" style={{ marginTop: 12, padding: 0 }}>
+      <div style={{ padding: "18px 22px", borderBottom: "1px solid var(--border-soft)" }}>
+        <h3 style={{ fontSize: 15, fontWeight: 500 }}>e-Class 연동</h3>
+        <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>서울과학기술대학교 e-Class의 과제, 퀴즈, 강의, 시험 일정을 작업으로 가져옵니다</p>
+      </div>
+      <div style={{ padding: "4px 22px 22px" }}>
+        {status.connected && (
+          <>
+            <ProfileRow label="연결된 계정" sub={status.username}>
+              <button type="button" className="btn btn-sm btn-ghost" disabled={busy} onClick={disconnect}>연결 끊기</button>
+            </ProfileRow>
+            {!status.needsLogin && (
+              <ProfileRow
+                label="마지막 동기화"
+                sub={status.lastSyncedAt ? new Date(status.lastSyncedAt).toLocaleString() : "아직 없어요"}
+              >
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  disabled={busy || status.syncing}
+                  onClick={() => act(async () => setStatus(await eclass.sync()))}
+                >
+                  {status.syncing ? "동기화 중…" : "지금 동기화"}
+                </button>
+              </ProfileRow>
+            )}
+            <ProfileRow label="남은 e-Class 작업" sub="3시간마다 자동으로 확인합니다">
+              <span className="chip">{status.openTasks}</span>
+            </ProfileRow>
+          </>
+        )}
+        {message && <p role="alert" style={{ fontSize: 12, color: "var(--err)", marginTop: 12 }}>{message}</p>}
+        {(!status.connected || status.needsLogin) && (
+          <form onSubmit={connect} style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 14 }}>
+            <label style={{ fontSize: 11, fontWeight: 500, color: "var(--text-lo)" }}>
+              <span style={{ display: "block", marginBottom: 5 }}>학번</span>
+              <input className="form-input" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} required />
+            </label>
+            <label style={{ fontSize: 11, fontWeight: 500, color: "var(--text-lo)" }}>
+              <span style={{ display: "block", marginBottom: 5 }}>e-Class 비밀번호</span>
+              <input className="form-input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="off" required />
+            </label>
+            <p style={{ fontSize: 11, color: "var(--text-lo)", lineHeight: 1.5 }}>
+              학번과 비밀번호는 암호화해 저장하고 e-Class 로그인에만 씁니다. 연결을 끊으면 바로 삭제합니다.
+            </p>
+            <button type="submit" className="btn btn-primary" style={{ alignSelf: "flex-start" }} disabled={busy || !username.trim() || !password}>
+              {busy ? "확인 중…" : "연결"}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
 }
 
 /* ===========================================================

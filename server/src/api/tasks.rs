@@ -11,11 +11,11 @@ use crate::{
 };
 
 const SELECT: &str = "
-    SELECT t.*,
+    SELECT t.*, e.kind AS eclass_kind, e.course AS eclass_course, e.url AS eclass_url,
            (SELECT json_group_array(minutes_before)
               FROM (SELECT minutes_before FROM task_reminders r
                      WHERE r.task_id = t.task_id ORDER BY minutes_before DESC)) AS reminders_json
-      FROM tasks t";
+      FROM tasks t LEFT JOIN eclass_items e ON e.task_id = t.task_id";
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -36,6 +36,16 @@ pub struct Task {
     reminder_minutes: Json,
     created_at: String,
     updated_at: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    eclass: Option<EclassSource>,
+}
+
+/// Where a task made by the e-Class sync comes from.
+#[derive(Serialize)]
+struct EclassSource {
+    kind: String,
+    course: Option<String>,
+    url: Option<String>,
 }
 
 fn from_row(r: &Row<'_>) -> rusqlite::Result<Task> {
@@ -56,6 +66,12 @@ fn from_row(r: &Row<'_>) -> rusqlite::Result<Task> {
         reminder_minutes: r.get("reminders_json")?,
         created_at: r.get("created_at")?,
         updated_at: r.get("updated_at")?,
+        eclass: match r.get("eclass_kind")? {
+            Some(kind) => {
+                Some(EclassSource { kind, course: r.get("eclass_course")?, url: r.get("eclass_url")? })
+            }
+            None => None,
+        },
     })
 }
 

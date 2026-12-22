@@ -7,7 +7,7 @@ services:
     container_name: planary-sqlite
     restart: unless-stopped
     env_file:
-      - path: .env          # GOOGLE_CLIENT_ID, FIREBASE_HASH_CONFIG (see .env.example)
+      - path: .env          # GOOGLE_CLIENT_ID, FIREBASE_HASH_CONFIG, ECLASS_ENCRYPTION_KEY (see .env.example)
         required: false
     environment:
       TRUST_PROXY: "1"
