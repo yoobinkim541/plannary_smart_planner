@@ -116,14 +116,14 @@ console.log("Running ViewModel TDD Unit Tests...");
 }
 
 // ==========================================
-// 6. Project Stats & Enrolled Courses
+// 6. Project Stats
 // ==========================================
 {
   const proj = { id: "p1", name: "프로젝트 1" };
   const tasks = [
-    { id: "t1", project: "p1", done: false, archived: false, course: "데이터 시각화" },
-    { id: "t2", project: "p1", done: true, archived: false, course: "데이터 시각화" },
-    { id: "t3", project: "p1", done: false, archived: false, source: "eclass-course", title: "인터랙티브 미디어" },
+    { id: "t1", project: "p1", done: false, archived: false },
+    { id: "t2", project: "p1", done: true, archived: false },
+    { id: "t3", project: "p1", done: false, archived: false },
     { id: "t4", project: "p2", done: false, archived: false }, // different project
   ];
 
@@ -132,7 +132,6 @@ console.log("Running ViewModel TDD Unit Tests...");
   assert.equal(stats.openCount, 2, "Open project tasks count");
   assert.equal(stats.doneCount, 1, "Done project tasks count");
   assert.equal(stats.progress, 33, "Progress should be 33% (1/3)");
-  assert.equal(stats.courseCount, 2, "Distinct course count including eclass-course anchor tasks");
   console.log("  ✓ computeProjectStats test passed");
 }
 

@@ -84,19 +84,14 @@ var sortTasksByPriority = function(tasks) {
 };
 
 var computeProjectStats = function(project, tasks) {
-  if (!project) return { totalCount: 0, openCount: 0, doneCount: 0, progress: 0, courseCount: 0 };
+  if (!project) return { totalCount: 0, openCount: 0, doneCount: 0, progress: 0 };
   var projTasks = (tasks || []).filter(function(t) { return t.project === project.id && !t.archived; });
   var openCount = projTasks.filter(function(t) { return !t.done; }).length;
   var doneCount = projTasks.filter(function(t) { return t.done; }).length;
   var totalCount = projTasks.length;
   var progress = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
-  var courseCount = new Set(
-    projTasks
-      .map(function(t) { return t.course || (t._raw && t._raw.courseTitle) || (t.source === "eclass-course" ? t.title : null); })
-      .filter(Boolean)
-  ).size;
 
-  return { totalCount, openCount, doneCount, progress, courseCount };
+  return { totalCount, openCount, doneCount, progress };
 };
 var parseMemoSubtasks = function(memo) {
   if (!memo) return { cleanMemo: "", subtasks: [] };

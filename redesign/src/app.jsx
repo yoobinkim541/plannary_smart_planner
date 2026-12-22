@@ -34,7 +34,7 @@ const PAGE_CRUMBS = {
   tasks:     ["Planary", "작업"],
   projects:  ["Planary", "프로젝트"],
   notes:     ["Planary", "포스트잇"],
-  wiki:      ["Planary", "노트", "디자인 시스템"],
+  wiki:      ["Planary", "노트"],
   bookmarks: ["Planary", "북마크"],
   archive:   ["Planary", "보관함"],
   profile:   ["Planary", "마이페이지"],
@@ -73,7 +73,7 @@ function App() {
   const [editingTask, setEditingTask] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [authedUser, setAuthedUser] = useState(null);
-  const [dataReady, setDataReady] = useState(!window.Planary.LIVE_DATA_SHELL);
+  const [dataReady, setDataReady] = useState(false);
   const [appleCalendarEnabled, setAppleCalendarEnabled] = useState(false);
 
   // Persist tweak edits to the server (no-op when bridge isn't loaded)
@@ -264,7 +264,7 @@ function App() {
     window.Planary.toast({ type: "ok", title: "작업이 삭제됐어요" });
   };
   const visibleTasks = tasks.filter(t => !t.archived);
-  const showLiveSkeleton = window.Planary.LIVE_DATA_SHELL && (!authChecked || (authedUser && !dataReady));
+  const showLiveSkeleton = !authChecked || (authedUser && !dataReady);
 
   if (showLiveSkeleton) {
     return <AppSkeleton />;

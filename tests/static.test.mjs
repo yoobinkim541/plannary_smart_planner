@@ -65,7 +65,7 @@ test("answers carry security headers and files revalidate", async () => {
     assert.equal(headers.get("referrer-policy"), "strict-origin-when-cross-origin");
   }
   const first = await get("/redesign/dist/app.js");
-  assert.equal(first.headers.get("cache-control"), "no-cache");
+  assert.equal(first.headers.get("cache-control"), "private, no-cache");
   const again = await get("/redesign/dist/app.js", { "if-none-match": first.headers.get("etag") });
   assert.equal(again.status, 304);
   const head = await fetch(`${server.base}/redesign/dist/app.js`, { method: "HEAD" });

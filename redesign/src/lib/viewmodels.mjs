@@ -84,19 +84,14 @@ export function sortTasksByPriority(tasks = []) {
 }
 
 export function computeProjectStats(project, tasks = []) {
-  if (!project) return { totalCount: 0, openCount: 0, doneCount: 0, progress: 0, courseCount: 0 };
+  if (!project) return { totalCount: 0, openCount: 0, doneCount: 0, progress: 0 };
   const projTasks = tasks.filter(t => t.project === project.id && !t.archived);
   const openCount = projTasks.filter(t => !t.done).length;
   const doneCount = projTasks.filter(t => t.done).length;
   const totalCount = projTasks.length;
   const progress = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
-  const courseCount = new Set(
-    projTasks
-      .map(t => t.course || (t._raw && t._raw.courseTitle) || (t.source === "eclass-course" ? t.title : null))
-      .filter(Boolean)
-  ).size;
 
-  return { totalCount, openCount, doneCount, progress, courseCount };
+  return { totalCount, openCount, doneCount, progress };
 }
 
 export function parseMemoSubtasks(memo = "") {

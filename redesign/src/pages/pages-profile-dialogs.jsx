@@ -6,7 +6,6 @@ function SessionsDialog({ onClose }) {
   const ua = navigator.userAgent;
   const browser = /Edg/.test(ua) ? "Edge" : /Chrome/.test(ua) ? "Chrome" : /Firefox/.test(ua) ? "Firefox" : /Safari/.test(ua) ? "Safari" : "브라우저";
   const os = /Windows/.test(ua) ? "Windows" : /Mac/.test(ua) ? "macOS" : /Android/.test(ua) ? "Android" : /iPhone|iPad/.test(ua) ? "iOS" : "기기";
-  const today = new Date().toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" });
 
   useEffectO(() => {
     const onKey = (e) => { if (e.key === "Escape") onClose(); };
@@ -30,7 +29,6 @@ function SessionsDialog({ onClose }) {
               <Icon name="globe" size={18} style={{ color: "var(--accent-ink)" }} />
               <div>
                 <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text-hi)" }}>{browser} · {os}</div>
-                <div style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 2 }}>{today} 로그인</div>
               </div>
             </div>
             <span className="chip chip-ok" style={{ height: 20, fontSize: 10, padding: "0 7px" }}>현재 기기</span>
@@ -50,81 +48,6 @@ function SessionsDialog({ onClose }) {
           </button>
           <div style={{ flex: 1 }} />
           <button className="btn btn-sm btn-primary" onClick={onClose}>닫기</button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ===========================================================
-   2FA SETUP DIALOG
-   =========================================================== */
-function TwoFactorSetupDialog({ onClose, userEmail }) {
-  const [method, setMethod] = useStateO("email");
-  const [sent, setSent] = useStateO(false);
-
-  useEffectO(() => {
-    const onKey = (e) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  const handleSetup = () => {
-    window.dispatchEvent(new CustomEvent("planary:setup-2fa", { detail: { method, email: userEmail } }));
-    setSent(true);
-    if (method === "email") {
-      window.Planary.toast?.({ type: "ok", title: "인증 코드를 이메일로 발송했어요", sub: userEmail });
-    } else {
-      window.Planary.toast?.({ type: "info", title: "준비 중인 기능이에요" });
-    }
-  };
-
-  return (
-    <div className="dialog-scrim" onClick={onClose}>
-      <div className="dialog" onClick={(e) => e.stopPropagation()} style={{ width: "min(460px, 92vw)" }}>
-        <div className="dialog-head">
-          <div>
-            <h3 style={{ fontSize: 16, fontWeight: 500 }}>2단계 인증 설정</h3>
-            <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>로그인 시 추가 인증 방법을 선택하세요</p>
-          </div>
-          <button className="icon-btn" onClick={onClose}><Icon name="x" size={16} /></button>
-        </div>
-        <div style={{ padding: "16px 22px" }}>
-          {[
-            { id: "email", icon: "send", label: "이메일 인증", desc: `${userEmail || "등록된 이메일"}로 코드 전송` },
-            { id: "totp",  icon: "clock", label: "인증 앱 (TOTP)", desc: "Google Authenticator 등 사용 (준비 중)" },
-          ].map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => m.id !== "totp" && setMethod(m.id)}
-              style={{
-                width: "100%", textAlign: "left", display: "flex", alignItems: "center", gap: 14,
-                padding: "12px 14px", borderRadius: "var(--r-md)", marginBottom: 8, cursor: m.id === "totp" ? "not-allowed" : "pointer",
-                background: method === m.id ? "var(--accent-soft)" : "var(--surface-2)",
-                border: `1.5px solid ${method === m.id ? "var(--accent)" : "transparent"}`,
-                opacity: m.id === "totp" ? 0.5 : 1,
-              }}
-            >
-              <Icon name={m.icon} size={18} style={{ color: method === m.id ? "var(--accent)" : "var(--text-lo)", flexShrink: 0 }} />
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text-hi)" }}>{m.label}</div>
-                <div style={{ fontSize: 11, color: "var(--text-lo)", marginTop: 2 }}>{m.desc}</div>
-              </div>
-              {method === m.id && <Icon name="check" size={14} stroke={3} style={{ marginLeft: "auto", color: "var(--accent-ink)" }} />}
-            </button>
-          ))}
-          {sent && (
-            <div style={{ fontSize: 12, color: "var(--ok)", display: "flex", alignItems: "center", gap: 6, marginTop: 6 }}>
-              <Icon name="check" size={12} stroke={3} />코드가 발송됐어요. 받은편지함을 확인하세요.
-            </div>
-          )}
-        </div>
-        <div className="dialog-foot">
-          <button className="btn btn-sm" onClick={onClose}>취소</button>
-          <button className="btn btn-sm btn-primary" onClick={handleSetup} disabled={sent}>
-            <Icon name="send" size={12} />{sent ? "발송됨" : "코드 발송"}
-          </button>
         </div>
       </div>
     </div>
@@ -156,7 +79,7 @@ function SignOutDialog({ onClose, user }) {
       detail: {
         onResult: (res) => {
           if (res && res.ok) {
-            window.Planary.toast({ type: "err", title: "계정이 삭제됐어요", sub: "복구는 30일 이내에만 가능합니다", ttl: 4800 });
+            window.Planary.toast({ type: "err", title: "계정이 삭제됐어요", ttl: 4800 });
           } else {
             window.Planary.toast({ type: "err", title: "계정 삭제 실패", sub: res && res.error });
           }
@@ -233,7 +156,7 @@ function SignOutDialog({ onClose, user }) {
                   <div style={{ fontSize: 13, color: "var(--text-hi)", lineHeight: 1.55 }}>
                     <strong>이 작업은 되돌릴 수 없습니다.</strong><br />
                     <span style={{ color: "var(--text-md)" }}>
-                      계정과 함께 모든 작업·노트·위키·북마크·메모·e-Class 연결이 영구 삭제됩니다. 30일 이내에는 같은 이메일로 복구 요청을 보낼 수 있습니다.
+                      계정과 함께 모든 작업·프로젝트·메모·노트·북마크가 바로 영구 삭제되고, 복구할 수 없습니다.
                     </span>
                   </div>
                 </div>

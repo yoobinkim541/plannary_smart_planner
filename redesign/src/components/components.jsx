@@ -59,9 +59,49 @@ function Rail({ page, setPage, onToggleSidebar }) {
   );
 }
 
+/* ---------- Favorite and recent wiki pages ---------- */
+function useFavoritePages() {
+  const [ids, setIds] = useState(() => window.Planary.FAVORITE_PAGES || []);
+  useEffect(() => {
+    const sync = () => setIds(window.Planary.FAVORITE_PAGES || []);
+    window.addEventListener("planary:favorites-changed", sync);
+    window.addEventListener("planary:auth-changed", sync);
+    return () => {
+      window.removeEventListener("planary:favorites-changed", sync);
+      window.removeEventListener("planary:auth-changed", sync);
+    };
+  }, []);
+  return ids;
+}
+
+function toggleFavoritePage(page) {
+  const on = !(window.Planary.FAVORITE_PAGES || []).includes(page.id);
+  window.Planary.api.setFavoritePage(page.id, on)
+    .then(() => window.Planary.toast?.({ type: "ok", title: on ? "즐겨찾기에 추가됨" : "즐겨찾기에서 제거됨", sub: page.title }))
+    .catch(err => window.Planary.toast?.({ type: "err", title: "즐겨찾기 저장 실패", sub: err.message }));
+}
+
+function openWikiPage(id, setPage) {
+  window.Planary.OPEN_WIKI_PAGE = id; // the wiki page starts here when it is not on screen yet
+  setPage("wiki");
+  window.dispatchEvent(new CustomEvent("planary:open-wiki-page", { detail: id }));
+}
+
+/* Wiki pages, newest edit first. */
+function useWikiPages() {
+  const read = () => Object.values(window.Planary.WIKI_PAGES || {}).sort((a, b) => b.updatedAt - a.updatedAt);
+  const [pages, setPages] = useState(read);
+  useEffect(() => {
+    const sync = () => setPages(read());
+    window.addEventListener("planary:wiki-loaded", sync);
+    return () => window.removeEventListener("planary:wiki-loaded", sync);
+  }, []);
+  return pages;
+}
+
 /* ---------- Sidebar (left, ~248px) ---------- */
 function Sidebar({ page, setPage, taskFilter, setTaskFilter, tasks }) {
-  const { PROJECTS, WIKI_TREE } = window.Planary;
+  const { PROJECTS } = window.Planary;
   const [USER, setUSER] = useState(() => window.Planary.USER);
   const [projOpen, setProjOpen] = useState(true);
   const [favOpen, setFavOpen] = useState(true);
@@ -70,31 +110,14 @@ function Sidebar({ page, setPage, taskFilter, setTaskFilter, tasks }) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
-  const [favorites, setFavorites] = useState(() => {
-    try { return JSON.parse(localStorage.getItem("planary.sidebar.favorites") || "null") || [
-      { id: "f1", name: "디자인 시스템 핸드북", target: "wiki" },
-      { id: "f2", name: "이번 주 마감 작업", target: "tasks" },
-    ]; } catch (_) { return []; }
-  });
-  useEffect(() => {
-    try { localStorage.setItem("planary.sidebar.favorites", JSON.stringify(favorites)); } catch (_) {}
-  }, [favorites]);
+  const wikiPages = useWikiPages();
+  const favorites = useFavoritePages().map(id => wikiPages.find(w => w.id === id)).filter(Boolean);
+  const recentPages = wikiPages.slice(0, 4);
   useEffect(() => {
     const syncUser = (event) => setUSER(event.detail || window.Planary.USER);
     window.addEventListener("planary:auth-changed", syncUser);
     return () => window.removeEventListener("planary:auth-changed", syncUser);
   }, []);
-  useEffect(() => {
-    const onFavChanged = () => {
-      try {
-        const next = JSON.parse(localStorage.getItem("planary.sidebar.favorites") || "null");
-        if (next !== null) setFavorites(next);
-      } catch (_) {}
-    };
-    window.addEventListener("planary:favorites-changed", onFavChanged);
-    return () => window.removeEventListener("planary:favorites-changed", onFavChanged);
-  }, []);
-
   const counts = useMemo(() => ({
     all: tasks.filter(t => !t.done).length,
     today: tasks.filter(t => !t.done && t.time && t.time.startsWith("오늘")).length,
@@ -261,26 +284,17 @@ function Sidebar({ page, setPage, taskFilter, setTaskFilter, tasks }) {
           <div
             key={fav.id}
             className="proj-row"
-            onClick={() => {
-              setPage(fav.target || "wiki");
-              if (fav.wikiId) window.dispatchEvent(new CustomEvent("planary:open-wiki-page", { detail: fav.wikiId }));
-            }}
-            title={fav.name}
+            onClick={() => openWikiPage(fav.id, setPage)}
+            title={fav.title}
           >
             <button
               className="fav-star"
-              onClick={(e) => {
-                e.stopPropagation();
-                const next = favorites.filter(x => x.id !== fav.id);
-                setFavorites(next);
-                try { localStorage.setItem("planary.sidebar.favorites", JSON.stringify(next)); } catch (_) {}
-                window.Planary.toast?.({ type: "ok", title: "즐겨찾기에서 제거됨", sub: fav.name });
-              }}
+              onClick={(e) => { e.stopPropagation(); toggleFavoritePage(fav); }}
               title="즐겨찾기에서 제거"
             >
               <Icon name="star" size={12} />
             </button>
-            <span className="proj-name">{fav.name}</span>
+            <span className="proj-name">{fav.title}</span>
           </div>
         ))}
 
@@ -290,27 +304,16 @@ function Sidebar({ page, setPage, taskFilter, setTaskFilter, tasks }) {
             key={p.id}
             className="proj-row"
             onClick={() => setPage("projects")}
-            title={p.isEclass ? `${p.school} e-Class · 마지막 동기화: ${p.lastSync}` : ""}
           >
-            {p.isEclass ? (
-              <span style={{ width: 8, height: 8, display: "grid", placeItems: "center", flexShrink: 0 }}>
-                <span className="status-dot is-live" style={{ width: 7, height: 7, background: "var(--info)" }} />
-              </span>
-            ) : (
-              <span className="proj-color" style={{ background: p.color }} />
-            )}
+            <span className="proj-color" style={{ background: p.color }} />
             <span className="proj-name">{p.name}</span>
-            {p.isEclass ? (
-              <span style={{ fontSize: 10, color: "var(--info)", fontWeight: 500 }}>SYNC</span>
-            ) : (
-              <span style={{ fontSize: 10, color: "var(--text-faint)", fontWeight: 500 }}>{p.progress}%</span>
-            )}
+            <span style={{ fontSize: 10, color: "var(--text-faint)", fontWeight: 500 }}>{p.progress}%</span>
           </div>
         ))}
 
         <SectionHead label="최근 문서" open={recentOpen} setOpen={setRecentOpen} />
-        {recentOpen && WIKI_TREE.slice(0, 4).map(w => (
-          <div key={w.id} className="proj-row" onClick={() => setPage("wiki")}>
+        {recentOpen && recentPages.map(w => (
+          <div key={w.id} className="proj-row" onClick={() => openWikiPage(w.id, setPage)}>
             <span style={{ width: 16, display: "grid", placeItems: "center", fontSize: 12 }}>{w.icon}</span>
             <span className="proj-name">{w.title}</span>
           </div>
@@ -507,7 +510,6 @@ function Topbar({ page, setPage, crumbs, right, onCommandPalette, theme, setThem
   const [notifOpen, setNotifOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const [switchOpen, setSwitchOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const buildNotifications = (tasks = []) => {
     const today = new Date();
@@ -755,10 +757,6 @@ function Topbar({ page, setPage, crumbs, right, onCommandPalette, theme, setThem
                 <Icon name="command" size={14} />단축키<span style={{ marginLeft: "auto" }} className="kbd">⌘/</span>
               </div>
               <div className="popover-sep" />
-              <div className="popover-item" onClick={() => { setSwitchOpen(true); setUserOpen(false); }}>
-                <Icon name="refresh" size={14} />계정 변경
-                <span style={{ marginLeft: "auto", fontSize: 10, color: "var(--text-faint)" }}>2</span>
-              </div>
               <div className="popover-item is-danger" onClick={() => { setUserOpen(false); if (window.confirm("로그아웃 하시겠어요?")) window.dispatchEvent(new CustomEvent("planary:sign-out")); }}>
                 <Icon name="logout" size={14} />로그아웃
               </div>
@@ -771,120 +769,9 @@ function Topbar({ page, setPage, crumbs, right, onCommandPalette, theme, setThem
       </div>
 
       {shortcutsOpen && <ShortcutsDialog onClose={() => setShortcutsOpen(false)} />}
-      {switchOpen && <AccountSwitcherDialog onClose={() => setSwitchOpen(false)} />}
     </div>
   );
 }
-
-/* ---------- Account Switcher Dialog ---------- */
-function AccountSwitcherDialog({ onClose }) {
-  const me = window.Planary.USER;
-  const [accounts, setAccounts] = useState([
-    { id: "me", name: me.name, email: me.email, initials: me.initials, avatar: me.avatar, workspace: "개인 워크스페이스", active: true },
-    { id: "team", name: "Planary Team", email: "team@planary.app", initials: "TM", workspace: "팀 워크스페이스", active: false, badge: "팀" },
-  ]);
-
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  const switchTo = (id) => {
-    const target = accounts.find(a => a.id === id);
-    if (!target || target.active) { onClose(); return; }
-    setAccounts(prev => prev.map(a => ({ ...a, active: a.id === id })));
-    window.Planary.toast?.({ type: "ok", title: `${target.name}로 전환됐어요`, sub: target.workspace });
-    setTimeout(onClose, 500);
-  };
-
-  return (
-    <div className="dialog-scrim" onClick={onClose}>
-      <div className="dialog" onClick={(e) => e.stopPropagation()} style={{ width: "min(460px, 92vw)" }}>
-        <div className="dialog-head">
-          <div>
-            <h3 style={{ fontSize: 16, fontWeight: 500 }}>계정 변경</h3>
-            <p style={{ fontSize: 12, color: "var(--text-lo)", marginTop: 2 }}>다른 계정으로 전환하거나 새 계정을 추가합니다</p>
-          </div>
-          <button className="icon-btn" onClick={onClose}><Icon name="x" size={16} /></button>
-        </div>
-
-        <div style={{ padding: "10px 14px 14px" }}>
-          {accounts.map(a => (
-            <button
-              key={a.id}
-              type="button"
-              onClick={() => switchTo(a.id)}
-              style={{
-                display: "flex", alignItems: "center", gap: 12,
-                width: "100%", padding: "10px 12px",
-                background: a.active ? "var(--accent-softer)" : "transparent",
-                border: a.active ? "1px solid var(--accent-ring)" : "1px solid transparent",
-                borderRadius: "var(--r-md)",
-                cursor: "pointer",
-                transition: "var(--tr-fast)",
-                marginBottom: 4,
-              }}
-              onMouseEnter={(e) => { if (!a.active) e.currentTarget.style.background = "var(--hover)"; }}
-              onMouseLeave={(e) => { if (!a.active) e.currentTarget.style.background = "transparent"; }}
-            >
-              <UserAvatar user={a} size={36} />
-              <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <span style={{ fontSize: 13, fontWeight: 500, color: "var(--text-hi)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{a.name}</span>
-                  {a.badge && <span className="chip" style={{ height: 18, fontSize: 9, padding: "0 6px" }}>{a.badge}</span>}
-                </div>
-                <div style={{ fontSize: 11, color: "var(--text-lo)" }}>{a.email}</div>
-                <div style={{ fontSize: 10, color: "var(--text-faint)", marginTop: 1 }}>{a.workspace}</div>
-              </div>
-              {a.active ? (
-                <Icon name="check" size={14} stroke={3} style={{ color: "var(--accent-ink)" }} />
-              ) : (
-                <Icon name="arrowRight" size={14} style={{ color: "var(--text-faint)" }} />
-              )}
-            </button>
-          ))}
-        </div>
-
-        <div className="dialog-divider" />
-
-        <div style={{ padding: "10px 14px 14px" }}>
-          <button
-            type="button"
-            onClick={() => { onClose(); window.Planary.toast?.({ type: "info", title: "다른 계정으로 로그인", sub: "로그인 화면으로 이동합니다" }); }}
-            style={{
-              display: "flex", alignItems: "center", gap: 12,
-              width: "100%", padding: "10px 12px",
-              borderRadius: "var(--r-md)",
-              cursor: "pointer",
-              background: "transparent",
-              border: "1px dashed var(--border)",
-              color: "var(--text-md)",
-              transition: "var(--tr-fast)",
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--accent-ring)"; e.currentTarget.style.color = "var(--accent)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--border)"; e.currentTarget.style.color = "var(--text-md)"; }}
-          >
-            <div style={{ width: 36, height: 36, borderRadius: "50%", background: "var(--surface-2)", display: "grid", placeItems: "center" }}>
-              <Icon name="plus" size={14} />
-            </div>
-            <div style={{ flex: 1, textAlign: "left" }}>
-              <div style={{ fontSize: 13, fontWeight: 500 }}>다른 계정 추가</div>
-              <div style={{ fontSize: 11, color: "var(--text-faint)" }}>이메일·Google·Apple로 로그인</div>
-            </div>
-          </button>
-        </div>
-
-        <div className="dialog-foot">
-          <span style={{ flex: 1, fontSize: 11, color: "var(--text-faint)" }}>계정을 전환해도 다른 기기에는 영향이 없어요</span>
-          <button className="btn btn-sm" onClick={onClose}>닫기</button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-window.Planary.AccountSwitcherDialog = AccountSwitcherDialog;
 
 /* ---------- Shortcuts Help Dialog ---------- */
 function ShortcutsDialog({ onClose }) {
@@ -1061,13 +948,9 @@ function MobileDrawer({ open, onClose, page, setPage, taskFilter, setTaskFilter,
               className="proj-row"
               onClick={() => { setPage("projects"); onClose(); }}
             >
-              {p.isEclass ? (
-                <span className="status-dot is-live" style={{ width: 7, height: 7, background: "var(--info)" }} />
-              ) : (
-                <span className="proj-color" style={{ background: p.color }} />
-              )}
+              <span className="proj-color" style={{ background: p.color }} />
               <span className="proj-name">{p.name}</span>
-              <span style={{ fontSize: 10, color: "var(--text-faint)", fontWeight: 500 }}>{p.isEclass ? "SYNC" : `${p.progress}%`}</span>
+              <span style={{ fontSize: 10, color: "var(--text-faint)", fontWeight: 500 }}>{p.progress}%</span>
             </div>
           ))}
         </nav>
@@ -1197,25 +1080,7 @@ function TaskCard({ task, onToggle, projects, appleCalendarEnabled = false }) {
               <span className={timeClass}>{isOverdue ? `지연 · ${task.time}` : task.time}</span>
             </span>
           )}
-          {task.source === "eclass" && (
-            <span className="chip" style={{ background: "color-mix(in oklab, var(--info) 12%, transparent)", color: "var(--info)", borderColor: "transparent" }} title="서울과기대 e-Class에서 동기화됨">
-              <Icon name="globe" size={10} />e-Class
-            </span>
-          )}
-          {task.source === "eclass-exam" && (
-            <span className="chip chip-err" title="시험 / 큰 일정 — e-Class 강의계획서">
-              <Icon name="flag" size={10} />시험·발표
-            </span>
-          )}
-          {task.course && (() => {
-            const c = window.Planary.ECLASS_COURSES && window.Planary.ECLASS_COURSES.find(x => x.id === task.course);
-            return c ? (
-              <span className="chip" style={{ background: "transparent", borderColor: "var(--border)" }}>
-                <span className="proj-color" style={{ background: c.color }} />{c.name}
-              </span>
-            ) : null;
-          })()}
-          {proj && !task.source && (
+          {proj && (
             <span className="chip" style={{ background: "transparent", borderColor: "var(--border)" }}>
               <span className="proj-color" style={{ background: proj.color }} />{proj.name}
             </span>
@@ -1508,22 +1373,6 @@ function ToastHost() {
 window.Planary.toast = function (opts) {
   window.dispatchEvent(new CustomEvent("planary:toast", { detail: opts }));
 };
-
-/* ---------- Reusable: Avatar Group ---------- */
-function AvatarGroup({ members = [], max = 3, size = 24 }) {
-  const shown = members.slice(0, max);
-  const more = members.length - shown.length;
-  return (
-    <div className="avatar-group" style={{ "--size": size }}>
-      {more > 0 && <div className="avatar-group-more">+{more}</div>}
-      {shown.map((m, i) => (
-        typeof m === "string"
-          ? <div key={i} className="avatar" style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }}>{m}</div>
-          : <UserAvatar key={i} user={m} size={size} />
-      ))}
-    </div>
-  );
-}
 
 /* ---------- Reusable: Icon Picker ---------- */
 const EMOJI_PICKS = [
@@ -1929,6 +1778,6 @@ function DatePicker({ value, onChange, onClose }) {
 // Final exports — placed at the end so all function declarations are guaranteed defined.
 window.Planary = Object.assign(window.Planary || {}, {
   Rail, Sidebar, Topbar, MobileBar, MobileTabs, MobileDrawer,
-  TaskCard, UserAvatar, AvatarGroup, DatePicker, IconPicker, ToastHost,
+  TaskCard, UserAvatar, DatePicker, IconPicker, ToastHost,
   SidebarSearchResults, ShortcutsDialog, NewProjectDialog,
 });
